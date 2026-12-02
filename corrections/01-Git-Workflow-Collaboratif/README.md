@@ -12,6 +12,13 @@
 | 20 min | Exercice 3 : MR, revue croisée, correction, approbation |
 | 10 min | Démonstration formateur : fusion d'une MR, conflit sur une seconde MR, débrief trunk-based |
 
+## Ce que le stagiaire doit trouver
+
+Le stagiaire écrit lui-même ; aider en renvoyant à l'indice suivant, jamais à la solution.
+
+* Ex. 2, étape 3 : `git status`, `git diff`.
+* Ex. 3, étape 3 : `git add <fichier>`, `git commit -m "docs(api): …"`, `git push`.
+
 ## Préparation (avant la session)
 
 1. Créer sur GitLab le groupe `padel365` et le projet `padel365`, puis y pousser le contenu de `padel365/padel365/` (branche `main` = corrigé final).

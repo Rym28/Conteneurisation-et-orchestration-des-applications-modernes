@@ -13,13 +13,21 @@
 | 20 min | Exercice 4 : installation (2 min d'attente), version, self-healing, livraison défectueuse, rollback, coût, désinstallation |
 | 2 min | « À retenir » et transition vers l'Atelier 04 |
 
+## Ce que le stagiaire doit trouver
+
+Le stagiaire écrit lui-même ; aider en renvoyant à l'indice suivant, jamais à la solution.
+
+* **Branche de départ** : `templates/api-deployment.yaml` est remplacé par [depart/api-deployment.yaml](depart/api-deployment.yaml) (8 trous, au lieu de 3).
+* Solutions : [solution/](solution/).
+* Commandes : `helm template padel365 . -f values-dev.yaml -f ~/mes-valeurs.yaml` ; `helm upgrade --install padel365 . -n padel365-dev --create-namespace -f values-dev.yaml -f ~/mes-valeurs.yaml` ; `kubectl get pods -n padel365-dev --watch` ; `helm history padel365 -n padel365-dev` ; `helm rollback padel365 1 -n padel365-dev`.
+
 ## Préparation (avant la session)
 
 1. **Images dans le registre de l'usine.** Le pipeline de l'Atelier 04 n'a pas encore tourné : publiez vous-même `api` et `web` en `1.4.0` dans le registre GitLab de l'usine, sous `<REGISTRE>/padel365/padel365/api` et `<REGISTRE>/padel365/padel365/web` (`docker build` puis `docker push` depuis `api/` et `web/` de la branche `main`). Communiquez l'adresse `<REGISTRE>` aux stagiaires.
 2. **Accès au registre — décision à prendre :**
    * **Projet GitLab public** (recommandé pour la formation : le code ne contient aucun secret) : le registre accepte les téléchargements anonymes, aucun secret à créer, l'indice « le registre demande un mot de passe » ne sert pas.
    * **Projet privé** : chaque stagiaire crée le secret `gitlab-registry` avec son jeton (portée `read_registry`, prévue à l'Atelier 01) et ajoute `imagePullSecrets` à `~/mes-valeurs.yaml` (indice de l'exercice 3). Comptez 3 minutes de plus.
-3. **Branche `pratique-4.2-depart`**, créée à partir de `main` : dans `charts/padel365/templates/api-deployment.yaml`, remplacer
+3. **Branche `pratique-4.2-depart`** du dépôt Padel365 (copie de travail du formateur : `c:\Traning\ib-cegos\padel365`), créée à partir de `main` : dans `charts/padel365/templates/api-deployment.yaml`, remplacer
    * `replicas: {{ .Values.api.replicas }}` par `replicas: ???`
    * `image: {{ include "padel365.image" .Values.api }}` par `image: ???`
    * la ligne `{{- toYaml .Values.api.resources | nindent 12 }}` (sous `resources:`) par `???` à la même indentation.
@@ -40,7 +48,7 @@
 **Exercice 1, étape 1**
 1. `Secret`, `Service`, `StatefulSet` (base : `padel365-db`, avec un volume par `volumeClaimTemplates`), `Deployment` (API, web).
 2. Par son `selector` `app: padel365-api`, qui correspond à l'étiquette des pods.
-3. `readinessProbe` : le pod reçoit du trafic seulement s'il est prêt (ici, base joignable) ; `livenessProbe` : le kubelet redémarre le conteneur s'il ne répond plus.
+3. `startupProbe` : laisse à l'application le temps de démarrer (ici jusqu'à 3 min) et suspend les deux autres sondes tant qu'elle n'a pas réussi ; `readinessProbe` : le pod reçoit du trafic seulement s'il est prêt (base joignable) ; `livenessProbe` : une fois démarré, le kubelet redémarre le conteneur s'il ne répond plus.
 4. Copier et modifier les fichiers à la main pour chaque environnement : duplication, oublis, mot de passe en clair. C'est ce que Helm évite.
 
 **Exercice 1, étape 2**
@@ -82,6 +90,8 @@
 2. Le **PVC** `data-padel365-db-0` : créé par le StatefulSet (`volumeClaimTemplates`), pas par Helm ; Kubernetes ne supprime pas les volumes d'un StatefulSet, pour protéger les données. `kubectl delete namespace` le supprime.
 
 ## Points de vigilance
+
+* **`startupProbe` indispensable** (constaté au test) : sans elle, une `livenessProbe` à `initialDelaySeconds: 40` tuait l'API Spring Boot avant la fin de son démarrage sur un nœud chargé, en boucle (`connection refused`, `Killing`), et le frontend répondait `502 Bad Gateway`. Le chart (`api-deployment.yaml`) et `k8s/api.yaml` ont désormais une `startupProbe` (36 × 5 s). Si un stagiaire voit encore des redémarrages, vérifier la charge des nœuds (`kubectl top nodes` si Metrics-Server est installé).
 
 * **`helm lint` passe avec les `???`** (vérifié) : seul `grep -c "???"` les détecte. Avec `???` sous `resources:`, l'API Server refuse ensuite le Deployment.
 * **CRD absentes** : `values-dev.yaml` seul active `ServiceMonitor` et `PrometheusRule` ; sans kube-prometheus-stack (installé à l'Atelier 08), `helm install` échoue. D'où `~/mes-valeurs.yaml`.

@@ -14,6 +14,14 @@
 
 Si le temps manque : sauter l'étape 3 de l'exercice 2 (lecture du `ServiceMonitor`, à commenter à l'oral) et réduire l'exercice 3 à l'import et à l'alerte.
 
+## Ce que le stagiaire doit trouver
+
+Le stagiaire écrit lui-même ; aider en renvoyant à l'indice suivant, jamais à la solution.
+
+* **Branche de départ** : supprimer aussi `charts/padel365/templates/monitoring.yaml`, qui contient la solution.
+* Solutions : [solution/](solution/) (ServiceMonitor, alerte, requêtes). Validées par schéma et par `promtool`, pas sur un cluster.
+* Application : `kubectl apply -n padel365-dev -f ~/servicemonitor.yaml`, puis `~/alerte.yaml`.
+
 ## Préparation (avant la session)
 
 ### Branche `pratique-9.1-depart`
@@ -37,7 +45,7 @@ Commit : `chore: préparer la pratique 9.1`.
 
 ### Usine et cluster
 
-* **Registre :** l'énoncé utilise `<registre>/padel365/api` avec le tag `metriques-<prenom>`, le même dépôt d'images que le pipeline Jenkins (`registry.local/padel365/api` dans les valeurs du chart). Communiquer l'adresse exacte du registre de l'usine, et vérifier qu'un compte **Developer** peut y pousser avec un jeton `write_registry`.
+* **Registre :** l'énoncé utilise `<registre>/padel365/padel365/api` avec le tag `metriques-<prenom>`, le même dépôt d'images que le pipeline Jenkins. Communiquer l'adresse exacte du registre de l'usine, et vérifier qu'un compte **Developer** peut y pousser avec un jeton `write_registry`.
 * **Certificat du registre :** les nœuds du cluster (containerd) et Docker sur `bootstrap` doivent faire confiance au certificat HTTPS de l'usine. Avec un certificat public (Let's Encrypt), rien à faire. Avec un certificat interne, il faut le déclarer à containerd sur les 3 nœuds et à Docker sur `bootstrap` : à éviter.
 * **Pile de supervision :** installée par chaque stagiaire dans **son** cluster (étape 0). Chart `kube-prometheus-stack` **94.4.0** (Prometheus v3.16, Grafana 13.3.2, opérateur v0.95.2), compatible Kubernetes ≥ 1.25. Rendu vérifié avec `helm template` : Services `kube-prometheus-stack-grafana` (NodePort 30300) et `kube-prometheus-stack-prometheus` (NodePort 30090), sélecteur `release: kube-prometheus-stack`, Alertmanager absent.
 * **Démonstration OpenTelemetry** (encadré « Pour aller plus loin ») : un OpenTelemetry Collector (`otel-collector:4318`) et Grafana Tempo sur le cluster du formateur, puis `--set api.otel.enabled=true` et `--set api.demo.latenceClassementMs=2000`.

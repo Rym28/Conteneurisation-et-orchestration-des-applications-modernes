@@ -8,13 +8,14 @@
 * **Réagir** à une livraison défectueuse : vérifier que le service continue, puis revenir à la révision saine (`helm rollback`).
 * **Calculer** les ressources réservées par le déploiement et **expliquer** leur effet sur le coût du cluster.
 
-> Programme MG7080 : chapitre 4 « Orchestration de conteneurs avec Kubernetes et Helm » · Objectif 3 · Durée indicative : **45 min**
+> Programme MG7080 : chapitre 4 « Orchestration de conteneurs avec Kubernetes et Helm » · Objectif 3
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`. `kubectl` et `helm` sont prêts sur `bootstrap`.
-* **Fournis par le formateur :** l'URL du dépôt Padel365 sur GitLab, votre identifiant et votre jeton GitLab, et l'**adresse du registre d'images** de l'usine (notée `<REGISTRE>` ci-dessous).
+* **Fournis par le formateur :** votre identifiant et votre jeton GitLab. Dans un fichier YAML, `$REGISTRE` n'est pas remplacé : écrivez à la place de `<REGISTRE>` l'adresse affichée par `echo $REGISTRE`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Branche de départ :** `pratique-4.2-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -50,6 +51,7 @@ helm upgrade --install  ->  Deployment padel365-api (2 répliques) + Service
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
@@ -59,19 +61,29 @@ helm upgrade --install  ->  Deployment padel365-api (2 répliques) + Service
 
 ## Étape 0 : Préparer le terminal `bootstrap`
 
+**À faire :** ouvrez le terminal `bootstrap` depuis CloudShell.
+
 **AWS CloudShell**
 
 ```bash
+# Ouvre un terminal sur la machine bootstrap (sortie : exit)
 ssh bootstrap
 ```
+
+**À faire :** vérifiez que le cluster est prêt, puis récupérez Padel365 sur la branche de départ.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Vérifie que les 3 nœuds du cluster sont Ready
 kubectl get nodes
-git clone https://gitlab.local/padel365/padel365.git ~/padel365-k8s
+# Clone le dépôt Padel365 (identifiant GitLab, puis jeton comme mot de passe)
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365-k8s
+# Se place dans le dépôt
 cd ~/padel365-k8s
+# Bascule sur la branche de départ de l'atelier
 git switch pratique-4.2-depart
+# Liste les manifestes bruts, le chart et ses templates
 ls k8s charts/padel365 charts/padel365/templates
 ```
 
@@ -80,11 +92,16 @@ Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
+**À faire :** supprimez la release, le namespace et le clone de l'atelier précédent.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Désinstalle la release Helm
 helm uninstall padel365 -n padel365-dev
+# Supprime le namespace et ce qui reste dedans (volume de la base)
 kubectl delete namespace padel365-dev
+# Supprime le clone local
 rm -rf ~/padel365-k8s
 ```
 
@@ -108,10 +125,14 @@ Puis reprenez l'étape 0.
 
 Le dossier `k8s/` contient Padel365 écrit en manifestes Kubernetes bruts :
 
+**À faire :** lisez le manifeste de l'API, puis listez les types d'objets de Padel365.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche le Deployment et le Service de l'API
 cat k8s/api.yaml
+# Liste les types d'objets (kind) de tous les manifestes
 grep -n "kind:" k8s/*.yaml
 ```
 
@@ -120,7 +141,7 @@ grep -n "kind:" k8s/*.yaml
 
 1. Quels types d'objets (`kind`) Padel365 utilise-t-il ? Lequel garde les données de la base ?
 2. Dans `k8s/api.yaml`, comment le Service `padel365-api` trouve-t-il les pods de l'API ?
-3. Quelle différence faites-vous entre `readinessProbe` et `livenessProbe` ?
+3. Quel est le rôle de chacune des trois sondes `startupProbe`, `readinessProbe` et `livenessProbe` ?
 4. Pour déployer ces manifestes en production avec 3 répliques et un autre mot de passe, que faudrait-il faire ?
 
 </div>
@@ -129,12 +150,18 @@ grep -n "kind:" k8s/*.yaml
 
 Le chart `charts/padel365/` produit les mêmes objets, mais ses templates lisent leurs réglages dans des fichiers de **valeurs** :
 
+**À faire :** placez-vous dans le chart, puis lisez sa carte d'identité et ses valeurs.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Se place dans le chart (toutes les commandes suivantes partent d'ici)
 cd ~/padel365-k8s/charts/padel365
+# Affiche l'identité du chart : nom, version, appVersion
 cat Chart.yaml
+# Affiche les valeurs par défaut
 cat values.yaml
+# Affiche les valeurs propres à l'environnement dev
 cat values-dev.yaml
 ```
 
@@ -161,52 +188,83 @@ cat values-dev.yaml
 
 ### Étape 1 : Repérer les trous
 
-Le template `templates/web-deployment.yaml` est complet : il vous sert de modèle. Dans `templates/api-deployment.yaml`, trois expressions ont été remplacées par `???` :
+Le template `templates/web-deployment.yaml` est complet : il vous sert de modèle. Dans `templates/api-deployment.yaml`, plusieurs parties ont été remplacées par `???` :
+
+**À faire :** repérez les trous du template de l'API et les expressions du modèle `web`.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche les lignes à compléter, avec leur numéro
 grep -n "???" templates/api-deployment.yaml
+# Affiche les expressions Helm du template web, qui sert de modèle
 grep -n "{{" templates/web-deployment.yaml
 ```
 
 ### Étape 2 : Les compléter
 
+**À faire :** ouvrez le template de l'API et remplacez chaque `???` comme indiqué dans le tableau ci-dessous.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Ouvre le template de l'API dans l'éditeur
 nano templates/api-deployment.yaml
 ```
 
 Remplacez chaque `???` :
 
-| Ligne | Ce qu'il faut obtenir |
+| Emplacement | Ce qu'il faut obtenir |
 | :--- | :--- |
-| `replicas: ???` | le nombre de répliques de l'API lu dans les valeurs |
-| `image: ???` | l'image complète `repo:tag` de l'API, calculée par la fonction `padel365.image` |
-| sous `resources:`, `???` | tout le bloc `resources` de l'API, recopié depuis les valeurs |
+| `replicas` | le nombre de répliques de l'API, lu dans les valeurs |
+| `image` | l'image complète de l'API, par la fonction `padel365.image` |
+| port du conteneur | nommé `http`, 8080 |
+| `SPRING_DATASOURCE_USERNAME` | l'utilisateur de la base, lu dans les valeurs, entre guillemets |
+| `readinessProbe` | requête HTTP sur `/actuator/health/readiness`, port `http`, toutes les 5 s |
+| `livenessProbe` | requête HTTP sur `/actuator/health/liveness`, port `http` |
+| `resources` | tout le bloc de l'API, recopié depuis les valeurs |
 
 <details class="tip" markdown>
-<summary><strong>Indice : s'inspirer du frontend</strong></summary>
+<summary><strong>Indice : trois expressions ont un modèle</strong></summary>
 
-Les lignes équivalentes de `web-deployment.yaml` sont :
+Cherchez dans `templates/web-deployment.yaml` celles de `replicas`, `image` et `resources`, et visez `api`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : mettre une valeur entre guillemets</strong></summary>
+
+`{{ .Values.… | quote }}`. Le nom de la clé est dans `values.yaml`, sous `db`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : la forme d'une sonde</strong></summary>
 
 ```yaml
-  replicas: {{ .Values.web.replicas }}
-          image: {{ include "padel365.image" .Values.web }}
-            {{- toYaml .Values.web.resources | nindent 12 }}
+readinessProbe:
+  httpGet:
+    path: ???
+    port: ???
+  periodSeconds: ???
 ```
 
-Il suffit de viser `api` au lieu de `web`. Gardez exactement l'indentation de la ligne `???` que vous remplacez.
+`web-deployment.yaml` en contient une, plus simple ; `kubectl explain deployment.spec.template.spec.containers.readinessProbe` donne les champs.
 
 </details>
 
 ### Étape 3 : Vérifier le rendu sans rien déployer
 
+**À faire :** vérifiez qu'il ne reste aucun `???`, que le chart est valide, et que le Deployment de l'API est bien rendu.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Compte les ??? restants : doit afficher 0 (helm lint ne les détecte pas)
+grep -c "???" templates/api-deployment.yaml
+# Vérifie la structure et la syntaxe du chart
 helm lint .
+# Génère le Deployment de l'API et filtre les répliques, l'image et la mémoire
 helm template padel365 . --show-only templates/api-deployment.yaml | grep -E "replicas:|image:|memory:"
 ```
 
@@ -214,16 +272,19 @@ Résultat attendu : `1 chart(s) linted, 0 chart(s) failed`, puis `replicas: 1`, 
 
 `helm template` remplit les templates et affiche les manifestes obtenus, **sans** contacter le cluster. Changez une valeur à la volée :
 
+**À faire :** générez le même manifeste avec 4 répliques, sans rien installer.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Remplace une valeur à la volée avec --set, puis affiche le nombre de répliques
 helm template padel365 . --show-only templates/api-deployment.yaml --set api.replicas=4 | grep replicas:
 ```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Par quelles expressions avez-vous remplacé les trois `???` ?
+1. Quelles expressions Helm avez-vous écrites ? À quoi sert `quote` ?
 2. Qu'est devenue l'expression `{{- include "padel365.labels" . | nindent 4 }}` dans le manifeste généré ? Quel intérêt présente ce bloc commun ?
 3. Quelle ligne a changé avec `--set api.replicas=4` ?
 
@@ -253,44 +314,56 @@ helm template padel365 . --show-only templates/api-deployment.yaml --set api.rep
 
 `values-dev.yaml` prépare la supervision (Atelier 08) et un Ingress : votre cluster n'a encore ni l'un ni l'autre. Vos valeurs adaptent `dev` à votre cluster :
 
-**Terminal `bootstrap`**
+**À faire :** créez `~/mes-valeurs.yaml`, hors du chart, qui obtient ceci et **rien de plus** :
 
-```bash
-nano ~/mes-valeurs.yaml
-```
+| Besoin | Valeur |
+| :--- | :--- |
+| API | 2 répliques ; image `<REGISTRE>/padel365/padel365/api` (le tag vient d'ailleurs) |
+| Supervision de l'API | `serviceMonitor` et `prometheusRule` désactivés |
+| Frontend | image `<REGISTRE>/padel365/padel365/web` ; Service `NodePort` sur `30365` |
+| Ingress | désactivé |
+
+<details class="tip" markdown>
+<summary><strong>Indice : où sont les clés ?</strong></summary>
+
+Dans `values.yaml` : recopiez la **hiérarchie**, pas les valeurs qui ne changent pas.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette</strong></summary>
 
 ```yaml
-# Mes valeurs pour le cluster de l'Atelier 00, superposées à values-dev.yaml
 api:
-  replicas: 2                  # une panne de pod ne coupe plus le service
+  replicas: ???
   image:
-    repo: <REGISTRE>/padel365/padel365/api
+    repo: ???
   metrics:
-    serviceMonitor:
-      enabled: false           # pas encore de Prometheus : Atelier 08
-    prometheusRule:
-      enabled: false
-
+    ???:
+      enabled: ???
+    ???:
+      enabled: ???
 web:
   image:
-    repo: <REGISTRE>/padel365/padel365/web
+    ???
   service:
-    type: NodePort             # accès depuis le navigateur : http://<IP d'un nœud>:30365
-    nodePort: 30365
-
+    ???
 ingress:
-  enabled: false
+  ???
 ```
 
-Remplacez les deux `<REGISTRE>` par l'adresse donnée par le formateur.
+</details>
 
 ### Étape 2 : Vérifier la fusion des valeurs
 
-**Terminal `bootstrap`**
+**À faire :** **sans rien installer**, générez le chart avec `values-dev.yaml` puis vos valeurs, et contrôlez les répliques, les images, le NodePort et l'absence de `ServiceMonitor` et d'`Ingress`.
 
-```bash
-helm template padel365 . -f values-dev.yaml -f ~/mes-valeurs.yaml | grep -E "replicas:|image:|type: NodePort|nodePort:|kind: ServiceMonitor|kind: Ingress"
-```
+<details class="tip" markdown>
+<summary><strong>Indice : générer et filtrer</strong></summary>
+
+`helm template` accepte plusieurs `-f` : le dernier l'emporte. Filtrez avec `grep -E "mot1|mot2"`.
+
+</details>
 
 Résultat attendu : `replicas: 2` pour l'API, vos deux images avec le tag `1.4.0`, le Service en `NodePort` sur `30365`, et **aucun** `ServiceMonitor` ni `Ingress`.
 
@@ -308,12 +381,16 @@ Résultat attendu : `replicas: 2` pour l'API, vos deux images avec le tag `1.4.0
 
 Si le formateur vous indique que le registre est **privé**, Kubernetes doit s'y authentifier pour télécharger les images. Créez le namespace et un secret avec votre jeton GitLab (portée `read_registry`) :
 
+**À faire :** créez le namespace et le secret d'accès au registre.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Crée le namespace (Helm le réutilisera)
 kubectl create namespace padel365-dev
+# Enregistre vos identifiants du registre dans un secret Kubernetes
 kubectl create secret docker-registry gitlab-registry -n padel365-dev \
-  --docker-server=<REGISTRE> --docker-username=<identifiant GitLab> --docker-password=<jeton>
+  --docker-server=$REGISTRE --docker-username=<identifiant GitLab> --docker-password=<jeton>
 ```
 
 puis ajoutez en tête de `~/mes-valeurs.yaml` :
@@ -339,13 +416,21 @@ imagePullSecrets:
 
 ### Étape 1 : Installer la release
 
-**Terminal `bootstrap`**
+**À faire :** installez la release `padel365` dans le namespace `padel365-dev` (à créer par Helm), avec vos deux fichiers de valeurs, par une commande **relançable**. Suivez le démarrage des pods en continu.
 
-```bash
-helm upgrade --install padel365 . -n padel365-dev --create-namespace \
-  -f values-dev.yaml -f ~/mes-valeurs.yaml
-kubectl get pods -n padel365-dev -o wide --watch
-```
+<details class="tip" markdown>
+<summary><strong>Indice : la commande relançable</strong></summary>
+
+`helm upgrade` avec une option qui installe si la release n'existe pas, et une autre qui crée le namespace : `helm upgrade --help`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : suivre en continu</strong></summary>
+
+`kubectl get pods` avec `--watch`, sans oublier le namespace.
+
+</details>
 
 Attendez que les 4 pods soient `Running` et `READY 1/1` (une à deux minutes : l'API attend la base), puis `Ctrl+C`.
 
@@ -360,14 +445,22 @@ Attendez que les 4 pods soient `Running` et `READY 1/1` (une à deux minutes : l
 
 ### Étape 2 : Vérifier la version servie
 
+**À faire :** vérifiez la release, puis interrogez l'API à travers le frontend.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche la release, sa révision et son statut
 helm list -n padel365-dev
+# Affiche les Services : le frontend est en NodePort 30365
 kubectl get svc -n padel365-dev
+# Ouvre en arrière-plan un tunnel du port 8080 de bootstrap vers le Service du frontend
 kubectl port-forward -n padel365-dev svc/padel365-web 8080:80 >/dev/null &
+# Laisse au tunnel le temps de s'ouvrir
 sleep 2
+# Demande la version déployée (le frontend relaie /api vers l'API)
 curl -s localhost:8080/api/version; echo
+# Affiche le début du classement : l'API lit bien la base
 curl -s localhost:8080/api/classement | head -c 200; echo
 ```
 
@@ -375,24 +468,29 @@ Le `port-forward` reste actif en arrière-plan : il resservira à l'étape 4.
 
 Résultat attendu : `{"application":"padel365-api","version":"1.4.0","commit":"1.4.0"}`, puis le début du classement (8 joueurs de démonstration).
 
-Pour l'ouvrir dans votre navigateur : `http://<IP publique d'un nœud>:30365`. Les IP publiques des nœuds s'affichent avec la commande de l'étape 2 de l'exercice 3 de l'Atelier 00. Si le réseau de votre entreprise bloque les NodePorts, utilisez le secours par le port 80 de l'Atelier 00 (étape 3 de son exercice 3) avec la fin de commande `-n padel365-dev svc/padel365-web 80:80`.
+Pour l'ouvrir dans votre navigateur : `http://<IP publique d'un nœud>:30365`. Les IP publiques des nœuds s'affichent avec la commande de l'étape 4 de l'exercice 4 de l'Atelier 00. Si le réseau de votre entreprise bloque les NodePorts, utilisez le secours par le port 80 de l'Atelier 00 (encadré « Secours » de la même étape) avec la fin de commande `-n padel365-dev svc/padel365-web 80:80`.
 
 ### Étape 3 : Supprimer un pod de l'API
 
-Ouvrez un **deuxième** terminal `bootstrap` (nouvel onglet CloudShell, puis `ssh bootstrap`) et laissez-y tourner :
+Ouvrez un **deuxième** terminal `bootstrap` (nouvel onglet CloudShell, puis `ssh bootstrap`).
+
+**À faire :** dans le deuxième terminal, surveillez les pods de l'API.
 
 **Terminal `bootstrap`** (deuxième terminal)
 
 ```bash
+# Suit en continu les pods de l'API et leur nœud (Ctrl+C pour arrêter)
 kubectl get pods -n padel365-dev -l app=padel365-api -o wide --watch
 ```
 
-Dans le premier terminal, supprimez **un** des deux pods de l'API :
+**À faire :** dans le premier terminal, supprimez **un** des deux pods de l'API, puis regardez le Deployment et son ReplicaSet.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Supprime le premier pod de l'API, sans attendre la fin de son arrêt
 kubectl delete -n padel365-dev --wait=false $(kubectl get pod -n padel365-dev -l app=padel365-api -o name | head -1)
+# Affiche le Deployment et le ReplicaSet qu'il pilote
 kubectl get deploy,rs -n padel365-dev -l app=padel365-api
 ```
 
@@ -409,12 +507,18 @@ kubectl get deploy,rs -n padel365-dev -l app=padel365-api
 
 Une nouvelle version de l'API est livrée avec une étiquette d'image erronée. `--reuse-values` garde toutes les valeurs de la révision en cours et n'en change qu'une :
 
+**À faire :** livrez une image qui n'existe pas, puis regardez l'historique de la release, les pods et le service.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Met à jour la release en ne changeant que le tag de l'image de l'API
 helm upgrade padel365 . -n padel365-dev --reuse-values --set api.image.tag=1.4.1-introuvable
+# Affiche les révisions de la release
 helm history padel365 -n padel365-dev
+# Affiche les pods de l'API : anciens et nouveau
 kubectl get pods -n padel365-dev -l app=padel365-api
+# Vérifie que Padel365 répond toujours
 curl -s localhost:8080/api/version; echo
 ```
 
@@ -438,13 +542,14 @@ Par défaut, `helm upgrade` rend la main dès que les objets sont acceptés par 
 
 ### Étape 5 : Revenir à la version saine
 
-**Terminal `bootstrap`**
+**À faire :** affichez l'historique de la release, revenez à la révision saine, puis prouvez que les pods de l'API utilisent de nouveau `1.4.0`.
 
-```bash
-helm rollback padel365 1 -n padel365-dev
-helm history padel365 -n padel365-dev
-kubectl get pods -n padel365-dev -l app=padel365-api
-```
+<details class="tip" markdown>
+<summary><strong>Indice : les commandes</strong></summary>
+
+`helm --help` : cherchez ce qui parle d'historique et de retour arrière.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -456,9 +561,12 @@ kubectl get pods -n padel365-dev -l app=padel365-api
 
 ### Étape 6 : Ce que coûte le déploiement
 
+**À faire :** affichez les ressources réservées par chaque pod.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche, pour chaque pod, le CPU et la mémoire réservés (requests)
 kubectl get pods -n padel365-dev -o custom-columns='POD:.metadata.name,CPU:.spec.containers[0].resources.requests.cpu,MEMOIRE:.spec.containers[0].resources.requests.memory'
 ```
 
@@ -475,12 +583,18 @@ kubectl get pods -n padel365-dev -o custom-columns='POD:.metadata.name,CPU:.spec
 
 À l'Atelier 06, c'est **Argo CD** qui déploiera Padel365 dans `padel365-dev`. Libérez le namespace :
 
+**À faire :** fermez le tunnel, désinstallez la release, regardez ce qui reste, puis supprimez le namespace.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Ferme le tunnel ouvert à l'étape 2
 kill %1 2>/dev/null
+# Désinstalle la release et tous ses objets
 helm uninstall padel365 -n padel365-dev
+# Liste ce qui reste dans le namespace
 kubectl get all,pvc -n padel365-dev
+# Supprime le namespace et son contenu
 kubectl delete namespace padel365-dev
 ```
 

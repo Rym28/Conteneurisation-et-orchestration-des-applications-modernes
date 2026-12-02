@@ -19,7 +19,7 @@ set -uo pipefail
 TRIVY_VERSION="0.76.2"
 COSIGN_VERSION="3.1.4"
 K6_VERSION="1.8.3"
-ARGOCD_VERSION="3.5.10"
+ARGOCD_VERSION="3.6.1"
 
 # REPO_URL peut être surchargé (test, fork du dépôt) : REPO_URL=… bash outils-devops.sh
 REPO_URL="${REPO_URL:-https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source.git}"
@@ -57,7 +57,7 @@ export DEBIAN_FRONTEND=noninteractive
 # ------------------------------------------------------------------------------
 etape "1/7 Paquets Ubuntu : Ansible, jq, git, unzip"
 # ------------------------------------------------------------------------------
-if sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ansible jq git unzip >/dev/null; then
+if sudo DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible jq git unzip >/dev/null; then
   ok "$(ansible --version | head -1), $(jq --version)"
 else
   echec "Ansible/jq" "apt-get install ansible jq a échoué"
@@ -70,7 +70,7 @@ if command -v tofu >/dev/null; then
   ok "déjà installé : $(tofu version | head -1)"
 elif telecharger https://get.opentofu.org/install-opentofu.sh "$TMP/install-opentofu.sh" \
      && chmod +x "$TMP/install-opentofu.sh" \
-     && sudo "$TMP/install-opentofu.sh" --install-method deb >"$TMP/tofu.log" 2>&1; then
+     && sudo DEBIAN_FRONTEND=noninteractive "$TMP/install-opentofu.sh" --install-method deb >"$TMP/tofu.log" 2>&1; then
   ok "$(tofu version | head -1)"
 else
   tail -5 "$TMP/tofu.log" 2>/dev/null
@@ -83,7 +83,7 @@ etape "3/7 Trivy ${TRIVY_VERSION}"
 if trivy --version 2>/dev/null | grep -q "Version: ${TRIVY_VERSION}$"; then
   ok "déjà installé"
 elif telecharger "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.deb" "$TMP/trivy.deb" \
-     && sudo dpkg -i "$TMP/trivy.deb" >/dev/null; then
+     && sudo DEBIAN_FRONTEND=noninteractive dpkg -i "$TMP/trivy.deb" >/dev/null; then
   ok "$(trivy --version | head -1)"
 else
   echec "Trivy" "installation Trivy"
@@ -95,7 +95,7 @@ etape "4/7 Cosign ${COSIGN_VERSION}"
 if cosign version 2>/dev/null | grep -q "v${COSIGN_VERSION}$"; then
   ok "déjà installé"
 elif telecharger "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign_${COSIGN_VERSION}_amd64.deb" "$TMP/cosign.deb" \
-     && sudo dpkg -i "$TMP/cosign.deb" >/dev/null; then
+     && sudo DEBIAN_FRONTEND=noninteractive dpkg -i "$TMP/cosign.deb" >/dev/null; then
   ok "$(cosign version 2>/dev/null | grep GitVersion)"
 else
   echec "Cosign" "installation Cosign"

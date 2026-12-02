@@ -7,13 +7,14 @@
 * **Construire** l'image Docker de l'API et la **publier** dans le registre de l'usine, avec un tag unique.
 * **Comparer** un pipeline Jenkins avec ses équivalents GitHub Actions et GitLab CI.
 
-> Programme MG7080 : chapitre 5 « Intégration continue avec Jenkins et Pipeline as Code » · Objectif 4 · Durée indicative : **45 min**
+> Programme MG7080 : chapitre 5 « Intégration continue avec Jenkins et Pipeline as Code » · Objectif 4
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
-* **Fournis par le formateur :** l'URL du dépôt Padel365 sur le GitLab de l'usine, l'adresse de Jenkins et votre identifiant Jenkins, l'adresse du registre d'images.
+* **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant et votre jeton GitLab.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Branche de départ :** `pratique-5.1-depart` (pas de `Jenkinsfile`).
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -38,6 +39,7 @@ git push ─► GitLab ─(webhook)─► Jenkins ─► Build ─► Tests ─�
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
@@ -47,19 +49,29 @@ git push ─► GitLab ─(webhook)─► Jenkins ─► Build ─► Tests ─�
 
 ## Étape 0 : Préparer votre branche
 
+**À faire :** ouvrez le terminal `bootstrap`.
+
 **AWS CloudShell**
 
 ```bash
+# Ouvre un terminal sur bootstrap
 ssh bootstrap
 ```
+
+**À faire :** clonez Padel365, placez-vous sur la branche de départ, puis créez votre branche personnelle.
 
 **Terminal `bootstrap`**
 
 ```bash
-git clone https://gitlab.local/padel365/padel365.git ~/padel365-ci
+# Clone le dépôt de l'usine dans ~/padel365-ci
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365-ci
+# Se place dans le dépôt
 cd ~/padel365-ci
+# Bascule sur la branche de départ de l'atelier
 git switch pratique-5.1-depart
+# Crée votre branche personnelle et s'y place
 git switch -c feature/ci-<prenom>
+# Liste les fichiers : aucun Jenkinsfile
 ls
 ```
 
@@ -79,9 +91,12 @@ Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de
 
 ### Étape 1 : Écrire le pipeline minimal
 
+**À faire :** créez le fichier `Jenkinsfile` à la racine du dépôt et recopiez-y le pipeline ci-dessous.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Crée et ouvre le fichier Jenkinsfile
 nano Jenkinsfile
 ```
 
@@ -109,11 +124,16 @@ pipeline {
 
 ### Étape 2 : Pousser et observer
 
+**À faire :** commitez le `Jenkinsfile` et poussez votre branche sur GitLab.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Ajoute le Jenkinsfile à la zone de préparation
 git add Jenkinsfile
+# Crée le commit
 git commit -m "ci: pipeline minimal"
+# Pousse la branche et la relie à origin
 git push -u origin feature/ci-<prenom>
 ```
 
@@ -142,31 +162,48 @@ Ouvrez Jenkins dans votre navigateur, puis le job **`padel365`**. En quelques se
 
 ### Étape 1 : Ajouter les étapes Build et Tests
 
-Dans `Jenkinsfile`, **après** l'étape `Outils` (dans le bloc `stages`), ajoutez :
+**À faire :** ajoutez deux étapes après `Outils`.
+
+| Étape | Ce qu'il faut obtenir |
+| :--- | :--- |
+| `Build` | compiler et empaqueter l'API avec Maven, **sans** lancer les tests |
+| `Tests` | lancer `verify` ; publier les rapports `api/target/surefire-reports/*.xml` dans Jenkins, **même si les tests échouent** |
+
+<details class="tip" markdown>
+<summary><strong>Indice : travailler dans le dossier api</strong></summary>
+
+`dir('api') { … }` entoure les commandes d'une étape.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : les commandes Maven</strong></summary>
+
+`mvn -B package` et `mvn -B verify`. Les tests se sautent avec `-DskipTests`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : publier même en échec</strong></summary>
 
 ```groovy
-    stage('Build') {
-      steps {
-        dir('api') { sh 'mvn -B -DskipTests package' }
-      }
-    }
-
-    stage('Tests') {
-      steps {
-        dir('api') { sh 'mvn -B verify' }
-      }
-      post {
-        always { junit 'api/target/surefire-reports/*.xml' }
-      }
-    }
+post {
+  ??? { junit '???' }
+}
 ```
 
-`dir('api')` exécute les commandes dans le dossier de l'API. Le bloc `post { always { junit … } }` publie les résultats des tests dans Jenkins, **que les tests réussissent ou non**.
+`post` se place dans l'étape, après `steps`. La condition « toujours » se dit `always`.
+
+</details>
+
+**À faire :** commitez et poussez le `Jenkinsfile` enrichi.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Commite le fichier modifié
 git commit -am "ci: build et tests"
+# Pousse : le webhook relance le pipeline
 git push
 ```
 
@@ -182,25 +219,25 @@ Dans Jenkins, suivez le nouveau build : les étapes `Outils`, `Build` et `Tests`
 
 ### Étape 2 : Casser un test, puis le réparer
 
-Simulez une régression : le test `victoire_en_deux_sets` attend que l'équipe A gagne `6-4 6-3`. Faites-lui attendre l'équipe B :
+**À faire :** introduisez une régression : dans `api/src/test/java/fr/padel365/match/ScoreTest.java`, faites attendre au test `victoire_en_deux_sets` la victoire de l'équipe B. Committez, poussez et observez.
 
-**Terminal `bootstrap`**
+<details class="tip" markdown>
+<summary><strong>Indice : où modifier ?</strong></summary>
 
-```bash
-sed -i '15s/Equipe.A/Equipe.B/' api/src/test/java/fr/padel365/match/ScoreTest.java
-git diff
-git commit -am "test: régression volontaire"
-git push
-```
+Cherchez le nom du test avec `Ctrl+W` dans `nano` : une seule lettre change.
 
-Le build passe au **rouge** : l'étape `Tests` échoue et la suite du pipeline n'est pas exécutée. Lisez la cause dans **Test Result**, puis annulez ce commit et poussez :
+</details>
 
-**Terminal `bootstrap`**
+Le build passe au **rouge** : l'étape `Tests` échoue et la suite du pipeline n'est pas exécutée. Lisez la cause dans **Test Result**.
 
-```bash
-git revert --no-edit HEAD
-git push
-```
+**À faire :** annulez le commit fautif **sans le supprimer de l'historique**, puis poussez.
+
+<details class="tip" markdown>
+<summary><strong>Indice : annuler</strong></summary>
+
+La commande a été vue à l'Atelier 01 ; `HEAD` désigne le dernier commit.
+
+</details>
 
 Le build suivant repasse au vert.
 
@@ -226,22 +263,40 @@ Le build suivant repasse au vert.
 
 ### Étape 1 : Nommer l'image
 
-Ajoutez, juste **après** la ligne `agent { label 'docker' }`, un bloc `environment` :
-
-```groovy
-  environment {
-    PRENOM        = '<prenom>'
-    REGISTRY_HOST = "${env.PADEL365_REGISTRY_HOST ?: 'registry.local'}"
-    TAG           = "ci-${PRENOM}-${env.GIT_COMMIT.take(8)}"
-    IMAGE_API     = "${REGISTRY_HOST}/padel365/padel365/api:${TAG}"
-  }
-```
+**À faire :** ajoutez, après la ligne `agent`, un bloc `environment` qui définit :
 
 | Variable | Valeur |
 | :--- | :--- |
-| `REGISTRY_HOST` | L'adresse du registre de l'usine, réglée une fois pour toutes dans Jenkins par le formateur |
-| `TAG` | `ci-`, votre prénom et les 8 premiers caractères du commit : deux stagiaires ne peuvent pas écraser l'image l'un de l'autre |
-| `IMAGE_API` | Le nom complet de l'image : registre, projet GitLab `padel365/padel365`, image `api`, tag |
+| `REGISTRY_HOST` | la variable d'environnement `PADEL365_REGISTRY_HOST`, réglée dans Jenkins par le formateur |
+| `TAG` | `ci-<prenom>-` suivi des 8 premiers caractères du commit |
+| `IMAGE_API` | le nom complet : registre, `padel365/padel365/api`, puis le tag |
+
+<details class="tip" markdown>
+<summary><strong>Indice : lire une variable de Jenkins</strong></summary>
+
+`env.NOM`, dans une chaîne à guillemets **doubles** : `"${env.NOM}"`. Le commit est `env.GIT_COMMIT`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : les 8 premiers caractères</strong></summary>
+
+`.take(8)` sur une chaîne.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette</strong></summary>
+
+```groovy
+environment {
+  REGISTRY_HOST = "???"
+  TAG           = "ci-<prenom>-${???}"
+  IMAGE_API     = "${???}/padel365/padel365/api:${???}"
+}
+```
+
+</details>
 
 ### Étape 2 : Construire l'image
 
@@ -264,28 +319,38 @@ Ajoutez une étape `Image` après `Tests`. Écrivez vous-même la commande : c'e
 
 ### Étape 3 : Publier l'image
 
-Ajoutez enfin l'étape `Publier`, après `Image` :
+**À faire :** ajoutez l'étape `Publier`, puis un bloc final.
+
+| Où | Ce qu'il faut obtenir |
+| :--- | :--- |
+| Étape `Publier` | se connecter au registre avec le credential `registry` (type identifiant + mot de passe), puis publier l'image |
+| Fin du pipeline | en cas de **succès**, archiver `api/target/padel365-api.jar` ; **toujours**, se déconnecter du registre |
+
+<details class="tip" markdown>
+<summary><strong>Indice : utiliser un credential</strong></summary>
 
 ```groovy
-    stage('Publier') {
-      steps {
-        withCredentials([usernamePassword(credentialsId: 'registry',
-            usernameVariable: 'U', passwordVariable: 'P')]) {
-          sh 'echo $P | docker login $REGISTRY_HOST -u $U --password-stdin'
-          sh 'docker push $IMAGE_API'
-        }
-      }
-    }
+withCredentials([usernamePassword(credentialsId: '???',
+    usernameVariable: 'U', passwordVariable: 'P')]) {
+  sh '???'
+}
 ```
 
-Et, **après** la fermeture du bloc `stages`, juste avant la dernière accolade du fichier, ce bloc qui archive le jar et se déconnecte du registre :
+</details>
 
-```groovy
-  post {
-    success { archiveArtifacts artifacts: 'api/target/padel365-api.jar', fingerprint: true }
-    always  { sh 'docker logout $REGISTRY_HOST || true' }
-  }
-```
+<details class="tip" markdown>
+<summary><strong>Indice : se connecter sans afficher le mot de passe</strong></summary>
+
+`echo $P | docker login <registre> -u <identifiant> --password-stdin`, entre guillemets **simples**.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le bloc final</strong></summary>
+
+`post`, au même niveau que `stages`, avec `success { … }` et `always { … }`. Pour archiver : `archiveArtifacts '…'`.
+
+</details>
 
 <div class="admonition warning" markdown>
 <p class="admonition-title"><strong>Les guillemets simples protègent le secret</strong></p>
@@ -294,26 +359,33 @@ Et, **après** la fermeture du bloc `stages`, juste avant la dernière accolade 
 
 </div>
 
+**À faire :** commitez et poussez le pipeline complet.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Commite le Jenkinsfile complet
 git commit -am "ci: image et publication"
+# Pousse : le pipeline construit et publie l'image
 git push
 ```
 
 ### Étape 4 : Vérifier l'image publiée
 
-Dans le journal du build, relevez la ligne `docker push` et le tag publié. Récupérez ensuite l'image depuis `bootstrap`, comme le fera Kubernetes :
+Dans le journal du build, relevez la ligne `docker push` et le tag publié. **À faire :** récupérez l'image publiée depuis `bootstrap`, comme le fera Kubernetes, et comparez son tag à votre dernier commit.
 
 **Terminal `bootstrap`**
 
 ```bash
-docker login <adresse du registre>
-docker pull <adresse du registre>/padel365/padel365/api:ci-<prenom>-<8 premiers caractères du commit>
+# Se connecte au registre de l'usine (identifiant GitLab + jeton)
+docker login $REGISTRE
+# Télécharge votre image depuis le registre
+docker pull $REGISTRE/padel365/padel365/api:ci-<prenom>-<8 premiers caractères du commit>
+# Affiche l'identifiant complet de votre dernier commit
 git log -1 --format=%H
 ```
 
-`docker login` demande votre identifiant GitLab et votre jeton (portée `read_registry` suffisante).
+`docker login` demande votre identifiant GitLab et votre jeton (portées `read_registry` et `write_registry`).
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -424,5 +496,5 @@ Chaque push produit désormais une image testée et tracée. Reste un geste manu
 - [ ] Un `git push` déclenche un build de `feature/ci-<prenom>` dans le job `padel365`, sans clic.
 - [ ] Le build avec un test cassé est rouge et s'arrête à l'étape `Tests` ; le build suivant (`git revert`) est vert.
 - [ ] La page du dernier build affiche les résultats de tests et le jar archivé.
-- [ ] `docker pull <registre>/padel365/padel365/api:ci-<prenom>-<commit>` récupère votre image depuis `bootstrap`.
+- [ ] `docker pull $REGISTRE/padel365/padel365/api:ci-<prenom>-<commit>` récupère votre image depuis `bootstrap`.
 - [ ] Vous savez situer `agent`, `stage`, `when` et `withCredentials` par rapport à leurs équivalents GitHub Actions et GitLab CI.

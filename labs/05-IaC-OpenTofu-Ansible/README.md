@@ -1,19 +1,19 @@
 # Atelier 05 : Infrastructure as Code avec OpenTofu et Ansible
 
 ### Objectifs Pédagogiques :
-* **Compléter** une configuration OpenTofu : une source de données (`data`), une ressource qui réutilise un module et des variables, et une sortie (`output`).
-* **Exécuter** le cycle `init` → `plan` → `apply`, puis **démontrer** l'idempotence d'OpenTofu grâce à son **état**.
-* **Vérifier** les étiquettes de suivi des coûts posées automatiquement sur chaque ressource.
-* **Générer** un inventaire Ansible depuis les sorties OpenTofu et **appliquer** une configuration de base, relançable sans effet (`changed=0`).
-* **Détruire** proprement l'infrastructure créée.
+* **Écrire** une configuration OpenTofu complète : étiquettes, module, source de données, ressources, variables, sorties.
+* **Planifier** et **appliquer**, puis **démontrer** l'idempotence.
+* **Écrire** un playbook Ansible à partir d'un cahier des charges, avec une boucle et un handler.
+* **Relier** les deux outils, puis **détruire** proprement.
 
-> Programme MG7080 : chapitre 6 « Infrastructure as Code avec OpenTofu et Ansible » · Objectif 5 · Durée indicative : **45 min**
+> Programme MG7080 : chapitre 6 « Infrastructure as Code avec OpenTofu et Ansible » · Objectif 5
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Le Learner Lab est démarré (voyant vert), AWS CloudShell est ouvert en région `us-east-1`, et `ssh bootstrap` fonctionne. OpenTofu, Ansible, jq et l'AWS CLI y sont installés (étape « Compléter l'outillage DevOps » de l'Atelier 00). Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** l'URL du dépôt Padel365 sur GitLab, votre identifiant et votre jeton d'accès GitLab (voir l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md)).
+* **Fournis par le formateur :** votre identifiant et votre jeton d'accès GitLab (voir l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md)).
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Branche de départ :** `pratique-6.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -48,7 +48,8 @@ AWS CloudShell -> ssh bootstrap -> tofu apply          -> VPC + 2 instances pade
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
-* Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
+* **C'est vous qui écrivez le code.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord, ouvrez le premier indice seulement ensuite.
+* Quand une commande a déjà été vue, elle n'est plus donnée : retrouvez-la dans le cours, ou avec `tofu --help` et `ansible-doc <module>`.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
@@ -60,9 +61,12 @@ AWS CloudShell -> ssh bootstrap -> tofu apply          -> VPC + 2 instances pade
 
 ### 0.1 Ouvrir le terminal
 
+**À faire :** ouvrez un terminal sur `bootstrap` depuis CloudShell.
+
 **AWS CloudShell**
 
 ```bash
+# Ouvre une session SSH sur bootstrap (raccourci créé à l'Atelier 00)
 ssh bootstrap
 ```
 
@@ -70,12 +74,22 @@ Le prompt devient `ubuntu@bootstrap`.
 
 ### 0.2 Récupérer Padel365
 
+**À faire :** clonez Padel365 depuis le GitLab de l'usine, placez-vous sur la branche de départ et repérez les deux dossiers de l'atelier.
+
 **Terminal `bootstrap`**
 
 ```bash
-git clone https://gitlab.local/padel365/padel365.git ~/padel365
+# Clone Padel365, sauf si vous l'avez déjà fait dans un atelier précédent
+[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Entre dans le dépôt
 cd ~/padel365
+# Met de côté d'éventuels restes d'un atelier précédent
+git stash -u
+# Récupère les branches à jour
+git fetch origin
+# Se place sur la branche de départ de l'atelier
 git switch pratique-6.1-depart
+# Liste le code OpenTofu (infra) et le code Ansible (ansible)
 ls infra ansible
 ```
 
@@ -86,9 +100,12 @@ Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de
 
 Si des instances `padel365-dev-*` existent encore d'une tentative précédente, détruisez-les d'abord (exercice 4), puis :
 
+**À faire :** supprimez votre ancienne copie du dépôt.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Supprime le dépôt local et tous vos fichiers d'atelier
 rm -rf ~/padel365
 ```
 
@@ -98,140 +115,211 @@ et reprenez l'étape 0.2.
 
 ---
 
-## Exercice 1 : Écrire les fichiers OpenTofu
+## Exercice 1 : Écrire l'infrastructure avec OpenTofu
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* La différence entre une **ressource** (`resource` : OpenTofu la crée et la gère) et une **source de données** (`data` : OpenTofu la lit seulement).
-* Comment une ressource **réutilise** un module, des variables et d'autres ressources par simple référence (`module.reseau.subnet_id`).
+* Un module se **réutilise** en lui fournissant des entrées et en lisant ses sorties.
+* Les blocs se **référencent** ; OpenTofu en déduit l'ordre de création.
 
 </div>
 
-### Étape 1 : Lire le code existant
+### Étape 1 : Comprendre ce qui est fourni
+
+**À faire :** lisez ce qui existe déjà. Le module `vpc` est complet ; `main.tf` et `outputs.tf` sont presque vides.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Se place dans le dossier OpenTofu
 cd ~/padel365/infra
-cat versions.tf variables.tf main.tf
-cat modules/vpc/outputs.tf
+# Les fichiers fournis
+cat versions.tf variables.tf main.tf outputs.tf
+# Les entrées et les sorties du module réseau
+cat modules/vpc/variables.tf modules/vpc/outputs.tf
 ```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Quel **provider** utilise cette configuration ? Dans quel fichier sa version est-elle fixée ?
-2. Dans `main.tf`, où sont définies les étiquettes `projet`, `centre_cout`… ? Sur quelles ressources s'appliquent-elles ?
-3. Quelles variables de `variables.tf` n'ont **pas** de valeur par défaut ? Qui devra les fournir ?
+1. Quelles **entrées** le module `vpc` attend-il ? Quelles **sorties** rend-il ?
+2. Quelles variables de `variables.tf` n'ont pas de valeur par défaut ?
+3. Que fait le bloc `encryption` de `versions.tf` ?
 
 </div>
 
-### Étape 2 : Chercher l'image Ubuntu
+### Étape 2 : Étiqueter toutes les ressources
 
-Les identifiants d'image (AMI) changent d'une région à l'autre et à chaque mise à jour d'Ubuntu : on ne les écrit pas en dur, on les **cherche**. Ouvrez `main.tf` :
+**À faire :** dans `main.tf`, complétez le provider pour que **toutes** les ressources portent ces étiquettes, sans les répéter :
 
-**Terminal `bootstrap`**
-
-```bash
-nano main.tf
-```
-
-Juste **avant** le bloc `resource "aws_key_pair" "formation"`, ajoutez :
-
-```hcl
-# Dernière image Ubuntu 24.04 LTS publiée par Canonical dans la région
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"] # Canonical
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
-  }
-}
-```
-
-### Étape 3 : Déclarer les machines
-
-Toujours dans `main.tf`, à la **fin** du fichier, ajoutez la ressource ci-dessous, en remplaçant les trois `???` :
-
-```hcl
-resource "aws_instance" "node" {
-  count                  = var.nb_nodes
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
-  subnet_id              = ???   # le sous-réseau créé par le module reseau
-  vpc_security_group_ids = [???] # le groupe de sécurité créé par le module reseau
-  key_name               = ???   # la paire de clés déclarée plus haut dans main.tf
-
-  root_block_device {
-    volume_size = 20
-    encrypted   = true
-  }
-
-  metadata_options {
-    http_tokens = "required" # IMDSv2 obligatoire
-  }
-
-  tags = {
-    Name = "padel365-${var.env}-${count.index + 1}"
-  }
-
-  lifecycle {
-    ignore_changes = [ami] # une nouvelle image Ubuntu ne doit pas recréer les machines
-  }
-}
-```
-
-Enregistrez et quittez.
+| Étiquette | Valeur |
+| :--- | :--- |
+| `projet` | `padel365` |
+| `environnement` | la variable `env` |
+| `centre_cout` | `CC-1042` |
+| `gere_par` | `opentofu` |
 
 <details class="tip" markdown>
-<summary><strong>Indice : la forme d'une référence</strong></summary>
+<summary><strong>Indice : où les écrire ?</strong></summary>
 
-* Sortie d'un module : `module.<nom du module>.<nom de la sortie>`, par exemple `module.reseau.vpc_id`.
-* Attribut d'une ressource : `<type>.<nom>.<attribut>`. La paire de clés AWS s'appelle `aws_key_pair.formation` et son nom est l'attribut `key_name`.
+Le provider `aws` accepte un bloc d'étiquettes par défaut : `default_tags`.
 
 </details>
 
-### Étape 4 : Exposer les adresses des machines
-
-Le fichier `outputs.tf` ne contient qu'un commentaire. Ajoutez en dessous les sorties dont Ansible aura besoin, les adresses IP publiques des machines :
-
-**Terminal `bootstrap`**
-
-```bash
-nano outputs.tf
-```
+<details class="tip" markdown>
+<summary><strong>Indice : la forme du bloc</strong></summary>
 
 ```hcl
-output "ips" {
-  description = "IP publiques des machines (inventaire Ansible)"
-  value       = aws_instance.node[*].public_ip
-}
-
-output "vpc_id" {
-  value = module.reseau.vpc_id
+default_tags {
+  tags = {
+    ??? = "???"
+  }
 }
 ```
 
-### Étape 5 : Mettre le code en forme
+</details>
 
-**Terminal `bootstrap`**
+### Étape 3 : Appeler le module réseau
 
-```bash
-tofu fmt
-git diff --stat
+**À faire :** ajoutez un module nommé `reseau`, qui utilise le dossier `./modules/vpc` :
+
+| Entrée | Valeur |
+| :--- | :--- |
+| `nom` | `padel365-` suivi de l'environnement |
+| `cidr` | `10.20.0.0/16` |
+| `cidr_admin` | la variable du même nom |
+
+<details class="tip" markdown>
+<summary><strong>Indice : insérer une variable dans un texte</strong></summary>
+
+Entre guillemets : `"texte-${var.nom}"`. Seule, sans guillemets : `var.nom`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : la forme d'un module</strong></summary>
+
+```hcl
+module "???" {
+  source = "???"
+  nom    = ???
+  ...
+}
 ```
 
-`tofu fmt` aligne l'indentation et les `=` selon la convention, et affiche le nom des fichiers qu'il a modifiés (rien s'ils l'étaient déjà).
+</details>
+
+### Étape 4 : Chercher l'image et déclarer la clé
+
+**À faire :** écrivez deux blocs.
+
+| Bloc | Ce qu'il faut obtenir |
+| :--- | :--- |
+| Source de données `aws_ami`, nommée `ubuntu` | la plus récente ; propriétaire `099720109477` (Canonical) ; dont le `name` correspond à `ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*` |
+| Ressource `aws_key_pair`, nommée `formation` | nom `padel365-<env>` ; clé publique : la variable `cle_ssh_publique` |
+
+<details class="tip" markdown>
+<summary><strong>Indice : data ou resource ?</strong></summary>
+
+L'image existe déjà : on la **lit** (`data`). La paire de clés n'existe pas : on la **crée** (`resource`).
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : arguments à utiliser</strong></summary>
+
+`aws_ami` : `most_recent`, `owners` (une liste) et un bloc `filter` avec `name` et `values` (une liste). `aws_key_pair` : `key_name`, `public_key`.
+
+</details>
+
+### Étape 5 : Déclarer les variables et les machines
+
+**À faire :** dans `variables.tf`, déclarez deux variables.
+
+| Variable | Type | Défaut | Contrainte |
+| :--- | :--- | :--- | :--- |
+| `nb_nodes` | nombre | `1` | entre 1 et 3, sinon un message d'erreur clair |
+| `instance_type` | texte | `t3.small` | aucune |
+
+<details class="tip" markdown>
+<summary><strong>Indice : poser une contrainte</strong></summary>
+
+Un exemple existe déjà dans ce fichier, sur la variable `env` : bloc `validation`. Deux conditions se combinent avec `&&`.
+
+</details>
+
+**À faire :** dans `main.tf`, déclarez les machines : ressource `aws_instance` nommée `node`.
+
+| Argument | Ce qu'il faut obtenir |
+| :--- | :--- |
+| `count` | le nombre de machines voulu |
+| `ami` | l'image trouvée à l'étape 4 |
+| `instance_type` | la variable |
+| `subnet_id`, `vpc_security_group_ids` | le sous-réseau et le groupe de sécurité du module (le second est une **liste**) |
+| `key_name` | le nom de la paire de clés |
+| `root_block_device` | 20 Gio, chiffré (`volume_size`, `encrypted`) |
+| étiquette `Name` | `padel365-dev-1`, `padel365-dev-2`… |
+
+<details class="tip" markdown>
+<summary><strong>Indice : écrire une référence</strong></summary>
+
+| Pour lire… | On écrit |
+| :--- | :--- |
+| une variable | `var.nom` |
+| une source de données | `data.type.nom.attribut` |
+| une ressource | `type.nom.attribut` |
+| une sortie de module | `module.nom.sortie` |
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : numéroter les machines</strong></summary>
+
+`count.index` vaut 0 pour la première. Une opération s'écrit dans `${ … }`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette</strong></summary>
+
+```hcl
+resource "aws_instance" "node" {
+  count                  = ???
+  ami                    = ???
+  instance_type          = ???
+  subnet_id              = ???
+  vpc_security_group_ids = [???]
+  key_name               = ???
+
+  root_block_device {
+    ???
+  }
+
+  tags = {
+    Name = "padel365-${var.env}-${???}"
+  }
+}
+```
+
+</details>
+
+### Étape 6 : Écrire la sortie et les valeurs
+
+**À faire :** écrivez la sortie `ips` (la liste des IP publiques) dans `outputs.tf`, et créez `formation.tfvars` : environnement `dev`, 2 machines.
+
+<details class="tip" markdown>
+<summary><strong>Indice : toutes les machines à la fois</strong></summary>
+
+L'attribut est `public_ip`. `[*]` désigne tous les exemplaires d'une ressource à `count`.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Pourquoi `aws_ami` est-il un bloc `data` et non un bloc `resource` ?
-2. Avec `count = var.nb_nodes` et `nb_nodes = 2`, combien d'instances seront créées ? Quels seront leurs noms ?
-3. Que signifie le `[*]` dans `aws_instance.node[*].public_ip` ?
+1. Pourquoi `cidr_admin` et `passphrase_etat` ne vont-elles pas dans `formation.tfvars` ?
+2. Dans quel ordre OpenTofu créera-t-il le VPC, la clé et les machines ? Où l'avez-vous écrit ?
 
 </div>
 
@@ -242,282 +330,296 @@ git diff --stat
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* `plan` montre ce qui **va** changer, sans rien toucher ; `apply` le fait.
-* L'**état** (`terraform.tfstate`) est la mémoire d'OpenTofu : il compare le code, l'état et la réalité, et ne change que l'écart. C'est ce qui le rend **idempotent**.
+* `plan` montre ; `apply` agit ; l'**état** permet de ne changer que l'écart.
 
 </div>
 
-### Étape 1 : Fournir les variables sans les écrire dans le code
+### Étape 1 : Fournir les valeurs personnelles
 
-Les valeurs non secrètes de l'atelier sont dans `formation.tfvars` (région `us-east-1`, environnement `dev`, 2 machines `t3.small`). Les trois autres passent par des variables d'environnement `TF_VAR_<nom>` :
+**À faire :** créez la clé SSH des machines, puis fournissez les trois valeurs qui ne vont pas dans Git. Notez votre passphrase.
 
 **Terminal `bootstrap`**
 
 ```bash
-cat formation.tfvars
+# Crée une paire de clés dédiée aux machines
 ssh-keygen -t ed25519 -f ~/.ssh/padel365 -N "" -C "padel365-<prenom>"
+# Clé publique à déposer
 export TF_VAR_cle_ssh_publique="$(cat ~/.ssh/padel365.pub)"
+# Adresse publique de bootstrap, seule autorisée en SSH
 export TF_VAR_cidr_admin="$(curl -s https://checkip.amazonaws.com)/32"
-read -rsp "Passphrase de l'état (16 caractères minimum) : " TF_VAR_passphrase_etat; echo
-export TF_VAR_passphrase_etat
-echo "$TF_VAR_cidr_admin"
+# Passphrase de l'état, 16 caractères au moins, saisie masquée
+read -rsp "Passphrase : " TF_VAR_passphrase_etat; echo; export TF_VAR_passphrase_etat
+# Garde l'état sur bootstrap au lieu du GitLab partagé (atelier uniquement)
+printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
 ```
 
-| Variable | Valeur | Pourquoi pas dans un fichier versionné ? |
-| :--- | :--- | :--- |
-| `cle_ssh_publique` | la clé que vous venez de générer | propre à chacun |
-| `cidr_admin` | l'adresse publique de `bootstrap`, seule autorisée en SSH sur les machines | propre à chacun |
-| `passphrase_etat` | la phrase qui chiffre l'état | **secret** |
+*Nouveau terminal : refaites `cd ~/padel365/infra` et ces exports, sauf `ssh-keygen`.*
 
-Notez votre passphrase : elle sera redemandée si vous ouvrez un nouveau terminal (la commande `read` ne l'affiche pas).
+### Étape 2 : De l'initialisation à l'application
 
-<div class="admonition warning" markdown>
-<p class="admonition-title"><strong>Les variables d'environnement disparaissent avec le terminal</strong></p>
+**À faire :** trouvez et lancez, dans l'ordre, les commandes qui :
 
-Si CloudShell se ferme ou si vous rouvrez `ssh bootstrap`, refaites `cd ~/padel365/infra` et les quatre lignes `export` / `read` de cette étape **avant** toute commande `tofu`. Sans elles, OpenTofu vous demande les valeurs une à une, ou refuse de lire l'état chiffré.
-
-</div>
-
-### Étape 2 : Garder l'état sur `bootstrap`
-
-`versions.tf` prévoit un état **partagé** dans GitLab (`backend "http"`) : en équipe, tout le monde travaille sur le même état, verrouillé pendant chaque `apply`. Pour l'atelier, chacun garde le sien sur `bootstrap`. Un fichier `*_override.tf` remplace ce réglage sans modifier `versions.tf` :
-
-**Terminal `bootstrap`**
-
-```bash
-cat > backend_override.tf <<'EOF'
-# Atelier uniquement : état local sur bootstrap au lieu de l'état partagé GitLab
-terraform {
-  backend "local" {}
-}
-EOF
-```
-
-### Étape 3 : Initialiser et valider
-
-**Terminal `bootstrap`**
-
-```bash
-tofu init
-tofu validate
-```
-
-Résultat attendu : `OpenTofu has been successfully initialized!`, puis `Success! The configuration is valid.`
+1. mettent le code en forme ;
+2. initialisent le dossier ;
+3. vérifient la configuration sans contacter AWS ;
+4. calculent le plan avec `formation.tfvars` et l'enregistrent dans `plan.tfplan` ;
+5. appliquent **ce** plan ;
+6. affichent la sortie.
 
 <details class="tip" markdown>
-<summary><strong>Indice : <code>tofu validate</code> signale une erreur</strong></summary>
+<summary><strong>Indice : la liste des commandes</strong></summary>
 
-* `Reference to undeclared resource` ou `Unsupported attribute` : une des trois références de l'étape 3 de l'exercice 1 est fausse. Comparez avec `modules/vpc/outputs.tf` et le bloc `aws_key_pair`.
-* `Invalid reference` sur une ligne `???` : un `???` n'a pas été remplacé.
-* `Duplicate output definition` : le bloc `output` a été collé deux fois dans `outputs.tf`.
+`tofu --help` : `fmt`, `init`, `validate`, `plan`, `apply`, `output`. Le plan prend `-var-file=` et `-out=`.
 
 </details>
 
-### Étape 4 : Planifier
+<details class="tip" markdown>
+<summary><strong>Indice : lire une erreur de validate</strong></summary>
 
-**Terminal `bootstrap`**
+* `Reference to undeclared resource` : nom mal écrit, ou `data.` oublié.
+* `Unsupported attribute` : cette sortie n'existe pas dans le module.
+* `Inappropriate value … list of string required` : crochets `[ ]` oubliés.
+* `No value for required variable` : un `export` ou `-var-file` manque.
 
-```bash
-tofu plan -var-file=formation.tfvars -out=plan.tfplan
-```
-
-Lisez le plan : chaque ressource à créer est précédée d'un `+`. La dernière ligne résume : `Plan: N to add, 0 to change, 0 to destroy.`
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Combien de ressources le plan va-t-il créer ? Lesquelles viennent du module `reseau` ?
-2. Quelle valeur le plan affiche-t-il pour `ami` ? Pour `public_ip` ? Pourquoi `public_ip` n'est-elle pas encore connue ?
-3. Le plan a-t-il créé quelque chose dans AWS ?
+1. Combien de ressources le plan crée-t-il ? Combien viennent du module ?
+2. Pourquoi `public_ip` affiche-t-elle `(known after apply)` ?
+3. Essayez `-var nb_nodes=5`. Que se passe-t-il, et **avant** quel appel à AWS ?
 
 </div>
 
-### Étape 5 : Appliquer
+### Étape 3 : Prouver l'idempotence
 
-**Terminal `bootstrap`**
-
-```bash
-tofu apply plan.tfplan
-tofu output
-```
-
-Résultat attendu, en une à deux minutes : `Apply complete! Resources: N added, 0 changed, 0 destroyed.`, puis les deux adresses IP sous `ips`.
+**À faire :** montrez, par deux plans **sans rien appliquer**, que relancer ne change rien, et que passer à 3 machines ne touche pas aux deux existantes. Affichez ensuite la liste des ressources connues de l'état.
 
 <details class="tip" markdown>
-<summary><strong>Indice : <code>tofu apply</code> échoue</strong></summary>
+<summary><strong>Indice : que regarder ?</strong></summary>
 
-* `ExpiredToken`, `RequestExpired` ou `UnauthorizedOperation` : la session du Learner Lab a expiré. Relancez **Start Lab**, puis la commande du matin de l'Atelier 00, et relancez le `plan` puis l'`apply`.
-* `Unsupported` ou `not authorized` sur un type d'instance : relancez le `plan` avec `-var instance_type=t3.micro`.
-* `Saved plan is stale` : l'état a changé depuis le `plan` ; relancez le `plan`, puis l'`apply`.
+La dernière ligne du plan : `No changes` ou `Plan: … to add`. Pour l'état : `tofu state --help`.
 
 </details>
 
-### Étape 6 : Constater l'idempotence
-
-Relancez exactement le même plan :
+**À faire :** vérifiez vos étiquettes dans AWS.
 
 **Terminal `bootstrap`**
 
 ```bash
-tofu plan -var-file=formation.tfvars
-```
-
-Résultat attendu : `No changes. Your infrastructure matches the configuration.`
-
-Puis demandez-lui une troisième machine, **sans appliquer** :
-
-**Terminal `bootstrap`**
-
-```bash
-tofu plan -var-file=formation.tfvars -var nb_nodes=3
-tofu state list
-jq -c 'keys' terraform.tfstate
-```
-
-`tofu state list` affiche les ressources que l'**état** connaît. Le fichier, lui, ne les montre pas : à côté de quelques métadonnées (`serial`, `lineage`, `meta`), tout son contenu est dans `encrypted_data`, **chiffré** avec votre passphrase (bloc `encryption` de `versions.tf`).
-
-<div class="admonition question" markdown>
-<p class="admonition-title"><strong>À vous de répondre</strong></p>
-
-1. Pourquoi le deuxième plan ne propose-t-il rien, alors que le code n'a pas changé depuis l'`apply` ?
-2. Avec `nb_nodes=3`, combien de ressources le plan ajoute-t-il ? Touche-t-il aux deux machines existantes ?
-3. Comment OpenTofu sait-il que les deux machines existent déjà ? Pourquoi chiffrer ce fichier ?
-
-</div>
-
-### Étape 7 : Vérifier les étiquettes de coûts
-
-**Terminal `bootstrap`**
-
-```bash
+# Nom et centre de coût de vos machines en marche
 aws ec2 describe-instances --region us-east-1 \
   --filters Name=tag:projet,Values=padel365 Name=instance-state-name,Values=running \
-  --query "Reservations[].Instances[].{Nom:Tags[?Key=='Name']|[0].Value,Environnement:Tags[?Key=='environnement']|[0].Value,CentreCout:Tags[?Key=='centre_cout']|[0].Value,GerePar:Tags[?Key=='gere_par']|[0].Value}" \
-  --output table
+  --query "Reservations[].Instances[].{Nom:Tags[?Key=='Name']|[0].Value,CentreCout:Tags[?Key=='centre_cout']|[0].Value}" --output table
 ```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Vous n'avez écrit aucune étiquette `centre_cout` dans le bloc `aws_instance`. D'où vient-elle ?
-2. À quoi le service financier peut-il utiliser ces étiquettes dans la facture AWS ?
+1. Vous n'avez pas écrit `centre_cout` dans `aws_instance`. D'où vient-elle ?
+2. Que contient `terraform.tfstate` (`jq -c keys terraform.tfstate`) ? Pourquoi est-il chiffré ?
 
 </div>
 
 ---
 
-## Exercice 3 : Configurer les machines avec Ansible
+## Exercice 3 : Écrire le playbook Ansible
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* OpenTofu **crée** les machines, Ansible les **configure** : l'inventaire Ansible se déduit des sorties OpenTofu.
-* Un playbook décrit un **état voulu** : la première exécution change les machines, la seconde ne change rien (`changed=0`).
+* Un playbook décrit un **état voulu** ; le relancer ne change rien.
+* Un **handler** n'agit que si une tâche a réellement changé quelque chose.
 
 </div>
 
-### Étape 1 : Construire l'inventaire et tester la connexion
+### Étape 1 : L'inventaire
 
-**Terminal `bootstrap`**
-
-```bash
-cd ~/padel365/ansible
-{ echo "[nodes]"; tofu -chdir=../infra output -json ips | jq -r '.[]'; } > inventaire
-cat inventaire
-cat ansible.cfg
-```
-
-Le fichier `inventaire` liste vos deux machines dans le groupe `nodes`. Il est ignoré par Git (`.gitignore`) : il change à chaque création.
-
-**Terminal `bootstrap`**
-
-```bash
-export ANSIBLE_PRIVATE_KEY_FILE=~/.ssh/padel365
-ansible nodes -m ping
-```
-
-Résultat attendu : `SUCCESS` et `"ping": "pong"` pour chaque machine.
+**À faire :** dans `~/padel365/ansible`, produisez un fichier `inventaire` contenant un groupe `nodes` et vos deux IP, **sans les recopier à la main**. Puis testez la connexion à toutes les machines.
 
 <details class="tip" markdown>
-<summary><strong>Indice : <code>UNREACHABLE</code></strong></summary>
+<summary><strong>Indice : partir de la sortie OpenTofu</strong></summary>
 
-* Les machines viennent de démarrer : attendez une minute et relancez.
-* `Permission denied (publickey)` : la variable `ANSIBLE_PRIVATE_KEY_FILE` manque (nouveau terminal ?) ; refaites l'`export`.
-* `Connection timed out` : `TF_VAR_cidr_admin` ne contenait pas l'adresse de `bootstrap` au moment de l'`apply`. Vérifiez avec `curl -s https://checkip.amazonaws.com`, corrigez l'export, puis relancez `plan` et `apply` : OpenTofu ne modifie que la règle du groupe de sécurité.
+`tofu -chdir=../infra output -json ips` affiche une liste JSON ; `jq -r '.[]'` la transforme en lignes. `{ commande1; commande2; } > fichier` écrit les deux résultats.
 
 </details>
 
-### Étape 2 : Appliquer la configuration
+<details class="tip" markdown>
+<summary><strong>Indice : le module de test</strong></summary>
 
-Parcourez `socle.yml` (`cat socle.yml`). Il crée un compte administrateur par nom de la liste `admin_users`, avec la clé publique `cles/<nom>.pub`. Déclarez-vous comme administrateur, avec la clé générée à l'exercice 2 :
+Le module s'appelle `ping` : `ansible <groupe> -m <module>`. Avant, indiquez votre clé : `export ANSIBLE_PRIVATE_KEY_FILE=~/.ssh/padel365`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : UNREACHABLE</strong></summary>
+
+Machine qui démarre (attendez une minute), clé non exportée, ou `cidr_admin` faux au moment de l'`apply`.
+
+</details>
+
+### Étape 2 : Les paquets et le compte
+
+**À faire :** écrivez `socle.yml` : un *play* sur le groupe `nodes`, avec les droits administrateur et une variable `admin` valant `<prenom>`, puis trois tâches.
+
+| Tâche | Module | Ce qu'il faut obtenir |
+| :--- | :--- | :--- |
+| Paquets de base | `ansible.builtin.apt` | `curl`, `chrony`, `fail2ban` présents ; cache apt à jour ; patienter 300 s si apt est occupé (`lock_timeout`) |
+| Compte administrateur | `ansible.builtin.user` | le compte `admin`, dans le groupe `sudo` **sans perdre ses autres groupes**, shell `/bin/bash` |
+| Clé SSH | `ansible.posix.authorized_key` | la clé du fichier `cles/<prenom>.pub` autorisée pour ce compte |
+
+**À faire :** déposez d'abord votre clé publique là où le playbook la cherchera.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Dossier du playbook
+cd ~/padel365/ansible
+# Votre clé publique, à votre prénom
 cp ~/.ssh/padel365.pub cles/<prenom>.pub
-ansible-playbook socle.yml -e '{"admin_users": ["<prenom>"]}'
+# Documentation d'un module (q pour quitter)
+ansible-doc ansible.builtin.user
 ```
 
-Comptez deux à trois minutes (installation des paquets). La ligne `PLAY RECAP` résume, pour chaque machine, le nombre de tâches `ok` (déjà conformes) et `changed` (modifiées).
+<details class="tip" markdown>
+<summary><strong>Indice : la structure d'un play</strong></summary>
 
-### Étape 3 : Relancer : rien ne change
+```yaml
+- name: ???
+  hosts: ???
+  become: ???
+  vars:
+    admin: ???
 
-**Terminal `bootstrap`**
-
-```bash
-ansible-playbook socle.yml -e '{"admin_users": ["<prenom>"]}'
+  tasks:
+    - name: ???
+      ansible.builtin.apt:
+        name: [???, ???]
+        state: ???
 ```
 
-Résultat attendu : `changed=0` pour les deux machines.
+</details>
 
-### Étape 4 : Prévoir un changement sans l'appliquer
+<details class="tip" markdown>
+<summary><strong>Indice : ne pas perdre les autres groupes</strong></summary>
 
-L'équipe envisage de passer les serveurs en heure UTC. Simulez-le :
+Cherchez l'option `append` dans `ansible-doc ansible.builtin.user`.
 
-**Terminal `bootstrap`**
+</details>
 
-```bash
-ansible-playbook socle.yml -e '{"admin_users": ["<prenom>"], "fuseau": "UTC"}' --check --diff
+<details class="tip" markdown>
+<summary><strong>Indice : utiliser une variable, lire un fichier</strong></summary>
+
+`"{{ admin }}"`, toujours entre guillemets. Pour un fichier : `"{{ lookup('file', 'cles/' + admin + '.pub') }}"`.
+
+</details>
+
+**À faire :** vérifiez la syntaxe, puis appliquez.
+
+<details class="tip" markdown>
+<summary><strong>Indice : les commandes</strong></summary>
+
+`ansible-playbook` avec `--syntax-check`, puis sans.
+
+</details>
+
+### Étape 3 : Durcir SSH, avec une boucle et un handler
+
+**À faire :** ajoutez **une seule** tâche qui garantit ces deux lignes dans `/etc/ssh/sshd_config`, et un handler « Redémarrer SSH » (service `ssh`) appelé seulement en cas de changement.
+
+| Ligne voulue | Remplace la ligne qui correspond à |
+| :--- | :--- |
+| `PasswordAuthentication no` | `^#?PasswordAuthentication` |
+| `PermitRootLogin no` | `^#?PermitRootLogin` |
+
+La tâche doit **refuser** d'écrire un fichier invalide : la commande `sshd -t -f <fichier>` le contrôle.
+
+<details class="tip" markdown>
+<summary><strong>Indice : le module</strong></summary>
+
+`ansible.builtin.lineinfile` : options `path`, `regexp`, `line` et `validate`. Dans `validate`, `%s` désigne le fichier à contrôler.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : une tâche, deux lignes</strong></summary>
+
+```yaml
+      loop:
+        - { regexp: '???', line: '???' }
+        - { regexp: '???', line: '???' }
 ```
 
-`--check` n'applique rien ; `--diff` montre ce qui changerait.
+Dans le module : `"{{ item.regexp }}"` et `"{{ item.line }}"`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le handler</strong></summary>
+
+```yaml
+      notify: Redémarrer SSH
+
+  handlers:
+    - name: ???
+      ansible.builtin.service:
+        name: ???
+        state: ???
+```
+
+`handlers` est au même niveau que `tasks`, et le nom doit être identique à celui de `notify`.
+
+</details>
+
+**À faire :** appliquez, puis relancez la même commande.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Combien de tâches étaient `changed` à l'étape 2 ? À l'étape 3 ? Pourquoi cette différence ?
-2. À l'étape 4, quelle tâche apparaît `changed` ? A-t-elle vraiment modifié les machines ?
-3. Qu'apporte `--check --diff` avant d'appliquer un playbook en production ?
-4. Dans `socle.yml`, quand le handler « Redémarrer SSH » s'exécute-t-il ? Pourquoi pas à chaque exécution ?
+1. Combien de tâches `changed` à la première application ? À la seconde ?
+2. Le handler s'est-il exécuté la seconde fois ? Pourquoi ?
+3. Modifiez une machine à la main (supprimez `fail2ban`), relancez. Que fait Ansible ?
 
 </div>
+
+### Étape 4 : Prévoir avant d'agir
+
+**À faire :** ajoutez le paquet `htop` au playbook et montrez ce qui **changerait**, sans l'installer. Puis connectez-vous à une machine avec **votre** compte.
+
+<details class="tip" markdown>
+<summary><strong>Indice : simuler</strong></summary>
+
+Deux options d'`ansible-playbook`, vues en cours : simuler, et montrer les différences.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : se connecter</strong></summary>
+
+`ssh -i <clé privée> <prenom>@<IP>`. L'IP est dans votre inventaire.
+
+</details>
 
 ---
 
-## Exercice 4 : Détruire l'infrastructure
+## Exercice 4 : Détruire
 
-**Terminal `bootstrap`**
+**À faire :** supprimez tout ce que vous avez créé, puis prouvez que l'état est vide.
 
-```bash
-cd ~/padel365/infra
-tofu destroy -var-file=formation.tfvars
-```
+<details class="tip" markdown>
+<summary><strong>Indice : la commande</strong></summary>
 
-Vérifiez la liste, puis répondez `yes`. Résultat attendu : `Destroy complete! Resources: N destroyed.`
+Elle prend le même `-var-file` que le plan, et demande `yes`.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Comment OpenTofu sait-il quoi détruire, sans toucher à `bootstrap` ni au cluster de l'Atelier 00 ?
+1. Comment OpenTofu sait-il quoi détruire, sans toucher à `bootstrap` ni au cluster ?
 
 </div>
-
-<details class="tip" markdown>
-<summary><strong>Pour aller plus loin : les secrets avec SOPS ou Vault</strong></summary>
-
-Ici, la passphrase passe par une variable d'environnement tapée à la main. En équipe, elle serait stockée chiffrée dans le dépôt avec **SOPS** (fichier `secrets.enc.yaml` déchiffré à la volée), ou lue dans **HashiCorp Vault** par le pipeline. Le chapitre en présente les principes.
-
-</details>
 
 ---
 
@@ -535,11 +637,10 @@ L'infrastructure se crée et se configure désormais en quelques commandes rejou
 
 ## Critères de Validation (Checklist)
 
-- [ ] `tofu validate` affiche `Success! The configuration is valid.`
-- [ ] Après l'`apply`, un second `tofu plan -var-file=formation.tfvars` affiche `No changes.`
-- [ ] `jq -c 'keys' terraform.tfstate` affiche `encrypted_data` et aucune clé `resources` : l'état est chiffré.
-- [ ] La commande `aws ec2 describe-instances` de l'étape 8 affiche vos deux machines avec `centre_cout` = `CC-1042` et `gere_par` = `opentofu`.
-- [ ] `ansible nodes -m ping` répond `pong` pour les deux machines.
-- [ ] La seconde exécution du playbook affiche `changed=0` pour les deux machines.
-- [ ] `ssh -i ~/.ssh/padel365 <prenom>@$(tofu -chdir=../infra output -json ips | jq -r '.[0]') "id; docker --version"` montre votre compte, créé par Ansible, dans les groupes `sudo` et `docker`.
-- [ ] `tofu destroy` a supprimé toutes les ressources, et `tofu state list` n'affiche plus rien.
+- [ ] Votre `main.tf` contient un provider étiqueté, un module, une source de données et deux ressources, **écrits par vous**.
+- [ ] `tofu plan` après l'`apply` affiche `No changes`.
+- [ ] `tofu plan -var nb_nodes=5` est refusé avec **votre** message.
+- [ ] Vos machines portent `centre_cout` = `CC-1042`.
+- [ ] La seconde exécution de `socle.yml` affiche `changed=0`.
+- [ ] Vous vous connectez en SSH avec votre compte, créé par Ansible.
+- [ ] `tofu state list` n'affiche plus rien à la fin.

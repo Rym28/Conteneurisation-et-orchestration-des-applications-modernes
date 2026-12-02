@@ -7,13 +7,14 @@
 * **Construire** un tableau de bord Grafana : importer le tableau RED de l'équipe, puis y ajouter un panneau.
 * **Déclencher** une alerte sur le taux d'erreurs et **expliquer** son cycle `Pending` → `Firing`.
 
-> Programme MG7080 : chapitre 9 « Observabilité avec Prometheus, Grafana et OpenTelemetry » · Objectif 8 · Durée indicative : **45 min**
+> Programme MG7080 : chapitre 9 « Observabilité avec Prometheus, Grafana et OpenTelemetry » · Objectif 8
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Le Learner Lab est démarré, AWS CloudShell est ouvert en région `us-east-1`, `ssh bootstrap` fonctionne et `kubectl get nodes` affiche 3 nœuds `Ready`. Tous les outils (Docker, `kubectl`, Helm, `k6`, `jq`) sont déjà sur `bootstrap`.
-* **Fournis par le formateur :** l'URL du dépôt Padel365 et l'adresse du registre d'images de l'usine GitLab, votre identifiant GitLab.
+* **Fournis par le formateur :** votre identifiant et votre jeton GitLab.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Jeton GitLab :** il doit avoir les portées `read_repository`, `read_registry` et `write_registry`. Celui de l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md) (`read_repository`, `write_repository`) ne donne pas accès au registre : créez-en un nouveau (avatar → *Edit profile* → *Access* → *Personal access tokens* → *Generate token* → *Legacy token*).
 * **Branche de départ :** `pratique-9.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**. Les pages Prometheus et Grafana s'ouvrent dans votre navigateur.
@@ -52,7 +53,8 @@ Les **logs** racontent chaque événement ; les **métriques** comptent et mesur
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
-* Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`), `<identifiant>` par votre identifiant GitLab et `<registre>` par l'adresse du registre donnée par le formateur.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
+* Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`) et `<identifiant>` par votre identifiant GitLab.
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, `Ctrl+O` puis `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
 </div>
@@ -65,17 +67,25 @@ Les **logs** racontent chaque événement ; les **métriques** comptent et mesur
 
 La pile **kube-prometheus-stack** installe Prometheus, son opérateur et Grafana. Lancez-la tout de suite : ses pods démarrent pendant que vous construisez l'image (exercice 1).
 
+**À faire :** ouvrez le terminal `bootstrap`.
+
 **AWS CloudShell**
 
 ```bash
+# Ouvre une session sur bootstrap (le prompt devient ubuntu@bootstrap)
 ssh bootstrap
 ```
+
+**À faire :** installez la pile de supervision dans le namespace `monitoring` ; la commande rend la main sans attendre que les pods démarrent.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Déclare le dépôt Helm de la communauté Prometheus
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+# Télécharge la liste à jour des charts de ce dépôt
 helm repo update
+# Installe (ou met à jour) la pile Prometheus + Grafana, version figée, avec les réglages de l'atelier
 helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
   --version 94.4.0 --namespace monitoring --create-namespace \
   --set alertmanager.enabled=false \
@@ -103,11 +113,20 @@ Un autre Service utilise déjà le port `30300` ou `30090` sur ce cluster. Retro
 
 ### 0.2 Récupérer Padel365
 
+**À faire :** clonez Padel365 depuis l'usine GitLab et placez-vous sur la branche de départ de l'atelier.
+
 **Terminal `bootstrap`**
 
 ```bash
-git clone https://gitlab.local/padel365/padel365.git ~/padel365
+# Clone Padel365, sauf si vous l'avez déjà fait dans un atelier précédent
+[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Entre dans le dépôt
 cd ~/padel365
+# Met de côté d'éventuels restes d'un atelier précédent
+git stash -u
+# Récupère les branches à jour
+git fetch origin
+# Se place sur la branche de départ de l'atelier
 git switch pratique-9.1-depart
 ```
 
@@ -116,10 +135,14 @@ Git demande votre identifiant GitLab, puis votre **jeton** comme mot de passe.
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
+**À faire :** supprimez le déploiement et le clone de la tentative précédente.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Désinstalle Padel365 du namespace padel365-dev
 helm uninstall padel365 -n padel365-dev
+# Supprime le clone local du dépôt
 rm -rf ~/padel365
 ```
 
@@ -141,11 +164,16 @@ Puis reprenez l'étape 0.2. La pile de supervision peut rester installée : la c
 
 ### Étape 1 : Lire la configuration existante
 
+**À faire :** affichez la configuration de l'Actuator, le compteur métier et les dépendances déjà présentes.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche la section management de la configuration Spring Boot
 sed -n '/^management:/,/^padel365:/p' api/src/main/resources/application.yaml
+# Affiche la déclaration du compteur de matchs dans le code
 grep -n -A4 "Counter.builder" api/src/main/java/fr/padel365/match/MatchService.java
+# Affiche la dépendance Actuator du pom.xml
 grep -n -A3 "actuator" api/pom.xml
 ```
 
@@ -160,38 +188,48 @@ grep -n -A3 "actuator" api/pom.xml
 
 ### Étape 2 : Ajouter le format Prometheus
 
-`/actuator/prometheus` est déclaré, mais rien ne le produit : il manque la bibliothèque qui écrit les métriques au format texte de Prometheus. Ouvrez `api/pom.xml` :
+`/actuator/prometheus` est déclaré, mais rien ne le produit : il manque la bibliothèque qui écrit les métriques au format texte de Prometheus.
+
+**À faire :** ouvrez `api/pom.xml` dans l'éditeur.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Ouvre le pom.xml de l'API dans l'éditeur nano
 nano api/pom.xml
 ```
 
-Juste **après** le bloc de la dépendance `spring-boot-starter-actuator`, ajoutez :
+Ajoutez, parmi les dépendances, le registre Prometheus de Micrometer : groupe `io.micrometer`, artefact `micrometer-registry-prometheus`.
 
-```xml
-    <dependency>
-      <groupId>io.micrometer</groupId>
-      <artifactId>micrometer-registry-prometheus</artifactId>
-    </dependency>
-```
+<details class="tip" markdown>
+<summary><strong>Indice : la forme d'une dépendance</strong></summary>
+
+Copiez un bloc `<dependency>` existant et changez `groupId` et `artifactId`.
+
+</details>
 
 Pas de numéro de version : Spring Boot fixe celle qui lui correspond.
 
 ### Étape 3 : Construire et publier l'image
 
+**À faire :** construisez l'image de l'API avec la nouvelle dépendance et publiez-la dans le registre de l'usine, sous votre tag personnel.
+
 **Terminal `bootstrap`**
 
 ```bash
-export IMAGE=<registre>/padel365/api
+# Mémorise le nom de l'image dans le registre de l'usine
+export IMAGE=$REGISTRE/padel365/padel365/api
+# Mémorise votre tag personnel
 export TAG=metriques-<prenom>
-docker login <registre> -u <identifiant>
+# S'authentifie auprès du registre (le mot de passe est votre jeton GitLab)
+docker login $REGISTRE -u <identifiant>
+# Construit l'image à partir du Dockerfile multi-stage du dossier api
 docker build -t $IMAGE:$TAG api
+# Publie l'image dans le registre
 docker push $IMAGE:$TAG
 ```
 
-`docker login` demande votre jeton comme mot de passe. La construction (Dockerfile multi-stage de l'Atelier 02) prend trois à quatre minutes : Maven télécharge les dépendances, compile et lance les tests.
+`docker login` demande votre jeton comme mot de passe. La construction (Dockerfile multi-stage de l'Atelier 02) prend trois à quatre minutes : Maven télécharge les dépendances et compile.
 
 <div class="admonition info" markdown>
 <p class="admonition-title"><strong>Et le pipeline ?</strong></p>
@@ -220,25 +258,31 @@ En temps normal, c'est le pipeline Jenkins de l'Atelier 04 qui construit et publ
 
 </div>
 
-### Étape 1 : Déployer l'API avec la collecte activée
+### Étape 1 : Déployer l'API
 
 Le cluster doit pouvoir télécharger votre image dans le registre de l'usine, qui demande une authentification. Le secret ci-dessous est attaché au compte de service `default` du namespace : tous les pods du namespace l'utilisent.
+
+**À faire :** autorisez le namespace `padel365-dev` à télécharger votre image, puis déployez l'API, jusqu'à obtenir un déploiement prêt.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Crée le namespace padel365-dev s'il n'existe pas encore
 kubectl create namespace padel365-dev --dry-run=client -o yaml | kubectl apply -f -
+# Demande votre jeton GitLab sans l'afficher
 read -rsp "Jeton GitLab : " JETON; echo
+# Crée (ou met à jour) le secret d'accès au registre de l'usine
 kubectl -n padel365-dev create secret docker-registry registre-usine \
-  --docker-server=<registre> --docker-username=<identifiant> --docker-password="$JETON" \
+  --docker-server=$REGISTRE --docker-username=<identifiant> --docker-password="$JETON" \
   --dry-run=client -o yaml | kubectl apply -f -
+# Attache ce secret au compte de service default : tous les pods du namespace l'utilisent
 kubectl -n padel365-dev patch serviceaccount default -p '{"imagePullSecrets":[{"name":"registre-usine"}]}'
+# Déploie Padel365 avec votre image, sans frontend
 helm upgrade --install padel365 charts/padel365 -n padel365-dev \
   --set db.password=formation \
   --set api.image.repo=$IMAGE --set api.image.tag=$TAG \
-  --set web.replicas=0 \
-  --set api.metrics.serviceMonitor.enabled=true \
-  --set api.metrics.prometheusRule.enabled=true
+  --set web.replicas=0
+# Attend que le pod de l'API soit prêt (5 minutes au plus)
 kubectl -n padel365-dev rollout status deploy/padel365-api --timeout=300s
 ```
 
@@ -246,8 +290,6 @@ kubectl -n padel365-dev rollout status deploy/padel365-api --timeout=300s
 | :--- | :--- |
 | `api.image.repo`, `api.image.tag` | Votre image, publiée à l'exercice 1 |
 | `web.replicas=0` | Le frontend n'est pas utile ici : on observe l'API |
-| `api.metrics.serviceMonitor.enabled=true` | Crée le `ServiceMonitor` : « collecte `/actuator/prometheus` toutes les 15 s » |
-| `api.metrics.prometheusRule.enabled=true` | Crée la règle d'alerte sur le taux d'erreurs |
 
 Résultat attendu : `deployment "padel365-api" successfully rolled out`.
 
@@ -263,41 +305,87 @@ Résultat attendu : `deployment "padel365-api" successfully rolled out`.
 
 ### Étape 2 : Vérifier les métriques et le témoin de version
 
+**À faire :** ouvrez un tunnel vers l'API, vérifiez la version déployée et les premières lignes de `/actuator/prometheus`.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Ouvre en arrière-plan un tunnel du port 8081 de bootstrap vers le Service de l'API
 kubectl -n padel365-dev port-forward svc/padel365-api 8081:80 >/dev/null 2>&1 &
+# Laisse au tunnel le temps de s'ouvrir
 sleep 3
+# Affiche la version déployée (témoin de déploiement)
 curl -s localhost:8081/api/version; echo
+# Affiche quelques métriques exposées au format Prometheus
 curl -s localhost:8081/actuator/prometheus | grep -E "^padel365_matchs|^http_server_requests_seconds_count" | head -5
 ```
 
 Le premier `curl` affiche la version déployée, avec votre tag `metriques-<prenom>` dans le champ `commit`. Le second affiche des lignes au format Prometheus : `nom{étiquettes} valeur`.
 
-### Étape 3 : Lire le ServiceMonitor
+### Étape 3 : Écrire le ServiceMonitor
 
-**Terminal `bootstrap`**
+**À faire :** écrivez `~/servicemonitor.yaml`, appliquez-le dans `padel365-dev`, puis vérifiez qu'il existe.
 
-```bash
-kubectl -n padel365-dev get servicemonitor padel365-api -o yaml | sed -n '/^  labels:/,/^  name:/p;/^spec:/,$p'
+| Champ | Ce qu'il faut obtenir |
+| :--- | :--- |
+| Type | `ServiceMonitor`, API `monitoring.coreos.com/v1` |
+| Nom | `padel365-api` |
+| Étiquette | `release: kube-prometheus-stack` |
+| Service visé | celui qui porte l'étiquette de l'API |
+| Lecture | port nommé du Service, chemin des métriques, toutes les 15 s |
+
+<details class="tip" markdown>
+<summary><strong>Indice : l'étiquette et le port du Service</strong></summary>
+
+`kubectl -n padel365-dev get svc padel365-api -o yaml` : regardez `labels` et `ports[].name`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : les champs</strong></summary>
+
+`kubectl explain servicemonitor.spec` : `selector.matchLabels`, puis `endpoints` (une liste) avec `port`, `path`, `interval`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette</strong></summary>
+
+```yaml
+apiVersion: ???
+kind: ???
+metadata:
+  name: ???
+  labels:
+    ???: ???
+spec:
+  selector:
+    matchLabels:
+      ???: ???
+  endpoints:
+    - port: ???
+      path: ???
+      interval: ???
 ```
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Comment le `ServiceMonitor` désigne-t-il le Service de l'API à collecter ?
-2. Que se passerait-il s'il ne portait pas l'étiquette `release: kube-prometheus-stack` ?
-3. Pourquoi décrire la collecte dans le chart de l'application, plutôt que dans la configuration de Prometheus ?
+1. Que se passerait-il sans l'étiquette `release` ? Verriez-vous une erreur ?
+2. Pourquoi déclarer la collecte à côté de l'application, plutôt que dans la configuration de Prometheus ?
 
 </div>
 
 ### Étape 4 : Vérifier la cible dans Prometheus
 
-Affichez l'adresse publique d'un nœud :
+**À faire :** relevez l'adresse IP publique du nœud `k8s-control`.
 
 **AWS CloudShell** (ouvrez un second onglet CloudShell, ou quittez `bootstrap` avec `exit`)
 
 ```bash
+# Affiche l'adresse IP publique du nœud k8s-control
 aws ec2 describe-instances --filters Name=tag:Name,Values=k8s-control Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].PublicIpAddress" --output text
 ```
 
@@ -306,7 +394,7 @@ Ouvrez `http://<IP du nœud>:30090/targets` dans votre navigateur. Cherchez le g
 <details class="tip" markdown>
 <summary><strong>Indice : la page ne s'ouvre pas, ou la cible n'apparaît pas</strong></summary>
 
-* La page ne s'ouvre pas : le réseau de votre entreprise bloque peut-être les ports `30000-32767`. Suivez le secours par le port 80 de l'Atelier 00 (exercice 3, étape 3) avec la fin de commande `-n monitoring svc/kube-prometheus-stack-prometheus 80:9090`.
+* La page ne s'ouvre pas : le réseau de votre entreprise bloque peut-être les ports `30000-32767`. Suivez le secours par le port 80 de l'Atelier 00 (exercice 4, étape 4, encadré « Secours ») avec la fin de commande `-n monitoring svc/kube-prometheus-stack-prometheus 80:9090`.
 * Pas de cible `padel365` : vérifiez que le `ServiceMonitor` existe (`kubectl -n padel365-dev get servicemonitor`) et que les pods de la pile sont prêts (`kubectl -n monitoring get pods`).
 * Cible `DOWN` avec une erreur `404` : l'image ne contient pas la dépendance de l'exercice 1 ; vérifiez `api/pom.xml`, reconstruisez et republiez l'image avec un nouveau tag.
 
@@ -314,12 +402,14 @@ Ouvrez `http://<IP du nœud>:30090/targets` dans votre navigateur. Cherchez le g
 
 ### Étape 5 : Générer du trafic et interroger les métriques
 
-Lancez la charge réaliste d'un samedi soir (20 utilisateurs pendant 4 minutes 30) en arrière-plan, et enregistrez trois matchs :
+**À faire :** lancez la charge d'un samedi soir (20 utilisateurs pendant 4 minutes 30) en arrière-plan, puis enregistrez trois matchs et obtenez trois codes `201`.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Lance la charge k6 en arrière-plan ; son résultat s'écrit dans /tmp/k6.log
 BASE_URL=http://localhost:8081 k6 run --quiet charge/samedi-soir.js >/tmp/k6.log 2>&1 &
+# Enregistre trois matchs par l'API et affiche le code HTTP de chaque réponse
 for score in "6-4 6-3" "3-6 6-4 7-5" "6-1 6-2"; do
   curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8081/api/matchs -H "Content-Type: application/json" \
     -d "{\"joueLe\":\"2026-12-01\",\"lieu\":\"Atelier 08\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"$score\"}"
@@ -330,11 +420,42 @@ Résultat attendu : trois fois `201`.
 
 Ouvrez `http://<IP du nœud>:30090/query` et exécutez les requêtes suivantes (bouton **Execute**, onglet **Graph** pour les courbes) :
 
-| Question | Requête PromQL |
+**À faire :** écrivez les requêtes qui répondent à ces questions. Ignorez partout les appels à `/actuator`.
+
+| Question | Métrique à utiliser |
 | :--- | :--- |
-| Combien de matchs enregistrés ? | `padel365_matchs_enregistres_total` |
-| Combien de requêtes par seconde, par route ? | `sum(rate(http_server_requests_seconds_count{application="padel365-api", uri!~"/actuator.*"}[1m])) by (uri)` |
-| En combien de temps 95 % des requêtes répondent-elles ? | `histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application="padel365-api", uri!~"/actuator.*"}[5m])) by (le, uri))` |
+| 1. Combien de matchs enregistrés depuis le démarrage ? | `padel365_matchs_enregistres_total` |
+| 2. Combien de requêtes par seconde, **par route** (`uri`), sur la dernière minute ? | `http_server_requests_seconds_count` |
+| 3. Quelle **part** des réponses est en erreur 5xx, sur 5 minutes ? | la même, étiquette `status` |
+| 4. En combien de temps 95 % des requêtes répondent-elles, par route ? | `http_server_requests_seconds_bucket` |
+
+<details class="tip" markdown>
+<summary><strong>Indice : exclure une route</strong></summary>
+
+`{uri!~"/actuator.*"}` : l'étiquette ne correspond **pas** au motif. `=~` : elle correspond.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : requête 2</strong></summary>
+
+D'abord `rate(…[1m])`, ensuite `sum(…) by (uri)`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : requête 3</strong></summary>
+
+Une division de deux débits ; le motif des erreurs est `5..`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : requête 4</strong></summary>
+
+`histogram_quantile(0.95, sum(rate(…[5m])) by (le, uri))`.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -359,13 +480,18 @@ Ouvrez `http://<IP du nœud>:30090/query` et exécutez les requêtes suivantes (
 
 ### Étape 1 : Importer le tableau de bord RED
 
-Le tableau de bord de l'équipe est dans `monitoring/grafana-padel365-red.json`. Importez-le par l'API de Grafana :
+Le tableau de bord de l'équipe est dans `monitoring/grafana-padel365-red.json`.
+
+**À faire :** importez ce tableau de bord dans Grafana par son API, jusqu'à obtenir `"status":"success"`.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Ouvre en arrière-plan un tunnel du port 3000 de bootstrap vers Grafana
 kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80 >/dev/null 2>&1 &
+# Laisse au tunnel le temps de s'ouvrir
 sleep 3
+# Enveloppe le JSON du tableau de bord pour l'API Grafana, puis l'envoie
 jq '{dashboard: (del(.id)), overwrite: true}' monitoring/grafana-padel365-red.json \
   | curl -s -u admin:padel365 -H "Content-Type: application/json" -X POST localhost:3000/api/dashboards/db -d @- ; echo
 ```
@@ -382,18 +508,79 @@ Ouvrez `http://<IP du nœud>:30300/d/padel365-red` dans votre navigateur, connec
 
 </div>
 
-### Étape 2 : Simuler une panne et observer l'alerte
+### Étape 2 : Écrire l'alerte, puis la déclencher
+
+**À faire :** écrivez `~/alerte.yaml` et appliquez-le dans `padel365-dev`. L'alerte doit apparaître sur la page `/alerts` de Prometheus, à l'état `Inactive`.
+
+| Champ | Ce qu'il faut obtenir |
+| :--- | :--- |
+| Type | `PrometheusRule`, API `monitoring.coreos.com/v1`, nom `padel365-api` |
+| Étiquette | la même que le ServiceMonitor |
+| Groupe | `padel365`, avec une règle |
+| Alerte | `Padel365TauxErreursEleve` |
+| Condition | votre requête 3, supérieure à 5 % |
+| Délai | 10 minutes avant de sonner |
+| Gravité et résumé | étiquette `severity: critical`, annotation `summary` |
+
+<details class="tip" markdown>
+<summary><strong>Indice : la structure</strong></summary>
+
+`spec.groups` (liste) → `name` et `rules` (liste) → `alert`, `expr`, `for`, `labels`, `annotations`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : 5 %</strong></summary>
+
+Votre requête donne une part : 5 % s'écrit `0.05`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette</strong></summary>
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ???
+  labels:
+    ???: ???
+spec:
+  groups:
+    - name: ???
+      rules:
+        - alert: ???
+          expr: |
+            ???
+          for: ???
+          labels:
+            ???: ???
+          annotations:
+            summary: "???"
+```
+
+</details>
+
 
 L'API sait simuler des pannes pour les démonstrations : renvoyons 20 % d'erreurs sur `/api/classement`.
+
+**À faire :** activez la panne simulée, rouvrez le tunnel vers le nouveau pod, puis lancez la charge qui provoque les erreurs.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Redéploie l'API avec 20 % d'erreurs simulées, en gardant les autres réglages
 helm upgrade padel365 charts/padel365 -n padel365-dev --reuse-values --set api.demo.tauxErreurs=0.2
+# Attend que le nouveau pod de l'API soit prêt
 kubectl -n padel365-dev rollout status deploy/padel365-api --timeout=300s
+# Ferme l'ancien tunnel, qui pointait vers le pod remplacé
 pkill -f "port-forward svc/padel365-api"
+# Rouvre le tunnel vers le nouveau pod
 kubectl -n padel365-dev port-forward svc/padel365-api 8081:80 >/dev/null 2>&1 &
+# Laisse au tunnel le temps de s'ouvrir
 sleep 3
+# Lance pendant 4 minutes, en arrière-plan, la charge qui appelle /api/classement
 BASE_URL=http://localhost:8081 k6 run --quiet --duration 4m charge/erreurs.js >/tmp/k6-erreurs.log 2>&1 &
 ```
 
@@ -404,7 +591,7 @@ Dans Grafana, observez le panneau **Errors** monter vers 20 % en une à deux min
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Lisez la règle : `kubectl -n padel365-dev get prometheusrule padel365-api -o yaml | grep -A3 "alert:"`. Au bout de combien de temps l'alerte passera-t-elle de `Pending` à `Firing` ? Pourquoi ce délai ?
+1. D'après votre règle, au bout de combien de temps l'alerte passera-t-elle de `Pending` à `Firing` ? Pourquoi ce délai ?
 2. Sans cette alerte, comment l'équipe aurait-elle appris la panne ?
 
 </div>
@@ -415,18 +602,20 @@ Le service commercial veut suivre l'activité : le nombre de matchs enregistrés
 
 1. Sur le tableau **Padel365 · RED**, cliquez sur **Edit** (en haut à droite), puis, dans le volet **Add**, cliquez sur la vignette **Panel** (« Drag or click to add a panel »).
 2. Sur le nouveau panneau, cliquez sur **Edit visualization**.
-3. Dans l'éditeur de requête, passez de **Builder** à **Code**, puis saisissez :
-
-    ```text
-    sum(increase(padel365_matchs_enregistres_total{namespace="$namespace"}[5m]))
-    ```
-
+3. Dans l'éditeur de requête, passez de **Builder** à **Code**, puis écrivez **votre** requête : l'augmentation du compteur de matchs sur 5 minutes, toutes instances additionnées, pour le namespace choisi (`namespace="$namespace"`).
 4. Cliquez sur **Run queries** : la courbe s'affiche.
 
     ![Éditeur de panneau de Grafana : source Prometheus, bascule Builder / Code, bouton Run queries](img/atelier08-grafana-editeur-panneau.png)
 
 5. Dans le volet de droite, donnez au panneau le titre `Matchs enregistrés (5 min) - <prenom>`.
 6. Cliquez sur **Save**, confirmez l'enregistrement, puis sur **Back** pour revenir au tableau.
+
+<details class="tip" markdown>
+<summary><strong>Indice : la requête du panneau</strong></summary>
+
+`increase` donne l'augmentation d'un compteur sur une fenêtre ; `sum` additionne.
+
+</details>
 
 Il vous reste du temps ? Ajoutez d'autres panneaux à partir des requêtes de l'exercice 2, ou d'une métrique repérée dans `/actuator/prometheus` (`jvm_threads_live_threads`, `hikaricp_connections_active`…).
 
@@ -447,11 +636,16 @@ Les métriques disent **qu'**une route est lente ; les **traces** disent **où**
 
 ### Étape 4 : Arrêter la panne et libérer le cluster
 
+**À faire :** arrêtez la charge et les tunnels, puis supprimez Padel365 du cluster.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Arrête les charges k6 et les tunnels encore actifs
 pkill -f "k6 run"; pkill -f "port-forward"
+# Désinstalle Padel365
 helm uninstall padel365 -n padel365-dev
+# Supprime le namespace et tout ce qu'il contient
 kubectl delete namespace padel365-dev
 ```
 

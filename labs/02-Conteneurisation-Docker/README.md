@@ -6,13 +6,14 @@
 * **Décrire** l'application complète (base, API, frontend) dans un fichier `compose.yaml` et la **lancer** en une commande.
 * **Distinguer** la couche d'écriture d'un conteneur, perdue à sa suppression, d'un **volume**, qui conserve les données.
 
-> Programme MG7080 : chapitre 3 « Conteneurisation d'une application avec Docker » · Objectif 3 · Durée indicative : **45 min**
+> Programme MG7080 : chapitre 3 « Conteneurisation d'une application avec Docker » · Objectif 3
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). AWS CloudShell est ouvert en région `us-east-1` et `ssh bootstrap` fonctionne. Docker est déjà installé sur `bootstrap`.
-* **Fournis par le formateur :** l'URL du dépôt Padel365 sur GitLab, votre identifiant et votre jeton d'accès GitLab (voir l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md)).
+* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). AWS CloudShell est ouvert en région `us-east-1` et `ssh bootstrap` fonctionne. Docker et `jq` sont déjà installés sur `bootstrap`.
+* **Fournis par le formateur :** votre identifiant et votre jeton d'accès GitLab (voir l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md)).
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Branche de départ :** `pratique-3.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -35,6 +36,7 @@ compose.yaml ── web  (React + Nginx, port 8080) ──/api──> api (Sprin
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes.
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
@@ -47,21 +49,34 @@ compose.yaml ── web  (React + Nginx, port 8080) ──/api──> api (Sprin
 
 ### 0.1 Ouvrir le terminal
 
+**À faire :** connectez-vous à `bootstrap` ; le prompt devient `ubuntu@bootstrap`.
+
 **AWS CloudShell**
 
 ```bash
+# Ouvre un terminal sur la machine bootstrap
 ssh bootstrap
 ```
 
 ### 0.2 Récupérer Padel365
 
+**À faire :** clonez Padel365, placez-vous sur la branche de départ et constatez que l'API n'a pas encore de Dockerfile.
+
 **Terminal `bootstrap`**
 
 ```bash
-git clone https://gitlab.local/padel365/padel365.git ~/padel365
+# Clone Padel365, sauf si vous l'avez déjà fait dans un atelier précédent
+[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Se place dans le dépôt
 cd ~/padel365
+# Met de côté d'éventuels restes d'un atelier précédent
+git stash -u
+# Récupère les branches à jour
+git fetch origin
+# Bascule sur la branche de départ de l'atelier
 git switch pratique-3.1-depart
-ls api
+# Liste le dossier de l'API (fichiers cachés compris)
+ls -a api
 ```
 
 Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe. Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le vrai Dockerfile reste à écrire.
@@ -69,14 +84,16 @@ Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
+**À faire :** supprimez les conteneurs, le volume et la copie du dépôt, puis reprenez l'étape 0.2.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Arrête l'application et supprime ses conteneurs et son volume
 cd ~/padel365 && docker compose down -v
+# Supprime la copie du dépôt
 cd ~ && rm -rf ~/padel365
 ```
-
-Puis reprenez l'étape 0.2.
 
 </details>
 
@@ -92,26 +109,29 @@ Puis reprenez l'étape 0.2.
 
 </div>
 
-### Étape 1 : Construire le contre-exemple
+### Étape 1 : Construire le contre-exemple, en arrière-plan
 
-`api/Dockerfile.simple` construit l'API en une seule étape. Lisez-le, puis lancez sa construction (2 à 3 minutes : Maven télécharge ses dépendances) :
+`api/Dockerfile.simple` construit l'API en une seule étape. Sa construction prend plusieurs minutes (Maven télécharge ses dépendances) : lancez-la en arrière-plan et passez à l'étape 2 pendant ce temps.
+
+**À faire :** lisez le contre-exemple, puis lancez sa construction en arrière-plan.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche le Dockerfile en une seule étape
 cat api/Dockerfile.simple
-docker build -f api/Dockerfile.simple -t padel365/api:simple api
+# Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log
+docker build -f api/Dockerfile.simple -t padel365/api:simple api > /tmp/simple.log 2>&1 &
 ```
-
-Pendant la construction, lisez la suite.
 
 ### Étape 2 : Écrire le Dockerfile multi-stage
 
-Créez d'abord `api/.dockerignore`, qui exclut du **contexte de construction** ce que Docker n'a pas à recevoir :
+**À faire :** créez `api/.dockerignore`, qui exclut du **contexte de construction** ce que Docker n'a pas à recevoir.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Crée le fichier api/.dockerignore (une exclusion par ligne)
 cat > api/.dockerignore <<'EOF'
 target/
 .git
@@ -123,7 +143,14 @@ Dockerfile*
 EOF
 ```
 
-Puis créez `api/Dockerfile` (`nano api/Dockerfile`) en respectant les spécifications suivantes :
+**À faire :** créez `api/Dockerfile` en respectant les spécifications ci-dessous.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre un fichier vide api/Dockerfile dans l'éditeur
+nano api/Dockerfile
+```
 
 **Étape `build` (construction)**
 
@@ -134,12 +161,12 @@ Puis créez `api/Dockerfile` (`nano api/Dockerfile`) en respectant les spécific
 
 **Étape finale (exécution)**
 
-5. Image de base : `eclipse-temurin:21-jre-alpine` (un JRE seul, pas de JDK ni de Maven).
+5. Image de base : `eclipse-temurin:21-jre-alpine` (un JRE seul, ni JDK ni Maven).
 6. Répertoire de travail : `/app`.
 7. Créer un utilisateur non root d'UID **10001** : `RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app`.
 8. Copier le JAR depuis l'étape `build` sous le nom `app.jar`.
 9. Passer sur l'utilisateur `10001`, exposer le port `8080`.
-10. Démarrer l'application, au **format exec** (tableau JSON) : `java -XX:MaxRAMPercentage=75 -jar app.jar`.
+10. Démarrer l'application au **format exec** (tableau JSON) : `java -XX:MaxRAMPercentage=75 -jar app.jar`.
 
 <details class="tip" markdown>
 <summary><strong>Indice : les instructions utiles</strong></summary>
@@ -149,30 +176,23 @@ Puis créez `api/Dockerfile` (`nano api/Dockerfile`) en respectant les spécific
 </details>
 
 <details class="tip" markdown>
-<summary><strong>Indice : le Dockerfile complet</strong></summary>
+<summary><strong>Indice : le squelette</strong></summary>
 
 ```dockerfile
-# --- Étape 1 : construction (JDK + Maven) ---
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /src
-# pom.xml d'abord : les dépendances ne sont retéléchargées que si le pom change
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
-COPY src ./src
-RUN mvn -B -q package -DskipTests
+FROM ??? AS ???
+WORKDIR ???
+COPY ??? .
+RUN ???            # dépendances
+COPY ??? ???
+RUN ???            # construction
 
-# --- Étape 2 : exécution (JRE seul, utilisateur non root) ---
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
-# UID numérique : Kubernetes peut ainsi vérifier runAsNonRoot
+FROM ???
+WORKDIR ???
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
-COPY --from=build /src/target/padel365-api.jar app.jar
-USER 10001
-EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s \
-  CMD wget -qO- localhost:8080/actuator/health || exit 1
-# la JVM respecte la mémoire allouée au conteneur
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+COPY --from=??? ??? app.jar
+USER ???
+EXPOSE ???
+ENTRYPOINT ["???", "???", "-jar", "???"]
 ```
 
 Le `HEALTHCHECK` (bonus) permet à Docker, puis à Compose, de savoir si l'API répond.
@@ -181,13 +201,22 @@ Le `HEALTHCHECK` (bonus) permet à Docker, puis à Compose, de savoir si l'API r
 
 ### Étape 3 : Construire et comparer
 
+**À faire :** construisez l'image multi-stage, attendez la fin du contre-exemple, puis comparez les deux images.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Construit l'image multi-stage padel365/api:dev (plusieurs minutes la première fois)
 docker build -t padel365/api:dev api
+# Attend la fin de la construction lancée en arrière-plan à l'étape 1
+wait; tail -n 2 /tmp/simple.log
+# Compare la taille des deux images
 docker images padel365/api
+# Affiche l'utilisateur sous lequel tourne chaque image
 docker run --rm --entrypoint id padel365/api:simple
+# Affiche l'utilisateur qui exécute le conteneur
 docker run --rm --entrypoint id padel365/api:dev
+# Liste les couches de l'image multi-stage
 docker history padel365/api:dev
 ```
 
@@ -203,7 +232,7 @@ uid=0(root) gid=0(root) groups=0(root)
 uid=10001(app) gid=10001(app) groups=10001(app)
 ```
 
-`docker history` liste les couches de l'image finale : on n'y trouve ni Maven ni les sources, seulement le JRE, l'utilisateur `app` et `app.jar`.
+`docker history` liste les couches de l'image finale : on n'y trouve ni Maven ni les sources, seulement le JRE, l'utilisateur `app` et `app.jar` (environ 63 Mo).
 
 </details>
 
@@ -231,19 +260,28 @@ uid=10001(app) gid=10001(app) groups=10001(app)
 
 ### Étape 1 : Observer le cache
 
-Modifiez une ligne de code, sans toucher au `pom.xml`, puis reconstruisez :
+**À faire :** modifiez une ligne de code Java, sans toucher au `pom.xml`, puis reconstruisez et repérez les étapes reprises du cache.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Modifie un commentaire du code Java (le pom.xml ne change pas)
 sed -i 's|quelle version tourne|quelle version de Padel365 tourne|' api/src/main/java/fr/padel365/version/VersionController.java
-docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E "CACHED|DONE [0-9.]+s$" | tail -12
+# Reconstruit en mode détaillé et n'affiche que chaque étape suivie de son état
+docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E -A1 "^#[0-9]+ \[(build|stage-1) [0-9]/[0-9]\]" | grep -E "\[|CACHED"
 ```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Les étapes `WORKDIR /src`, `COPY pom.xml .` et `RUN mvn -B -q dependency:go-offline` sont suivies de `CACHED` ; `COPY src ./src` et `RUN mvn -B -q package -DskipTests` sont rejouées.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Quelles étapes sont `CACHED` ? Laquelle est rejouée, et pourquoi ?
+1. Quelles étapes sont `CACHED` ? Pourquoi `COPY src ./src` est-elle rejouée ?
 2. Avec `Dockerfile.simple` (`COPY . .` avant `mvn package`), que se passerait-il au moindre changement de code ?
 3. Qu'est-ce qui forcerait Docker à retélécharger toutes les dépendances Maven ?
 
@@ -251,9 +289,12 @@ docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E "CACHED|DON
 
 ### Étape 2 : Lancer l'API seule
 
+**À faire :** lancez l'image de l'API seule et constatez qu'elle s'arrête faute de base de données.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Lance l'API sans base et ne garde que les lignes d'erreur
 docker run --rm --name api-seule padel365/api:dev 2>&1 | grep -E "Connection refused|Application run failed"
 ```
 
@@ -283,15 +324,20 @@ L'API démarre, cherche sa base PostgreSQL, ne la trouve pas et s'arrête. Il fa
 
 ### Étape 1 : Compléter `compose.yaml`
 
+**À faire :** lisez le `compose.yaml` de départ et créez le fichier `.env` qui porte le mot de passe de la base.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche le compose.yaml de départ : seul le service db est décrit
 cat compose.yaml
+# Affiche le modèle de fichier d'environnement
 cat .env.example
+# Crée le fichier .env (jamais versionné) à partir du modèle
 cp .env.example .env
 ```
 
-`compose.yaml` ne décrit que la base `db`. Ajoutez (`nano compose.yaml`), **entre** le service `db` et la clé `volumes:`, les deux services suivants :
+**À faire :** ajoutez dans `compose.yaml` (`nano compose.yaml`), **entre** le service `db` et la clé `volumes:`, les deux services suivants.
 
 * **`api`**
     * se construit depuis le dossier `./api` et produit l'image `padel365/api:dev` ;
@@ -322,48 +368,52 @@ cp .env.example .env
 </details>
 
 <details class="tip" markdown>
-<summary><strong>Indice : les deux services complets</strong></summary>
+<summary><strong>Indice : le squelette</strong></summary>
 
 ```yaml
   api:
-    build: ./api
-    image: padel365/api:dev
+    build: ???
+    image: ???
     depends_on:
-      db: { condition: service_healthy }
+      ???: { condition: ??? }
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/padel365
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      GIT_COMMIT: ${GIT_COMMIT:-local}
+      SPRING_DATASOURCE_URL: ???
+      ???: ???
     ports:
-      - "8081:8080"
+      - "???:???"
 
   web:
-    build: ./web
-    image: padel365/web:dev
-    depends_on: [api]
+    build: ???
+    image: ???
+    depends_on: [???]
     environment:
-      API_URL: http://api:8080
+      ???: ???
     ports:
-      - "8080:8080"
+      - "???:???"
 ```
 
 </details>
 
 ### Étape 2 : Lancer l'application
 
-Le témoin de version de l'Atelier 01 va servir : passez à l'API le commit Git en cours.
+Le témoin de version de l'Atelier 01 va servir : l'API recevra le commit Git en cours.
+
+**À faire :** lancez l'application complète, vérifiez que les trois services sont en bonne santé, puis interrogez l'API à travers le frontend.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Construit les images manquantes et lance db, api et web, en passant le commit Git à l'API
 GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+# Affiche l'état des services (relancez-la tant que l'API est en « health: starting »)
 docker compose ps
+# Interroge l'API à travers le frontend (port 8080) : version et commit
 curl -s localhost:8080/api/version; echo
+# Affiche le début du classement
 curl -s localhost:8080/api/classement | head -c 200; echo
 ```
 
-La première construction du frontend prend une à deux minutes. Si `docker compose ps` montre l'API `health: starting`, attendez quelques secondes et relancez-le.
+La première construction du frontend prend une à deux minutes.
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -378,39 +428,49 @@ padel365-web-1   padel365/web:dev     web       Up (healthy)
 [{"rang":1,"joueurId":4,"joueur":"Inès Dubois","club":"Smash Arena","matchs":6,…
 ```
 
+(colonnes abrégées)
+
 </details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Dans `compose.yaml`, l'API se connecte à `db:5432`. Comment le nom `db` est-il résolu ?
-2. Le navigateur appelle `/api/version` sur le port 8080, celui du **frontend**. Qui relaie la requête jusqu'à l'API ?
+2. La requête `/api/version` arrive sur le port 8080, celui du **frontend**. Qui la relaie jusqu'à l'API ?
 3. La valeur `commit` affichée correspond-elle à `git log --oneline -1` ? À quoi cela servira-t-il quand l'application tournera sur un cluster ?
 
 </div>
 
 ### Étape 3 : Vérifier la persistance des données
 
-Enregistrez un match, puis supprimez et recréez les conteneurs :
+**À faire :** enregistrez un match, supprimez puis recréez les conteneurs, et vérifiez que le match est toujours là.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Enregistre un match
 curl -s -X POST localhost:8080/api/matchs -H 'Content-Type: application/json' \
   -d '{"joueLe":"2026-12-02","lieu":"Atelier 02","joueurA1":1,"joueurA2":2,"joueurB1":3,"joueurB2":4,"score":"6-4 6-3"}'; echo
+# Compte les matchs enregistrés
 curl -s localhost:8080/api/matchs | jq length
+# Supprime les conteneurs (le volume est conservé)
 docker compose down
+# Recrée les conteneurs
 docker compose up -d
+# Laisse l'API redémarrer, puis recompte les matchs
 sleep 20; curl -s localhost:8080/api/matchs | jq length
 ```
 
-Puis recommencez avec l'option `-v` :
+**À faire :** recommencez avec l'option `-v`, qui supprime aussi le volume, et comparez.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Supprime les conteneurs ET le volume de la base
 docker compose down -v
+# Recrée les conteneurs : la base repart de zéro
 docker compose up -d
+# Laisse l'API redémarrer, puis recompte les matchs
 sleep 20; curl -s localhost:8080/api/matchs | jq length
 ```
 
@@ -433,17 +493,22 @@ sleep 20; curl -s localhost:8080/api/matchs | jq length
 <details class="tip" markdown>
 <summary><strong>Pour aller plus loin : publier l'image dans le registre de l'usine</strong></summary>
 
-Une image ne sert à d'autres machines que si elle est publiée dans un **registre**. Avec l'adresse du registre GitLab donnée par le formateur, connectez-vous avec votre identifiant GitLab et un jeton d'accès portant les portées `read_registry` et `write_registry` (l'image `web` se publie de la même façon, sous `…/padel365/padel365/web`) :
+Une image ne sert à d'autres machines que si elle est publiée dans un **registre**. Il vous faut l'adresse du registre GitLab, donnée par le formateur, et un jeton d'accès GitLab portant les portées `read_registry` et `write_registry`.
+
+**À faire :** connectez-vous au registre, nommez l'image selon son chemin dans le registre, puis publiez-la.
 
 **Terminal `bootstrap`**
 
 ```bash
-docker login <registre>
-docker tag padel365/api:dev <registre>/padel365/padel365/api:<prenom>
-docker push <registre>/padel365/padel365/api:<prenom>
+# Se connecte au registre (identifiant GitLab, puis le jeton comme mot de passe)
+docker login $REGISTRE
+# Donne à l'image son nom dans le registre : <registre>/<groupe>/<projet>/<image>:<tag>
+docker tag padel365/api:dev $REGISTRE/padel365/padel365/api:<prenom>
+# Envoie l'image dans le registre
+docker push $REGISTRE/padel365/padel365/api:<prenom>
 ```
 
-Le nom de l'image indique où la pousser : `<registre>/<groupe>/<projet>/<image>:<tag>`. À l'Atelier 04, c'est Jenkins qui construira et poussera les images à chaque commit.
+L'image `web` se publie de la même façon, sous `$REGISTRE/padel365/padel365/web`. À l'Atelier 04, c'est Jenkins qui construira et publiera les images à chaque commit.
 
 </details>
 
@@ -465,15 +530,25 @@ services:
     # …
 ```
 
-`docker compose config` affiche le fichier tel que Compose le comprend, ancres développées.
+**À faire :** affichez le fichier tel que Compose le comprend, ancres développées.
+
+**Terminal `bootstrap`**
+
+```bash
+# Affiche la configuration complète, ancres et variables résolues
+docker compose config
+```
 
 </details>
 
 ### Étape 4 : Nettoyer
 
+**À faire :** arrêtez l'application et supprimez son volume.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Supprime les conteneurs, le réseau et le volume de l'application
 docker compose down -v
 ```
 
@@ -495,7 +570,7 @@ Padel365 s'installe maintenant partout de la même façon, en une commande. Mais
 
 - [ ] `docker images padel365/api` montre l'image `dev` nettement plus petite que l'image `simple`.
 - [ ] `docker run --rm --entrypoint id padel365/api:dev` affiche `uid=10001(app)`.
-- [ ] Une reconstruction après modification du seul code Java montre l'étape `dependency:go-offline` en `CACHED`.
+- [ ] Une reconstruction après modification du seul code Java montre `dependency:go-offline` en `CACHED`.
 - [ ] `docker compose ps` montre `db`, `api` et `web` à l'état `healthy`.
 - [ ] `curl -s localhost:8080/api/version` affiche votre commit Git (`git rev-parse --short HEAD`).
 - [ ] Un match enregistré survit à `docker compose down` puis `up`, et disparaît après `down -v`.

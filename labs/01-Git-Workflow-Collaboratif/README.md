@@ -6,13 +6,14 @@
 * **Ouvrir** une Merge Request, **relire** celle d'un collègue et **intégrer** une demande de correction issue de la revue.
 * **Distinguer** le workflow par branches de fonctionnalité du trunk-based development, et **expliquer** le rôle de la Merge Request dans l'intégration continue.
 
-> Programme MG7080 : chapitre 2 « Gestion des versions et workflow collaboratif avec Git » · Objectif 2 · Durée indicative : **1 h**
+> Programme MG7080 : chapitre 2 « Gestion des versions et workflow collaboratif avec Git » · Objectif 2
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** l'adresse du GitLab de l'usine, votre identifiant, l'URL du dépôt Padel365, le nom de votre **binôme** (la personne qui relira votre Merge Request, et dont vous relirez la sienne) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
+* **Fournis par le formateur :** votre identifiant GitLab, le nom de votre **binôme** (la personne qui relira votre Merge Request, et dont vous relirez la sienne) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
 * **Branche de départ :** `pratique-2.1-depart`.
 
 </div>
@@ -36,6 +37,7 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes et répondu aux questions, pour vérifier.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
 * Les captures suivent **Léa**, dont le binôme est **Hugo**, sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
 
@@ -57,12 +59,18 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 
 Chaque commit porte le nom et l'adresse de son auteur. Configurez-les une fois pour toutes sur `bootstrap` :
 
+**À faire :** déclarez votre nom et votre adresse, remplacés par les vôtres, puis vérifiez la configuration.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Nom qui signera vos commits
 git config --global user.name "Prénom Nom"
+# Adresse associée à vos commits
 git config --global user.email "prenom.nom@exemple.fr"
+# Nom de la branche créée par défaut dans un nouveau dépôt
 git config --global init.defaultBranch main
+# Affiche toute votre configuration globale
 git config --global --list
 ```
 
@@ -89,13 +97,16 @@ Le mot de passe de votre compte fonctionne aussi tant que la double authentifica
 
 ### Étape 2 : Cloner le dépôt
 
-Placez-vous dans votre dossier personnel, puis clonez le dépôt avec l'URL donnée par le formateur :
+**À faire :** clonez le dépôt Padel365 depuis le GitLab de l'usine, puis entrez dans le dossier créé.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Revient dans votre dossier personnel
 cd ~
-git clone https://gitlab.local/padel365/padel365.git
+# Copie tout le dépôt (fichiers, historique, branches) dans le dossier padel365
+git clone "$GITLAB_URL/padel365/padel365.git"
+# Entre dans le dépôt cloné
 cd padel365
 ```
 
@@ -106,10 +117,13 @@ Message affiché : `SSL certificate problem: self-signed certificate` (ou `unabl
 
 Le serveur de formation utilise un certificat interne, que `bootstrap` ne connaît pas. Déclarez à Git le certificat fourni par le formateur, **pour ce serveur uniquement** :
 
+**À faire :** déclarez le certificat du formateur pour le seul serveur GitLab, puis relancez le clone.
+
 **Terminal `bootstrap`**
 
 ```bash
-git config --global http.https://gitlab.local/.sslCAInfo ~/gitlab.crt
+# Fait confiance au certificat ~/gitlab.crt, uniquement pour le GitLab de l'usine
+git config --global "http.$GITLAB_URL/.sslCAInfo" ~/gitlab.crt
 ```
 
 Puis relancez le `git clone`. N'utilisez pas `git config --global http.sslCAInfo …` sans adresse : Git ne ferait plus confiance qu'à ce certificat, et l'accès à GitHub ou à tout autre serveur HTTPS échouerait. Ne désactivez jamais la vérification (`http.sslVerify false`).
@@ -125,11 +139,16 @@ Puis relancez le `git clone`. N'utilisez pas `git config --global http.sslCAInfo
 
 ### Étape 3 : Explorer l'historique et les branches
 
+**À faire :** affichez l'historique de toutes les branches, puis la liste des branches locales et distantes.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Les 15 derniers commits de toutes les branches, une ligne par commit, en graphe
 git log --oneline --graph --all -15
+# Les branches locales (sur bootstrap)
 git branch
+# Les branches distantes (sur le serveur GitLab)
 git branch -r
 ```
 
@@ -158,10 +177,14 @@ git branch -r
 
 ### Étape 4 : Se placer sur la branche de départ
 
+**À faire :** placez-vous sur la branche de départ de l'atelier et vérifiez l'état de votre copie de travail.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Crée la branche locale pratique-2.1-depart à partir de la branche distante, et s'y place
 git switch pratique-2.1-depart
+# Indique la branche courante et les fichiers modifiés
 git status
 ```
 
@@ -172,7 +195,16 @@ git status
 
 </details>
 
-Ouvrez le fichier `api/src/main/java/fr/padel365/version/VersionController.java`. La classe existe, mais le point d'entrée `GET /api/version` n'est pas encore écrit : un commentaire `TODO` indique où l'ajouter.
+**À faire :** ouvrez le contrôleur de version et repérez le commentaire `TODO`, sans rien modifier.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre le fichier dans l'éditeur nano (Ctrl+X pour quitter sans modifier)
+nano api/src/main/java/fr/padel365/version/VersionController.java
+```
+
+La classe existe, mais le point d'entrée `GET /api/version` n'est pas encore écrit : un commentaire `TODO` indique où l'ajouter.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -196,10 +228,14 @@ Ouvrez le fichier `api/src/main/java/fr/padel365/version/VersionController.java`
 
 ### Étape 1 : Créer la branche de fonctionnalité
 
+**À faire :** créez votre branche de fonctionnalité et vérifiez que vous êtes dessus.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Crée la branche feature/version-<prenom> et s'y place
 git switch -c feature/version-<prenom>
+# Liste les branches locales : l'astérisque marque la branche courante
 git branch
 ```
 
@@ -219,7 +255,16 @@ L'équipe Padel365 préfixe les branches par leur nature : `feature/` pour une �
 
 ### Étape 2 : Écrire le point d'entrée
 
-Dans `VersionController.java`, remplacez la ligne du commentaire `TODO` par :
+**À faire :** ouvrez `VersionController.java` et remplacez la ligne du commentaire `TODO` par le bloc ci-dessous.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre le contrôleur dans nano
+nano api/src/main/java/fr/padel365/version/VersionController.java
+```
+
+Code à écrire à la place du `TODO` :
 
 ```java
     @GetMapping("/api/version")
@@ -228,16 +273,18 @@ Dans `VersionController.java`, remplacez la ligne du commentaire `TODO` par :
     }
 ```
 
-Enregistrez le fichier.
+Enregistrez avec `Ctrl+O` puis `Entrée`, et quittez avec `Ctrl+X`.
 
 ### Étape 3 : Inspecter la modification avant de la committer
 
-**Terminal `bootstrap`**
+**À faire :** avant de committer, trouvez la commande qui liste les fichiers modifiés, puis celle qui montre les lignes exactes.
 
-```bash
-git status
-git diff
-```
+<details class="tip" markdown>
+<summary><strong>Indice : les commandes</strong></summary>
+
+L'une « donne l'état », l'autre « montre la différence » : `git help` liste les commandes courantes.
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -264,12 +311,18 @@ Ouvrez le fichier `.gitignore` à la racine : chaque ligne est un motif de fichi
 
 ### Étape 4 : Préparer et créer le commit
 
+**À faire :** préparez le fichier modifié, créez le commit avec un message conforme à la convention, puis vérifiez l'historique.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Place le fichier dans la zone de préparation (staging area)
 git add api/src/main/java/fr/padel365/version/VersionController.java
+# Vérifie que le fichier est bien « to be committed »
 git status
+# Crée le commit avec son message
 git commit -m "feat(api): ajouter GET /api/version"
+# Affiche les 3 derniers commits : le vôtre est en tête
 git log --oneline -3
 ```
 
@@ -289,9 +342,12 @@ L'équipe suit la convention *Conventional Commits* : `type(périmètre): descri
 
 ### Étape 5 : Pousser la branche sur GitLab
 
+**À faire :** envoyez votre branche sur GitLab.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Envoie la branche sur le serveur et la relie à origin/feature/version-<prenom>
 git push -u origin feature/version-<prenom>
 ```
 
@@ -360,21 +416,29 @@ Puis survolez la ligne `@GetMapping`, cliquez sur l'icône de commentaire qui ap
 
 ### Étape 3 : Intégrer la demande de correction
 
-Lorsque votre binôme a commenté votre MR, ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`, par exemple :
+**À faire :** lorsque votre binôme a commenté votre MR, ouvrez le fichier et ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre le contrôleur dans nano (Ctrl+O, Entrée, Ctrl+X pour enregistrer et quitter)
+nano api/src/main/java/fr/padel365/version/VersionController.java
+```
+
+Exemple de ligne :
 
 ```java
     /** Version et commit en cours d'exécution : témoin de chaque déploiement. */
 ```
 
-Puis :
+**À faire :** committez cette correction avec un message de type `docs`, puis poussez-la. Vous avez déjà utilisé les trois commandes.
 
-**Terminal `bootstrap`**
+<details class="tip" markdown>
+<summary><strong>Indice : les trois étapes</strong></summary>
 
-```bash
-git add api/src/main/java/fr/padel365/version/VersionController.java
-git commit -m "docs(api): documenter GET /api/version"
-git push
-```
+Choisir le fichier, enregistrer, envoyer. Faut-il encore nommer la branche pour envoyer ?
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -426,10 +490,14 @@ Dans l'Atelier 04, chaque `git push` sur une branche déclenchera automatiquemen
 
 Une fois que le formateur a fusionné la MR d'un collègue, toutes les autres modifient les mêmes lignes de la branche cible : GitLab les signale en conflit et bloque leur fusion. Mettez votre branche à jour en local :
 
+**À faire :** récupérez l'état du serveur, puis rejouez vos commits au-dessus de la branche cible.
+
 **Terminal `bootstrap`**
 
 ```bash
+# Télécharge les nouveautés du serveur, sans modifier vos fichiers
 git fetch origin
+# Rejoue vos commits au-dessus de la branche cible à jour
 git rebase origin/pratique-2.1-depart
 ```
 
@@ -438,7 +506,16 @@ Git rejoue vos commits un par un au-dessus de la branche cible :
 * votre premier commit (`feat(api): …`) est **identique** à celui du collègue : Git l'écarte (`warning: skipped previously applied commit`) ;
 * votre second commit ajoute **votre** ligne de Javadoc là où le collègue a déjà mis **la sienne** : Git s'arrête sur un conflit (`CONFLICT (content): Merge conflict in …VersionController.java`).
 
-Ouvrez le fichier. Le bloc en conflit ressemble à ceci :
+**À faire :** ouvrez le fichier en conflit et repérez les marqueurs.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre le fichier en conflit dans nano
+nano api/src/main/java/fr/padel365/version/VersionController.java
+```
+
+Le bloc en conflit ressemble à ceci :
 
 ```text
 <<<<<<< HEAD
@@ -448,13 +525,18 @@ Ouvrez le fichier. Le bloc en conflit ressemble à ceci :
 >>>>>>> ae664ed (docs(api): documenter GET /api/version)
 ```
 
-`HEAD` est la version déjà fusionnée (celle du collègue), la partie du bas est la vôtre. Gardez **votre** ligne, supprimez l'autre et les trois marqueurs, puis :
+`HEAD` est la version déjà fusionnée (celle du collègue), la partie du bas est la vôtre. Gardez **votre** ligne, supprimez l'autre et les trois marqueurs, enregistrez, puis :
+
+**À faire :** marquez le conflit comme résolu, terminez le rebase, puis remplacez votre branche distante.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Marque le fichier comme résolu
 git add api/src/main/java/fr/padel365/version/VersionController.java
+# Termine le rebase (nano s'ouvre sur le message du commit)
 git rebase --continue
+# Remplace la branche distante, sauf si quelqu'un d'autre y a poussé entre-temps
 git push --force-with-lease
 ```
 

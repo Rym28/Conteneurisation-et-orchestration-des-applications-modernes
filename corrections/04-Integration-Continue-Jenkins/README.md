@@ -14,6 +14,12 @@
 
 Le premier build de chaque stagiaire télécharge les dépendances Maven (environ 1 à 2 min) ; les suivants profitent du cache `~/.m2` de l'agent. Lancer le premier push de l'exercice 1 dès que possible.
 
+## Ce que le stagiaire doit trouver
+
+Le stagiaire écrit lui-même ; aider en renvoyant à l'indice suivant, jamais à la solution.
+
+Solution : [solution/Jenkinsfile](solution/Jenkinsfile) (non jouée dans un Jenkins réel). Régression : `Equipe.A` devient `Equipe.B` dans `victoire_en_deux_sets` ; réparation : `git revert --no-edit HEAD`.
+
 ## Préparation de l'usine (avant la session)
 
 Jenkins tourne sur l'instance `usine-ci` (voir la fiche de l'Atelier 00). À préparer :
