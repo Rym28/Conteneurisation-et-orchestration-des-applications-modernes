@@ -13,7 +13,7 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Le Learner Lab est démarré (voyant vert), AWS CloudShell est ouvert en région `us-east-1`, et `ssh bootstrap` fonctionne. OpenTofu, Ansible, jq et l'AWS CLI y sont installés (étape « Compléter l'outillage DevOps » de l'Atelier 00). Rien ne s'installe sur votre poste.
 * **Fournis par le formateur :** votre identifiant et votre jeton d'accès GitLab (voir l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md)).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
 * **Branche de départ :** `pratique-6.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 

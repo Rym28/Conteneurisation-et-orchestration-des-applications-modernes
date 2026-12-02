@@ -13,7 +13,7 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : `ssh bootstrap` fonctionne, le cluster répond, le CLI `argocd` est installé.
 * **Fournis par le formateur :** votre identifiant et votre jeton GitLab (Atelier 01).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 3 de son exercice 4.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
 * **Dépôt de départ :** `gitops`, branche `main`. Il contient le chart (`charts/padel365`) et **un dossier par stagiaire** (`envs/<prenom>`) : vous ne modifiez que le vôtre.
 
 </div>

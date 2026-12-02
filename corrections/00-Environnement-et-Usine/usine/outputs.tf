@@ -31,3 +31,14 @@ output "comptes_jenkins" {
   value       = { for s in var.stagiaires : s => random_password.stagiaire[s].result }
   sensitive   = true
 }
+
+output "usine_env" {
+  description = "Contenu de labs/00-Installation-Cluster-CloudShell/usine.env, téléchargé par les stagiaires"
+  value       = <<-EOT
+    # Adresses de l'usine (aucun mot de passe ici)
+    export GITLAB_URL='https://${local.gitlab_host}'
+    export REGISTRE='${local.registry_host}'
+    export JENKINS_URL='https://${local.jenkins_host}'
+    export SONAR_URL='https://${local.sonar_host}'
+  EOT
+}

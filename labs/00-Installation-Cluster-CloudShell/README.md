@@ -12,7 +12,7 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Outils :** un navigateur. Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, votre **fiche d'accès à l'usine** : les adresses (GitLab, registre d'images, Jenkins, SonarQube), votre identifiant et un mot de passe **par service**.
+* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, votre identifiant sur l'usine et un mot de passe **par service** (GitLab, Jenkins, SonarQube).
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** (le terminal de la console AWS) ou **Terminal `bootstrap`** (ouvert depuis CloudShell avec `ssh bootstrap`).
 
 </div>
@@ -296,47 +296,31 @@ Il est mis à jour automatiquement (`git pull`) chaque fois que la commande de l
 
 L'usine est **partagée** par toute la session : vos collègues relisent vos Merge Requests dans le même GitLab, vos pipelines tournent sur le même Jenkins.
 
-### Étape 1 : Ouvrir les trois services
+### Étape 1 : Récupérer les adresses de l'usine
 
-**À faire :** reportez les adresses de votre fiche d'accès dans la dernière colonne, ouvrez les trois services dans votre navigateur et connectez-vous. Votre identifiant est le même partout, mais chaque service a **son propre mot de passe**.
+Les adresses sont publiées dans le dépôt de la formation. Les ateliers suivants les utilisent dans leurs commandes : vous les chargez une seule fois, comme **variables d'environnement**.
 
-| Service | Rôle dans la formation | Adresse (à compléter) |
-| :--- | :--- | :--- |
-| **GitLab** | Dépôt Padel365, branches `pratique-*-depart`, Merge Requests (Atelier 01) | `https://` ……………… |
-| **Registre d'images** (intégré à GitLab) | Images Docker (Ateliers 02 à 08). Ne s'ouvre pas dans le navigateur | ……………… (sans `https://`) |
-| **Jenkins** | Pipelines d'intégration continue (Ateliers 04 et 07) | `https://` ……………… |
-| **SonarQube** | Qualité et sécurité du code (Atelier 07) | `https://` ……………… |
-
-### Étape 2 : Créer votre jeton d'accès GitLab
-
-Git, sur `bootstrap`, s'authentifie auprès de GitLab avec un **jeton d'accès personnel**, pas avec votre mot de passe :
-
-1. GitLab → votre avatar (en haut à droite) → *Edit profile* → menu *Access* → *Personal access tokens* ;
-2. *Generate token* → *Legacy token* ;
-3. nom `formation`, portées `read_repository`, `write_repository`, `read_registry` et `write_registry` (dépôt Git et registre d'images), puis *Generate token* ;
-4. copiez le jeton tout de suite : GitLab ne l'affichera plus. Gardez-le pour toute la formation, sans jamais l'écrire dans un fichier du dépôt.
-
-### Étape 3 : Enregistrer les adresses de l'usine
-
-Les ateliers suivants utilisent ces adresses dans leurs commandes. Vous les enregistrez une seule fois, dans des **variables d'environnement**.
-
-**À faire :** remplacez chaque `???` par l'adresse de votre fiche, sans `/` final, puis lancez le bloc.
+**À faire :** téléchargez les adresses, chargez-les et affichez-les.
 
 **Terminal `bootstrap`**
 
 ```bash
-# Écrit les quatre adresses dans le fichier ~/usine.env
-cat > ~/usine.env <<'FIN'
-export GITLAB_URL='https://???'
-export REGISTRE='???'
-export JENKINS_URL='https://???'
-export SONAR_URL='https://???'
-FIN
+# Télécharge le fichier des adresses de l'usine
+curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/usine.env -o ~/usine.env
 # Charge ce fichier à chaque ouverture de terminal (ajouté une seule fois)
 grep -q usine.env ~/.bashrc || echo '. ~/usine.env' >> ~/.bashrc
 # Charge les adresses dans le terminal actuel
 . ~/usine.env
+# Affiche les adresses
+cat ~/usine.env
 ```
+
+| Variable | Service | Rôle dans la formation |
+| :--- | :--- | :--- |
+| `GITLAB_URL` | **GitLab** | Dépôt Padel365, branches `pratique-*-depart`, Merge Requests (Atelier 01) |
+| `REGISTRE` | **Registre d'images** (intégré à GitLab) | Images Docker (Ateliers 02 à 08). Ne s'ouvre pas dans le navigateur |
+| `JENKINS_URL` | **Jenkins** | Pipelines d'intégration continue (Ateliers 04 et 07) |
+| `SONAR_URL` | **SonarQube** | Qualité et sécurité du code (Atelier 07) |
 
 **À faire :** vérifiez que les quatre serveurs répondent.
 
@@ -349,9 +333,40 @@ for u in "$GITLAB_URL" "https://$REGISTRE/v2/" "$JENKINS_URL" "$SONAR_URL"; do
 done
 ```
 
-Résultat attendu : un code différent de `000` et inférieur à `500` sur chaque ligne (par exemple `302`, `401` ou `403` : le serveur répond et demande de se connecter). Le code `000` signale une adresse fausse ou un serveur arrêté : relisez `~/usine.env`, corrigez-le avec `nano ~/usine.env`, puis relancez `. ~/usine.env`.
+Résultat attendu : un code différent de `000` et inférieur à `500` sur chaque ligne (par exemple `302`, `401` ou `403` : le serveur répond et demande de se connecter). Si vous voyez `???` ou `000`, l'usine n'est pas encore en ligne : relancez les commandes ci-dessus un peu plus tard.
 
 Ce fichier ne contient que des adresses : n'y écrivez **ni mot de passe, ni jeton**.
+
+### Étape 2 : Ouvrir les trois services
+
+**À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par service, avec l'adresse affichée à l'étape 1, et connectez-vous. Votre identifiant est le même partout (exemple : `lea`), mais chaque service a **son propre mot de passe**.
+
+| Service | Ce que vous saisissez | Vous êtes connecté quand… |
+| :--- | :--- | :--- |
+| **GitLab** | *Username* : votre identifiant ; *Password* : le mot de passe **GitLab**, puis *Sign in* | votre avatar s'affiche et le projet `padel365/padel365` s'ouvre à l'adresse `<adresse GitLab>/padel365/padel365` |
+| **Jenkins** | *Username* : votre identifiant ; *Password* : le mot de passe **Jenkins**, puis *Sign in* | le tableau de bord s'affiche, avec votre identifiant en haut de la page |
+| **SonarQube** | *Login* : votre identifiant ; *Password* : le mot de passe **SonarQube**, puis *Log in* | la page des projets s'affiche (elle peut être vide) |
+
+Si un service demande de changer le mot de passe, choisissez-en un nouveau et notez-le.
+
+<details class="warning" markdown>
+<summary><strong>Vous ne parvenez pas à vous connecter ?</strong></summary>
+
+* **Page introuvable ou délai dépassé :** comparez l'adresse à celle qu'affiche `cat ~/usine.env`. Si elle est exacte, l'usine est arrêtée : prévenez le formateur.
+* **Mot de passe refusé :** vous utilisez peut-être celui d'un autre service. Recopiez-le sans espace avant ni après.
+* **Avertissement de certificat :** vérifiez que l'adresse commence par `https://` et n'entrez pas votre mot de passe ; prévenez le formateur.
+* **Projet Padel365 absent (erreur 404) :** vous n'êtes pas connecté, ou votre compte n'a pas été ajouté au projet : prévenez le formateur.
+
+</details>
+
+### Étape 3 : Créer votre jeton d'accès GitLab
+
+Git, sur `bootstrap`, s'authentifie auprès de GitLab avec un **jeton d'accès personnel**, pas avec votre mot de passe :
+
+1. GitLab → votre avatar (en haut à droite) → *Edit profile* → menu *Access* → *Personal access tokens* ;
+2. *Generate token* → *Legacy token* ;
+3. nom `formation`, portées `read_repository`, `write_repository`, `read_registry` et `write_registry` (dépôt Git et registre d'images), puis *Generate token* ;
+4. copiez le jeton tout de suite : GitLab ne l'affichera plus. Gardez-le pour toute la formation, sans jamais l'écrire dans un fichier du dépôt.
 
 ### Étape 4 : Ouvrir une application dans votre navigateur
 
