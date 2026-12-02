@@ -164,7 +164,7 @@ git branch -r
 
 1. Combien de branches **locales** avez-vous ? Combien de branches **distantes** ?
 2. Que représente le préfixe `origin/` devant le nom d'une branche ?
-3. Quel est le message du commit le plus récent de la branche `main` ? Qui en est l'auteur ?
+3. Affichez le dernier commit de la branche `main`. Relevez son **message** (le texte qui décrit la modification) et son **auteur** (ligne `Author:`).
 
 </div>
 
@@ -195,7 +195,7 @@ git status
 
 </details>
 
-**À faire :** ouvrez le contrôleur de version et repérez le commentaire `TODO`, sans rien modifier.
+**À faire :** ouvrez `VersionController.java`, la classe Java qui donnera la version de l'application. Repérez la ligne qui commence par `// TODO` : c'est là que vous écrirez votre code à l'exercice 2. Ne modifiez rien pour l'instant et quittez avec `Ctrl+X`.
 
 **Terminal `bootstrap`**
 
@@ -204,13 +204,33 @@ git status
 nano api/src/main/java/fr/padel365/version/VersionController.java
 ```
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![VersionController.java ouvert dans nano : la ligne // TODO est juste avant la dernière accolade](img/atelier01-16-nano-todo.png)
+
+</details>
+
 La classe existe, mais le point d'entrée `GET /api/version` n'est pas encore écrit : un commentaire `TODO` indique où l'ajouter.
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>À quoi sert <code>GET /api/version</code> ?</strong></p>
+
+C'est l'**étiquette de l'application** : elle dit quelle version tourne et de quel commit Git elle vient. `GET` est une requête HTTP de lecture (elle ne modifie rien) ; `/api/version` est l'adresse à interroger. Exemple de réponse :
+
+```json
+{"application":"padel365-api","version":"1.4.0","commit":"ae664ed"}
+```
+
+En cas d'incident, une requête suffit pour retrouver le code exact en service. Après une livraison, elle prouve que la nouvelle version est bien déployée : vous vous en servirez aux Ateliers 02, 03, 06 et 08.
+
+</div>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Vous n'aviez pas de branche locale `pratique-2.1-depart`. Que s'est-il passé lors du `git switch` ? (Relisez le message affiché.)
-2. Dans quel dossier se trouve le code de l'API ? Et celui du frontend ? Aidez-vous du `README.md` à la racine.
+2. Padel365 comprend une **API** (la partie serveur, en Java) et un **frontend** (les pages affichées dans le navigateur, en React). À la racine du dépôt, quel dossier contient le code de l'API ? Et quel dossier contient celui du frontend ? Affichez le `README.md` avec `less README.md`, cherchez la section « Arborescence », puis quittez avec la touche `q`.
 
 </div>
 
@@ -386,11 +406,24 @@ Dans GitLab, ouvrez le projet Padel365 → *Merge requests* → *New merge reque
 * **Target branch :** `pratique-2.1-depart` (attention : **pas** `main`)
 * **Title :** `feat(api): ajouter GET /api/version (<prenom>)`
 * **Description :** une phrase sur le *quoi* et le *pourquoi*, puis la façon de tester (`curl http://localhost:8080/api/version`).
-* **Reviewer :** votre relecteur.
+* **Reviewer :** votre relecteur. Le champ est **plus bas dans le formulaire**, sous *Assignee* : cliquez dessus, tapez son identifiant, puis sélectionnez son nom.
 
 ![Formulaire de nouvelle Merge Request : de feature/version-lea vers pratique-2.1-depart, titre, description et reviewer](img/atelier01-11-gitlab-nouvelle-mr-branches.png)
 
+Le champ *Reviewer*, encadré en rouge :
+
+![Bas du formulaire : le champ Reviewer, sous Assignee, contient le nom du relecteur](img/atelier01-18-gitlab-reviewer-creation.png)
+
 Cliquez sur *Create merge request*. **Ne fusionnez pas.**
+
+<details class="warning" markdown>
+<summary><strong>Vous avez oublié le relecteur ?</strong></summary>
+
+Inutile de recréer la MR : ouvrez-la et, dans la colonne de droite, cliquez sur *Edit* à côté de *Reviewer*, puis choisissez votre relecteur.
+
+![MR déjà créée : dans la colonne de droite, la rubrique Reviewer et son lien Edit](img/atelier01-19-gitlab-reviewer-modifier.png)
+
+</details>
 
 <div class="admonition warning" markdown>
 <p class="admonition-title"><strong>Piège : la branche cible</strong></p>
@@ -401,35 +434,70 @@ GitLab propose `main` par défaut. Une MR vers la mauvaise branche embarque tous
 
 ![Onglet Changes : un seul fichier modifié, 4 lignes ajoutées et 1 supprimée](img/atelier01-12-gitlab-mr-changes.png)
 
-### Étape 2 : Relire une Merge Request
+Vous jouez maintenant **deux rôles**, sur deux MR différentes :
 
-Ouvrez la MR dont vous êtes reviewer, onglet *Changes*. Vérifiez :
+| Étape | Votre rôle | Sur quelle MR | Ce que vous faites |
+| :--- | :--- | :--- | :--- |
+| 2 | **Relecteur** | celle de votre collègue | demander une ligne de Javadoc |
+| 3 | **Auteur** | la vôtre | ajouter la Javadoc demandée, puis pousser |
+| 4 | **Relecteur** | celle de votre collègue | vérifier la correction, puis approuver |
+
+### Étape 2 : Relire une Merge Request (relecteur)
+
+**À faire :** dans GitLab, ouvrez *Merge requests*, puis la MR de votre collègue (son prénom est dans le titre) et l'onglet *Changes*. Vérifiez :
 
 * la branche cible est `pratique-2.1-depart` ;
 * un seul fichier est modifié, sans fichier parasite ;
 * le titre et le message de commit respectent la convention ;
 * le code correspond à ce qui est demandé.
 
-Puis survolez la ligne `@GetMapping`, cliquez sur l'icône de commentaire qui apparaît à côté de son numéro, et demandez à l'auteur d'**ajouter une ligne de Javadoc** au-dessus de la méthode pour expliquer à quoi elle sert. Cliquez sur *Add comment now* (ou sur *Start a review* pour regrouper plusieurs commentaires, puis *Submit review*).
+**À faire :** demandez une correction à l'auteur.
+
+1. Survolez la ligne `@GetMapping("/api/version")` : une icône de commentaire apparaît à côté de son numéro. Cliquez dessus.
+2. Écrivez votre demande, par exemple : « Peux-tu ajouter une ligne de Javadoc au-dessus de la méthode, pour expliquer à quoi sert ce point d'entrée ? »
+3. Cliquez sur *Add comment now* (*Start a review* sert à regrouper plusieurs commentaires, envoyés ensuite par *Submit review*).
+
+Vous ne modifiez pas le code vous-même : c'est à l'auteur de le faire. Votre commentaire doit apparaître sous la ligne :
 
 ![Commentaire de revue de Hugo sur la ligne @GetMapping de la MR de Léa](img/atelier01-13-gitlab-commentaire-revue.png)
 
-### Étape 3 : Intégrer la demande de correction
+### Étape 3 : Intégrer la demande de correction (auteur)
 
-**À faire :** lorsque votre relecteur a commenté votre MR, ouvrez le fichier et ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`.
+Votre relecteur a laissé un commentaire sur **votre** MR : il vous demande d'expliquer à quoi sert votre méthode. Vous lui répondez en ajoutant une ligne de **Javadoc**, c'est-à-dire un commentaire Java, placé juste au-dessus du code, qui le décrit sans changer son fonctionnement. Elle commence par `/**` et se termine par `*/`.
+
+**À faire :**
+
+1. Dans GitLab, ouvrez votre MR et lisez le commentaire de votre relecteur. S'il n'y en a pas encore, attendez-le.
+2. Sur `bootstrap`, vérifiez que vous êtes sur `feature/version-<prenom>`, puis ouvrez `VersionController.java` (le fichier de l'exercice 2).
+3. Juste **au-dessus** de la ligne `@GetMapping("/api/version")`, ajoutez une ligne de Javadoc. Enregistrez et quittez.
 
 **Terminal `bootstrap`**
 
 ```bash
+# Affiche la branche courante
+git branch --show-current
 # Ouvre le contrôleur dans nano (Ctrl+O, Entrée, Ctrl+X pour enregistrer et quitter)
 nano api/src/main/java/fr/padel365/version/VersionController.java
 ```
 
-Exemple de ligne :
+Le fichier doit ressembler à ceci : seule la première ligne est nouvelle.
 
 ```java
     /** Version et commit en cours d'exécution : témoin de chaque déploiement. */
+    @GetMapping("/api/version")
+    public Version version() {
+        return version;
+    }
 ```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![La ligne de Javadoc ajoutée dans nano, juste au-dessus de @GetMapping ; l'astérisque en haut signale un fichier pas encore enregistré](img/atelier01-17-nano-javadoc.png)
+
+</details>
+
+Ne recopiez pas cet exemple : écrivez la phrase **avec vos propres mots**. Si tout le monde écrivait la même ligne, la démonstration de conflit du formateur ne fonctionnerait pas.
 
 **À faire :** committez cette correction avec un message de type `docs`, puis poussez-la. Vous avez déjà utilisé les trois commandes.
 
@@ -464,9 +532,16 @@ Rechargez votre MR dans GitLab, répondez au commentaire, puis cliquez sur *Reso
 
 </details>
 
-### Étape 4 : Approuver
+### Étape 4 : Vérifier et approuver (relecteur)
 
-Quand l'auteur de la MR que vous relisez a intégré votre demande, cliquez sur *Approve* dans sa MR. Le formateur fusionnera une MR en démonstration.
+**À faire :** lorsque votre collègue a poussé sa correction, revenez sur **sa** MR.
+
+1. Rechargez la page et ouvrez l'onglet *Commits* : il contient maintenant 2 commits.
+2. Ouvrez l'onglet *Changes* : la ligne `/** … */` est présente juste au-dessus de `@GetMapping`.
+3. Dans l'onglet *Overview*, le fil de discussion est résolu (*Resolved*).
+4. Si tout est correct, cliquez sur *Approve*. Sinon, ajoutez un commentaire et attendez la nouvelle correction.
+
+Le formateur fusionnera une MR en démonstration.
 
 ![MR de Hugo approuvée par Léa : « Approved by you »](img/atelier01-15-gitlab-mr-approuvee.png)
 
