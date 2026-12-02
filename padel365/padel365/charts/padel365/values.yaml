@@ -1,0 +1,76 @@
+# Valeurs par défaut du chart Padel365.
+# Surcharges : values-dev.yaml, values-prod.yaml ou --set (priorité : --set > -f > values.yaml)
+
+# Images : <registre de l'usine>/padel365/padel365/{api,web} (projet GitLab padel365/padel365).
+# registry.usine.local est un exemple : remplacez-le par l'adresse du registre donnée par le formateur.
+
+# Secrets d'accès à un registre privé, ex. [{ name: gitlab-registry }] (vide : registre public)
+imagePullSecrets: []
+
+api:
+  replicas: 1
+  image:
+    repo: registry.usine.local/padel365/padel365/api
+    tag: "1.4.0"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  # Démonstrations d'observabilité (chapitre 9) : 0 = désactivé
+  demo:
+    latenceClassementMs: 0
+    tauxErreurs: 0
+  metrics:
+    serviceMonitor:
+      enabled: false
+      interval: 15s
+      # kube-prometheus-stack ne retient que les ServiceMonitor portant ce label
+      labels:
+        release: kube-prometheus-stack
+    prometheusRule:
+      enabled: false
+  otel:
+    enabled: false        # ajoute l'agent Java OpenTelemetry au conteneur
+    serviceName: padel365-api
+    endpoint: http://otel-collector:4318   # OTLP/HTTP
+    agentImage: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.10.0
+
+web:
+  replicas: 1
+  image:
+    repo: registry.usine.local/padel365/padel365/web
+    tag: "1.4.0"
+  service:
+    type: ClusterIP       # NodePort : accès direct par <IP d'un nœud>:<nodePort>
+    nodePort: ""          # ex. 30365 (plage 30000-32767), seulement si type NodePort
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+db:
+  enabled: true           # false : base externe (managée), voir externalUrl
+  image: postgres:17-alpine
+  name: padel365
+  user: postgres
+  # Développement uniquement. En production : existingSecret (créé via SOPS ou Vault)
+  password: formation
+  existingSecret: ""
+  externalUrl: ""
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+ingress:
+  enabled: false
+  className: ""
+  host: padel365.local
+  tls: false

@@ -1,0 +1,70 @@
+{{- if .Values.db.enabled }}
+{{- if not .Values.db.existingSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: padel365-db
+  labels:
+    {{- include "padel365.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  password: {{ required "db.password ou db.existingSecret est obligatoire" .Values.db.password | quote }}
+---
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: padel365-db
+  labels:
+    app: padel365-db
+    {{- include "padel365.labels" . | nindent 4 }}
+spec:
+  selector: { app: padel365-db }
+  ports:
+    - { name: postgres, port: 5432, targetPort: 5432 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: padel365-db
+  labels:
+    app: padel365-db
+    {{- include "padel365.labels" . | nindent 4 }}
+spec:
+  serviceName: padel365-db
+  replicas: 1
+  selector:
+    matchLabels: { app: padel365-db }
+  template:
+    metadata:
+      labels:
+        app: padel365-db
+        {{- include "padel365.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.db.image }}
+          env:
+            - { name: POSTGRES_DB, value: {{ .Values.db.name | quote }} }
+            - { name: POSTGRES_USER, value: {{ .Values.db.user | quote }} }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "padel365.dbSecret" . }}, key: password }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports:
+            - { name: postgres, containerPort: 5432 }
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.db.user | quote }}, "-d", {{ .Values.db.name | quote }}]
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.db.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: {{ .Values.db.storage }} }
+{{- end }}

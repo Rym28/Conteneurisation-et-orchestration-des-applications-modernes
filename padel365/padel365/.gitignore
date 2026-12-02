@@ -1,0 +1,28 @@
+# Secrets et environnement local
+.env
+*.tfvars.secret
+cosign.key
+inventaire
+
+# Java / Maven
+api/target/
+*.class
+
+# Node / Vite
+web/node_modules/
+web/dist/
+
+# OpenTofu
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfplan
+
+# Pipelines
+sbom.cdx.json
+
+# Éditeurs
+.idea/
+*.iml
+.vscode/
+.DS_Store

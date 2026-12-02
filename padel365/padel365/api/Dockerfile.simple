@@ -1,0 +1,9 @@
+# Contre-exemple de la pratique 3.1 : une seule étape.
+# Maven, le JDK et les sources partent en production, le conteneur tourne en root.
+# Comparez la taille : docker images padel365/api
+FROM maven:3.9-eclipse-temurin-21
+WORKDIR /src
+COPY . .
+RUN mvn -B -q package -DskipTests
+EXPOSE 8080
+CMD ["java", "-jar", "target/padel365-api.jar"]

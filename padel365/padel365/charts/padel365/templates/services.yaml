@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: padel365-api
+  labels:
+    app: padel365-api
+    {{- include "padel365.labels" . | nindent 4 }}
+spec:
+  selector: { app: padel365-api }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: padel365-web
+  labels:
+    app: padel365-web
+    {{- include "padel365.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.web.service.type }}
+  selector: { app: padel365-web }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      {{- if and (eq .Values.web.service.type "NodePort") .Values.web.service.nodePort }}
+      nodePort: {{ .Values.web.service.nodePort }}
+      {{- end }}

@@ -1,0 +1,21 @@
+# Environnement de développement : 1 réplique, supervision activée.
+# Le pipeline Jenkins met à jour api.image.tag et web.image.tag (dépôt GitOps, pratique 7.2).
+api:
+  replicas: 1
+  image:
+    tag: "1.4.0"
+  metrics:
+    serviceMonitor:
+      enabled: true
+    prometheusRule:
+      enabled: true
+  otel:
+    enabled: false        # pratique 9.3 : passer à true
+
+web:
+  image:
+    tag: "1.4.0"
+
+ingress:
+  enabled: true
+  host: dev.padel365.local

@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: padel365-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: padel365-api }
+  template:
+    metadata:
+      labels: { app: padel365-api }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: api
+          image: registry.usine.local/padel365/padel365/api:1.4.0   # registre de l usine : adresse donnée par le formateur
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: SPRING_DATASOURCE_URL, value: "jdbc:postgresql://padel365-db:5432/padel365" }
+            - { name: SPRING_DATASOURCE_USERNAME, value: postgres }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: padel365-db, key: password } }
+          readinessProbe:      # trafic seulement si prêt
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:       # redémarrage si bloqué
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 30
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: padel365-api
+spec:
+  selector: { app: padel365-api }
+  ports: [{ port: 80, targetPort: 8080 }]

@@ -1,0 +1,16 @@
+Padel365 {{ .Chart.AppVersion }} est installé dans le namespace {{ .Release.Namespace }}.
+
+  API  : {{ include "padel365.image" .Values.api }} ({{ .Values.api.replicas }} réplique(s))
+  Web  : {{ include "padel365.image" .Values.web }}
+
+Accéder à l'application :
+{{- if .Values.ingress.enabled }}
+  http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}
+{{- else }}
+  kubectl port-forward -n {{ .Release.Namespace }} svc/padel365-web 8080:80
+  puis http://localhost:8080
+{{- end }}
+
+Vérifier la version déployée :
+  kubectl port-forward -n {{ .Release.Namespace }} svc/padel365-api 8081:80
+  curl localhost:8081/api/version

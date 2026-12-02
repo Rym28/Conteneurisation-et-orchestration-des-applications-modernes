@@ -1,0 +1,22 @@
+# Pratique 7.1 : kubectl apply -n argocd -f argocd/padel365-dev.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: padel365-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://gitlab.local/padel365/gitops.git
+    targetRevision: main
+    path: charts/padel365
+    helm:
+      valueFiles: [values-dev.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: padel365-dev
+  syncPolicy:
+    automated:
+      prune: true       # supprime ce qui a disparu de Git
+      selfHeal: true    # annule les modifications manuelles
+    syncOptions: [CreateNamespace=true]

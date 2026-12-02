@@ -1,0 +1,48 @@
+{{- if .Values.api.metrics.serviceMonitor.enabled }}
+# Pratique 9.1 : Prometheus collecte /actuator/prometheus toutes les 15 s
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: padel365-api
+  labels:
+    {{- include "padel365.labels" . | nindent 4 }}
+    {{- with .Values.api.metrics.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels: { app: padel365-api }
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: {{ .Values.api.metrics.serviceMonitor.interval }}
+{{- end }}
+{{- if .Values.api.metrics.prometheusRule.enabled }}
+---
+# Pratique 9.2 : règle d'enregistrement « Errors » + alerte sur le taux d'erreurs
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: padel365-api
+  labels:
+    {{- include "padel365.labels" . | nindent 4 }}
+    {{- with .Values.api.metrics.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: padel365
+      rules:
+        - record: padel365:taux_erreurs:rate5m
+          expr: |
+            sum(rate(http_server_requests_seconds_count{application="padel365-api", status=~"5.."}[5m]))
+              / sum(rate(http_server_requests_seconds_count{application="padel365-api"}[5m]))
+        - alert: Padel365TauxErreursEleve
+          expr: padel365:taux_erreurs:rate5m > 0.05
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Padel365 : plus de 5 % de réponses 5xx"
+            description: "Taux d'erreurs actuel : {{`{{ $value | humanizePercentage }}`}}"
+{{- end }}

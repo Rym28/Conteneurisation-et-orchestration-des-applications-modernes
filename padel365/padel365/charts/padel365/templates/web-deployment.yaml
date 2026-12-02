@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: padel365-web
+  labels:
+    app: padel365-web
+    {{- include "padel365.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels: { app: padel365-web }
+  template:
+    metadata:
+      labels:
+        app: padel365-web
+        {{- include "padel365.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: web
+          image: {{ include "padel365.image" .Values.web }}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: API_URL, value: "http://padel365-api" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}

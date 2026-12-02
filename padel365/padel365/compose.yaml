@@ -1,0 +1,42 @@
+# Padel365 en local : docker compose up -d --build   →   http://localhost:8080
+# Prérequis : un fichier .env (non versionné) contenant DB_PASSWORD=…  (cp .env.example .env)
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: padel365
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?définir DB_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d padel365"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    image: padel365/api:dev
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/padel365
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      GIT_COMMIT: ${GIT_COMMIT:-local}
+      # Démonstrations du chapitre 9 (0 = désactivé)
+      PADEL365_DEMO_LATENCECLASSEMENTMS: ${DEMO_LATENCE_MS:-0}
+      PADEL365_DEMO_TAUXERREURS: ${DEMO_TAUX_ERREURS:-0}
+    ports:
+      - "8081:8080"   # accès direct à l'API et à /actuator (facultatif)
+
+  web:
+    build: ./web
+    image: padel365/web:dev
+    depends_on: [api]
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
