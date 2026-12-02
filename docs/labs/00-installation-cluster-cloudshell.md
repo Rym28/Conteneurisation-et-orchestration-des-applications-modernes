@@ -317,10 +317,10 @@ cat ~/usine.env
 
 | Variable | Service | Rôle dans la formation |
 | :--- | :--- | :--- |
-| `GITLAB_URL` | **GitLab** | Dépôt Padel365, branches `pratique-*-depart`, Merge Requests (Atelier 01) |
+| `GITLAB_URL` | [**GitLab**](https://gitlab.52-1-185-78.sslip.io) | Dépôt Padel365, branches `pratique-*-depart`, Merge Requests (Atelier 01) |
 | `REGISTRE` | **Registre d'images** (intégré à GitLab) | Images Docker (Ateliers 02 à 08). Ne s'ouvre pas dans le navigateur |
-| `JENKINS_URL` | **Jenkins** | Pipelines d'intégration continue (Ateliers 04 et 07) |
-| `SONAR_URL` | **SonarQube** | Qualité et sécurité du code (Atelier 07) |
+| `JENKINS_URL` | [**Jenkins**](https://jenkins.52-44-165-100.sslip.io) | Pipelines d'intégration continue (Ateliers 04 et 07) |
+| `SONAR_URL` | [**SonarQube**](https://sonar.52-44-165-100.sslip.io) | Qualité et sécurité du code (Atelier 07) |
 
 **À faire :** vérifiez que les quatre serveurs répondent.
 
@@ -335,7 +335,7 @@ done
 
 Résultat attendu : un code différent de `000` et inférieur à `500` sur chaque ligne (par exemple `302`, `401` ou `403` : le serveur répond et demande de se connecter). Si vous voyez `???` ou `000`, l'usine n'est pas encore en ligne : relancez les commandes ci-dessus un peu plus tard.
 
-Ce fichier ne contient que des adresses : n'y écrivez **ni mot de passe, ni jeton**.
+Ces adresses sont **fixes** : elles restent les mêmes pendant toute la formation. Ce fichier ne contient que des adresses : n'y écrivez **ni mot de passe, ni jeton**.
 
 ### Étape 2 : Ouvrir les trois services
 
@@ -496,9 +496,23 @@ ssh bootstrap cluster-create
 
 Le script redémarre les 3 nœuds arrêtés et saute les étapes déjà faites : comptez 2 à 3 minutes. Résultat attendu : `Cluster prêt`. Vérifiez ensuite avec `ssh bootstrap kubectl get nodes` : vos objets des ateliers précédents sont toujours en place.
 
+### Étape 4 : Vérifier l'accès à l'usine
+
+L'usine garde les mêmes adresses et le formateur la relance : vous n'avez rien à reconfigurer.
+
+**À faire :** ouvrez le terminal `bootstrap` (`ssh bootstrap`), puis vérifiez que GitLab répond.
+
+**Terminal `bootstrap`**
+
+```bash
+# Affiche le code HTTP de GitLab : 200 ou 302 = disponible
+curl -s -o /dev/null -w '%{http_code}\n' --max-time 10 "$GITLAB_URL"
+```
+
 <details class="tip" markdown>
 <summary><strong>Indice : la reprise échoue</strong></summary>
 
+* **GitLab renvoie `000` ou `502`** : l'usine démarre encore. Patientez ; si cela dure, prévenez le formateur.
 * **« AWS refuse les identifiants »** : la session n'est pas démarrée. Refaites l'étape 1, puis l'étape 2.
 * **Nœuds `NotReady` après 5 minutes** : `ssh bootstrap kubectl get pods -n calico-system`, puis relancez `ssh bootstrap cluster-create`.
 * **`Could not resolve hostname bootstrap`** : CloudShell est ouvert dans une autre région que `us-east-1`.
