@@ -1,3 +1,0 @@
-# Exceptions Trivy : une ligne par CVE, toujours avec justification, responsable et date de revue.
-# Exemple :
-# CVE-AAAA-NNNNN  # non exploitable ici (fonction non utilisée) — L. Martin — à revoir le 2027-01-31

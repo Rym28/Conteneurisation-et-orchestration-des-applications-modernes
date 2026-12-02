@@ -1,7 +1,0 @@
-apiVersion: v2
-name: padel365
-description: Padel365 (frontend React, API Spring Boot, PostgreSQL) — fil rouge de la formation DevOps
-type: application
-version: 0.4.0        # version du chart
-appVersion: "1.4.0"   # version de l'application
-keywords: [padel, formation, devops]

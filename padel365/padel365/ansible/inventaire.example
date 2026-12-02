@@ -1,5 +1,0 @@
-# Généré depuis les outputs OpenTofu (pratique 6.2) :
-#   { echo "[nodes]"; tofu -chdir=../infra output -json ips | jq -r '.[]'; } > inventaire
-[nodes]
-203.0.113.10
-203.0.113.11
