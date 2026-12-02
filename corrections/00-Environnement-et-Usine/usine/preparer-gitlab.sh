@@ -11,9 +11,9 @@
 # ==============================================================================
 set -euo pipefail
 LISTE="${1:?usage : bash preparer-gitlab.sh stagiaires.txt}"
-source /opt/usine/.env
+GITLAB_HOST="$(sudo sed -n "s/^GITLAB_HOST=//p" /opt/usine/.env)"
 API="https://${GITLAB_HOST}/api/v4"
-CONTENEUR="$(docker compose -f /opt/usine/compose.yaml ps -q gitlab)"
+CONTENEUR="$(sudo docker compose -f /opt/usine/compose.yaml ps -q gitlab)"
 JETON_FICHIER=/opt/usine/.jeton-root
 json() { python3 -c "import sys,json;d=json.load(sys.stdin);print($1)"; }
 
@@ -35,12 +35,15 @@ appel -X PUT "$API/application/settings" -d '{"signup_enabled": false}' >/dev/nu
 # 3. Groupe et projet
 GID=$(appel "$API/groups?search=padel365" | json "next((g['id'] for g in d if g['path']=='padel365'), '')")
 [ -n "$GID" ] || GID=$(appel -X POST "$API/groups" -d '{"name":"padel365","path":"padel365","visibility":"internal"}' | json "d['id']")
-PID=$(appel "$API/projects/padel365%2Fpadel365" 2>/dev/null | json "d['id']" || true)
+PID=$(appel "$API/projects/padel365%2Fpadel365" 2>/dev/null | json "d['id']" 2>/dev/null || true)
 [ -n "$PID" ] || PID=$(appel -X POST "$API/projects" -d "{\"name\":\"padel365\",\"path\":\"padel365\",\"namespace_id\":$GID,\"visibility\":\"internal\"}" | json "d['id']")
 echo "Projet padel365/padel365 : id $PID"
+OID=$(appel "$API/projects/padel365%2Fgitops" 2>/dev/null | json "d['id']" 2>/dev/null || true)
+[ -n "$OID" ] || OID=$(appel -X POST "$API/projects" -d "{\"name\":\"gitops\",\"path\":\"gitops\",\"namespace_id\":$GID,\"visibility\":\"internal\"}" | json "d['id']")
+echo "Projet padel365/gitops : id $OID"
 
 # 4. Comptes stagiaires (Developer sur le projet)
-: > comptes-gitlab.csv
+touch comptes-gitlab.csv   # conservé si le script est relancé
 chmod 600 comptes-gitlab.csv
 while IFS=';' read -r login nom email; do
   [ -z "${login// }" ] && continue
@@ -53,19 +56,45 @@ while IFS=';' read -r login nom email; do
     rm -f /tmp/utilisateur.json
     echo "$login;$MDP" >> comptes-gitlab.csv
   fi
-  appel -X POST "$API/projects/$PID/members" -d "{\"user_id\":$UID_,\"access_level\":30}" >/dev/null 2>&1 || true
+  for projet in "$PID" "$OID"; do
+    appel -X POST "$API/projects/$projet/members" -d "{\"user_id\":$UID_,\"access_level\":30}" >/dev/null 2>&1 || true
+  done
   echo "  $login : Developer"
 done < "$LISTE"
 
-# 5. Protection : personne ne pousse, seuls les Maintainers fusionnent
+# 5. Dépôts : poussés une seule fois, si padel365.bundle et gitops.bundle sont présents
+pousser() { # $1 : projet   $2 : bundle
+  local vide
+  vide=$(appel "$API/projects/padel365%2F$1" | json "d['empty_repo']")
+  if [ "$vide" != True ]; then echo "Dépôt $1 : déjà rempli, conservé"; return; fi
+  if [ ! -f "$2" ]; then echo "Dépôt $1 : $2 absent, rien de poussé"; return; fi
+  local d; d=$(mktemp -d)
+  git clone -q --mirror "$2" "$d/depot"
+  cat > "$d/askpass" <<'FIN'
+#!/bin/sh
+case "$1" in Username*) echo root ;; *) sudo cat /opt/usine/.jeton-root ;; esac
+FIN
+  chmod 700 "$d/askpass"
+  GIT_ASKPASS="$d/askpass" git -C "$d/depot" push -q "https://${GITLAB_HOST}/padel365/$1.git" '+refs/heads/*:refs/heads/*'
+  rm -rf "$d"
+  echo "Dépôt $1 : poussé"
+}
+pousser padel365 padel365.bundle
+pousser gitops gitops.bundle
+
+# 6. Protection : personne ne pousse, seuls les Maintainers fusionnent
 #    (GitLab ne protège main que partiellement par défaut, et pas les branches pratique-*)
-for b in main 'pratique-*'; do
-  enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=''))" "$b")
-  curl -s -o /dev/null -H "$ROOT" -X DELETE "$API/projects/$PID/protected_branches/$enc" || true
-  appel -X POST "$API/projects/$PID/protected_branches" -d "{\"name\":\"$b\",\"push_access_level\":0,\"merge_access_level\":40}" >/dev/null
-  echo "Branche protégée : $b (push : personne, fusion : Maintainers)"
-done
+#    Projet gitops : les Developers poussent sur main (chacun dans envs/<prenom>)
+proteger() { # $1 : id du projet   $2 : branche   $3 : droit de push
+  local enc
+  enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=''))" "$2")
+  curl -s -o /dev/null -H "$ROOT" -X DELETE "$API/projects/$1/protected_branches/$enc" || true
+  appel -X POST "$API/projects/$1/protected_branches" -d "{\"name\":\"$2\",\"push_access_level\":$3,\"merge_access_level\":40}" >/dev/null
+  echo "Branche protégée : $2 (projet $1, push : niveau $3)"
+}
+proteger "$PID" main 0
+proteger "$PID" 'pratique-*' 0
+proteger "$OID" main 30
 
 echo ""
-echo "Terminé. Poussez le dépôt Padel365 et ses branches pratique-*-depart (voir la fiche),"
-echo "distribuez comptes-gitlab.csv, puis supprimez-le."
+echo "Terminé. Distribuez comptes-gitlab.csv, puis supprimez-le."

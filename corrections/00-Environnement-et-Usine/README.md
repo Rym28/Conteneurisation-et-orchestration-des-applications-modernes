@@ -2,6 +2,8 @@
 
 > Confidentiel. À préparer **avant** la session, dans le Learner Lab du formateur.
 
+**Usine déjà installée ? Pour la relancer ou l'arrêter : [LAB00-FORMATEUR.md](LAB00-FORMATEUR.md).**
+
 ## Ce que crée `usine/`
 
 Deux instances `t3.large` (maximum du Learner Lab) : `usine-gitlab` (GitLab CE et registre) et `usine-ci` (Jenkins, SonarQube, Caddy), avec adresses fixes, noms `sslip.io` et certificats publics Let's Encrypt.
@@ -13,17 +15,17 @@ cd corrections/00-Environnement-et-Usine/usine
 # Télécharge les providers
 tofu init
 # Affiche ce qui sera créé
-tofu plan -var cidr_admin=<votre IP>/32 -var email_letsencrypt=<votre adresse> -var 'stagiaires=["lea","hugo"]'
+tofu plan -var cidr_admin=<votre IP>/32 -var 'stagiaires=["lea","hugo"]'
 # Crée l'usine
-tofu apply -var cidr_admin=<votre IP>/32 -var email_letsencrypt=<votre adresse> -var 'stagiaires=["lea","hugo"]'
+tofu apply -var cidr_admin=<votre IP>/32 -var 'stagiaires=["lea","hugo"]'
 # Adresses à donner aux stagiaires
 tofu output urls
 ```
 
-1. **GitLab** (5 à 10 min) : copier `preparer-gitlab.sh` et `stagiaires.txt` sur `usine-gitlab`, lancer `bash preparer-gitlab.sh stagiaires.txt`. Distribuer puis supprimer `comptes-gitlab.csv`.
-2. **Padel365** : pousser le dépôt séparé (copie de travail `c:\Traning\ib-cegos\padel365`) et ses branches `pratique-*-depart` dans `padel365/padel365`. Les branches étant protégées (push : personne), pousser **avant** l'étape de protection, ou la lever le temps du push.
-3. **GitOps** : créer `padel365/gitops` (fiche 06).
-4. **SonarQube** : changer le mot de passe `admin`, créer un jeton, le mettre dans `SONAR_TOKEN` du `.env` de `usine-ci`, puis `docker compose up -d`. Créer les comptes des stagiaires.
+1. **Dépôts** : `python construire-depots.py` construit `padel365.bundle` (`main` et les sept branches `pratique-*-depart`) et `gitops.bundle`.
+2. **GitLab** : copier `preparer-gitlab.sh`, `stagiaires.txt` et les deux bundles sur `usine-gitlab` (`scp`), puis lancer `bash preparer-gitlab.sh stagiaires.txt`. Il crée les projets `padel365/padel365` et `padel365/gitops`, les comptes, pousse les dépôts, **puis** protège les branches. Relançable pour ajouter des stagiaires.
+3. Récupérer `comptes-gitlab.csv` hors du dépôt, distribuer, puis supprimer les deux copies.
+4. **SonarQube** : créer un jeton, le mettre dans `SONAR_TOKEN` du `.env` de `usine-ci`, puis `docker compose up -d`. Créer les comptes des stagiaires.
 5. **Jenkins** : ajouter les credentials `registry`, `gitops`, `cosign-key`, `cosign-pass` (la configuration par le code ne crée que `sonar-token`).
 6. **Images** : publier `api` et `web` en 1.4.0 et 1.4.1.
 
@@ -31,7 +33,7 @@ Distribuer ensuite à chaque stagiaire son identifiant, ses mots de passe et le 
 
 ## Publier les adresses pour les stagiaires
 
-Les stagiaires téléchargent les adresses depuis GitHub (`usine.env`, Atelier 00, exercice 4). À refaire seulement si les Elastic IP changent (usine détruite puis recréée) : un simple arrêt les conserve. **Avant de publier, changer le mot de passe `admin` de SonarQube** : le dépôt est public, donc les adresses aussi.
+Les stagiaires téléchargent les adresses depuis GitHub (`usine.env`, Atelier 00, exercice 4). À refaire seulement si les Elastic IP changent (usine détruite puis recréée) : un simple arrêt les conserve. Le dépôt est public, donc les adresses aussi.
 
 ```bash
 # Depuis corrections/00-Environnement-et-Usine/usine, sous Bash (pas PowerShell, qui ajouterait un BOM)
@@ -54,7 +56,7 @@ git push
 | Le compte `admin` de Jenkins | `tofu output -raw mot_de_passe_admin_jenkins` |
 | Les comptes Jenkins des stagiaires | `tofu output -json comptes_jenkins` |
 | Les comptes GitLab des stagiaires | fichier `comptes-gitlab.csv`, sur `usine-gitlab`, dans le dossier où `preparer-gitlab.sh` a été lancé |
-| Le compte `admin` de SonarQube | `admin` / `admin` à la première connexion, à changer aussitôt |
+| Le compte `admin` de SonarQube | `tofu output -raw mot_de_passe_admin_sonarqube` (changé au premier démarrage, avant l'ouverture sur Internet) |
 | Les comptes SonarQube des stagiaires | à créer : *Administration → Security → Users → Create User* |
 | La connexion SSH aux deux machines | `tofu output ssh` (clé `labsuser.pem` du Learner Lab, *AWS Details*) |
 
@@ -85,4 +87,4 @@ L'état OpenTofu contient les mots de passe générés (GitLab `root`, Jenkins) 
 
 ## État des tests
 
-Code écrit, **usine jamais déployée** sur AWS. À dérouler entièrement au moins une fois avant la session.
+Déployée le 2 décembre 2026 sur AWS Academy (avec Terraform) : quatre services en HTTPS, comptes Jenkins `lea` et `hugo`, mot de passe SonarQube changé. Comptes GitLab `lea` et `hugo`, dépôts et protection vérifiés avec `lea` (clone, push d'une branche, refus sur `pratique-2.1-depart`, dépôt GitOps, droits du registre). **Restent à jouer** : jeton et comptes SonarQube, credentials Jenkins, images, pipeline complet.

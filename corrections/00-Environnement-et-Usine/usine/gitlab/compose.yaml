@@ -19,7 +19,7 @@ services:
         external_url 'https://${GITLAB_HOST}'
         registry_external_url 'https://${REGISTRY_HOST}'
         letsencrypt['enable'] = true
-        letsencrypt['contact_emails'] = ['${LETSENCRYPT_EMAIL}']
+        letsencrypt['contact_emails'] = ['${LETSENCRYPT_EMAIL}'].reject(&:empty?)
         letsencrypt['auto_renew'] = true
         gitlab_rails['initial_root_password'] = '${GITLAB_ROOT_PASSWORD}'
         gitlab_rails['gitlab_shell_ssh_port'] = 2222

@@ -37,5 +37,16 @@ ${stagiaires_env}
 EOF
 chmod 600 .env stagiaires.env
 
-docker compose up -d --build
+# SonarQube démarre avec admin/admin : on change ce mot de passe AVANT d'ouvrir Caddy sur Internet
+docker compose up -d --build sonar-db sonarqube jenkins
+set +x
+for i in $(seq 1 90); do
+  IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q sonarqube)")
+  if curl -s --max-time 5 "http://$IP:9000/api/system/status" | grep -q '"UP"'; then break; fi
+  sleep 10
+done
+curl -sf -u admin:admin -X POST "http://$IP:9000/api/users/change_password" \
+  -d login=admin -d previousPassword=admin --data-urlencode 'password=${sonar_password}'
+set -x
+docker compose up -d
 echo "==> usine-ci lancée : https://${jenkins_host} et https://${sonar_host}"

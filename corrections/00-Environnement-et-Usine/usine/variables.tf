@@ -22,8 +22,9 @@ variable "key_name" {
 }
 
 variable "email_letsencrypt" {
-  description = "Adresse de contact Let's Encrypt (expiration des certificats)"
+  description = "Adresse de contact Let's Encrypt (facultative : vide = aucune)"
   type        = string
+  default     = ""
 }
 
 variable "stagiaires" {

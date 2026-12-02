@@ -26,6 +26,11 @@ output "mot_de_passe_admin_jenkins" {
   sensitive = true
 }
 
+output "mot_de_passe_admin_sonarqube" {
+  value     = random_password.sonar_admin.result
+  sensitive = true
+}
+
 output "comptes_jenkins" {
   description = "Identifiant -> mot de passe Jenkins de chaque stagiaire"
   value       = { for s in var.stagiaires : s => random_password.stagiaire[s].result }

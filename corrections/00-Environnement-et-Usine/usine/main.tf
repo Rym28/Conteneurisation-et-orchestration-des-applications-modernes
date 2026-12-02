@@ -36,7 +36,7 @@ resource "aws_security_group" "usine" {
     cidr_blocks = [var.cidr_admin]
   }
   ingress {
-    description = "HTTP : défi Let's Encrypt et redirection vers HTTPS"
+    description = "HTTP : validation des certificats et redirection vers HTTPS"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -87,6 +87,16 @@ resource "random_password" "gitlab_root" {
 resource "random_password" "jenkins_admin" {
   length  = 20
   special = false
+}
+
+# SonarQube exige 12 caractères, majuscule, minuscule, chiffre et caractère spécial
+resource "random_password" "sonar_admin" {
+  length           = 20
+  override_special = "-_"
+  min_upper        = 1
+  min_lower        = 1
+  min_numeric      = 1
+  min_special      = 1
 }
 
 resource "random_password" "stagiaire" {
@@ -155,6 +165,7 @@ resource "aws_instance" "ci" {
     gitlab_host    = local.gitlab_host
     registry_host  = local.registry_host
     admin_password = random_password.jenkins_admin.result
+    sonar_password = random_password.sonar_admin.result
   })
   user_data_replace_on_change = false
 
