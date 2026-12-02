@@ -1,0 +1,497 @@
+# Atelier 01 : Workflow collaboratif avec Git
+
+### Objectifs Pédagogiques :
+* **Cloner** le dépôt du projet fil rouge Padel365 et **explorer** son historique, ses branches et son arborescence.
+* **Créer** une branche de fonctionnalité, **committer** une évolution avec un message explicite et la **pousser** sur le serveur GitLab.
+* **Ouvrir** une Merge Request, **relire** celle d'un collègue et **intégrer** une demande de correction issue de la revue.
+* **Distinguer** le workflow par branches de fonctionnalité du trunk-based development, et **expliquer** le rôle de la Merge Request dans l'intégration continue.
+
+> Programme MG7080 : chapitre 2 « Gestion des versions et workflow collaboratif avec Git » · Objectif 2 · Durée indicative : **1 h**
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+
+* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
+* **Fournis par le formateur :** l'adresse du GitLab de l'usine, votre identifiant, l'URL du dépôt Padel365, le nom de votre **binôme** (la personne qui relira votre Merge Request, et dont vous relirez la sienne) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
+* **Branche de départ :** `pratique-2.1-depart`.
+
+</div>
+
+---
+
+## Contexte Métier
+
+L'équipe Padel365 grandit : plusieurs développeurs modifient maintenant l'API en même temps. Jusqu'ici, chacun poussait directement sur la branche principale. Résultat : la semaine dernière, une modification non relue a cassé le classement en production, et personne n'a su dire **quelle version tournait** au moment de l'incident.
+
+Deux décisions ont été prises :
+
+1. **Plus aucun commit direct sur la branche principale** : toute évolution passe par une branche de fonctionnalité et une **Merge Request** relue par un collègue.
+2. **L'API doit dire quelle version elle exécute** : un point d'entrée `GET /api/version` renverra le nom de l'application, sa version et le commit Git d'origine. Il servira dans tous les ateliers suivants à vérifier qu'un déploiement a bien eu lieu.
+
+Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Mode d'emploi</strong></p>
+
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
+* Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
+* Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes et répondu aux questions, pour vérifier.
+* Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
+* Les captures suivent **Léa**, dont le binôme est **Hugo**, sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
+
+</div>
+
+---
+
+## Exercice 1 : Cloner le dépôt du projet fil rouge
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un `git clone` rapatrie **tout l'historique** et toutes les branches du dépôt, pas seulement les fichiers.
+* La différence entre une branche **locale** et une branche **distante** (`origin/...`).
+
+</div>
+
+### Étape 1 : Configurer votre identité Git
+
+Chaque commit porte le nom et l'adresse de son auteur. Configurez-les une fois pour toutes sur `bootstrap` :
+
+**Terminal `bootstrap`**
+
+```bash
+git config --global user.name "Prénom Nom"
+git config --global user.email "prenom.nom@exemple.fr"
+git config --global init.defaultBranch main
+git config --global --list
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Configuration de l'identité Git de Léa, affichée par git config --global --list](img/atelier01-01-git-config.png)
+
+</details>
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Authentification HTTPS sur GitLab</strong></p>
+
+Lors du premier `git clone` ou `git push`, Git demande un identifiant et un mot de passe. Saisissez votre identifiant GitLab et, comme mot de passe, un **jeton d'accès personnel** :
+
+1. GitLab → votre avatar (en haut à droite) → *Edit profile* → menu *Access* → *Personal access tokens* ;
+2. *Generate token* → *Legacy token* ;
+3. donnez-lui un nom (`formation`), cochez les portées `read_repository`, `write_repository`, `read_registry` et `write_registry` (les deux dernières serviront aux images Docker, à partir de l'Atelier 03), puis *Generate token* ;
+4. copiez le jeton tout de suite : GitLab ne l'affichera plus.
+
+Le mot de passe de votre compte fonctionne aussi tant que la double authentification n'est pas activée, mais le jeton est la bonne pratique : il est limité au dépôt, il expire, et il se révoque sans changer de mot de passe. Un jeton ne s'écrit jamais dans un fichier du dépôt.
+
+</div>
+
+### Étape 2 : Cloner le dépôt
+
+Placez-vous dans votre dossier personnel, puis clonez le dépôt avec l'URL donnée par le formateur :
+
+**Terminal `bootstrap`**
+
+```bash
+cd ~
+git clone https://gitlab.local/padel365/padel365.git
+cd padel365
+```
+
+<details class="warning" markdown>
+<summary><strong>Le clone échoue sur une erreur de certificat</strong></summary>
+
+Message affiché : `SSL certificate problem: self-signed certificate` (ou `unable to get local issuer certificate`).
+
+Le serveur de formation utilise un certificat interne, que `bootstrap` ne connaît pas. Déclarez à Git le certificat fourni par le formateur, **pour ce serveur uniquement** :
+
+**Terminal `bootstrap`**
+
+```bash
+git config --global http.https://gitlab.local/.sslCAInfo ~/gitlab.crt
+```
+
+Puis relancez le `git clone`. N'utilisez pas `git config --global http.sslCAInfo …` sans adresse : Git ne ferait plus confiance qu'à ce certificat, et l'accès à GitHub ou à tout autre serveur HTTPS échouerait. Ne désactivez jamais la vérification (`http.sslVerify false`).
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Clonage du dépôt Padel365 : Git rapatrie tous les objets de l'historique](img/atelier01-02-git-clone.png)
+
+</details>
+
+### Étape 3 : Explorer l'historique et les branches
+
+**Terminal `bootstrap`**
+
+```bash
+git log --oneline --graph --all -15
+git branch
+git branch -r
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Historique, branche locale main et branches distantes origin/…](img/atelier01-03-git-log-branches.png)
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Combien de branches **locales** avez-vous ? Combien de branches **distantes** ?
+2. Que représente le préfixe `origin/` devant le nom d'une branche ?
+3. Quel est le message du commit le plus récent de la branche `main` ? Qui en est l'auteur ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : afficher le dernier commit d'une branche</strong></summary>
+
+`git log -1 main` affiche le dernier commit de `main` avec son auteur et sa date.
+
+</details>
+
+### Étape 4 : Se placer sur la branche de départ
+
+**Terminal `bootstrap`**
+
+```bash
+git switch pratique-2.1-depart
+git status
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![git switch crée la branche locale pratique-2.1-depart qui suit origin/pratique-2.1-depart](img/atelier01-04-git-switch-depart.png)
+
+</details>
+
+Ouvrez le fichier `api/src/main/java/fr/padel365/version/VersionController.java`. La classe existe, mais le point d'entrée `GET /api/version` n'est pas encore écrit : un commentaire `TODO` indique où l'ajouter.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Vous n'aviez pas de branche locale `pratique-2.1-depart`. Que s'est-il passé lors du `git switch` ? (Relisez le message affiché.)
+2. Dans quel dossier se trouve le code de l'API ? Et celui du frontend ? Aidez-vous du `README.md` à la racine.
+
+</div>
+
+---
+
+## Exercice 2 : Créer une branche de fonctionnalité et committer
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Une branche de fonctionnalité isole votre travail : la branche commune reste stable tant que la revue n'est pas faite.
+* Le cycle `status` → `diff` → `add` → `commit` → `push`, et ce qu'est la **zone de préparation** (*staging area*).
+
+</div>
+
+### Étape 1 : Créer la branche de fonctionnalité
+
+**Terminal `bootstrap`**
+
+```bash
+git switch -c feature/version-<prenom>
+git branch
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Création de la branche feature/version-lea ; l'astérisque marque la branche courante](img/atelier01-05-git-feature-branch.png)
+
+</details>
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Convention de nommage</strong></p>
+
+L'équipe Padel365 préfixe les branches par leur nature : `feature/` pour une évolution, `fix/` pour une correction, `docs/` pour la documentation. Le nom dit **ce que fait** la branche, pas qui la porte : ici, le prénom sert seulement à distinguer les branches des stagiaires.
+
+</div>
+
+### Étape 2 : Écrire le point d'entrée
+
+Dans `VersionController.java`, remplacez la ligne du commentaire `TODO` par :
+
+```java
+    @GetMapping("/api/version")
+    public Version version() {
+        return version;
+    }
+```
+
+Enregistrez le fichier.
+
+### Étape 3 : Inspecter la modification avant de la committer
+
+**Terminal `bootstrap`**
+
+```bash
+git status
+git diff
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![git status signale le fichier modifié, git diff montre la ligne TODO remplacée par la méthode](img/atelier01-06-git-status-diff.png)
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans quel état `git status` indique-t-il votre fichier ?
+2. Dans la sortie de `git diff`, que signifient les lignes commençant par `+` et par `-` ?
+3. Si `git status` affiche d'autres fichiers modifiés que `VersionController.java` (fichiers de votre éditeur, par exemple), faut-il les committer ? Comment l'éviter durablement ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : fichiers à ne jamais versionner</strong></summary>
+
+Ouvrez le fichier `.gitignore` à la racine : chaque ligne est un motif de fichiers que Git ignore (`target/`, `node_modules/`, `.env`…).
+
+</details>
+
+### Étape 4 : Préparer et créer le commit
+
+**Terminal `bootstrap`**
+
+```bash
+git add api/src/main/java/fr/padel365/version/VersionController.java
+git status
+git commit -m "feat(api): ajouter GET /api/version"
+git log --oneline -3
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Après git add, le fichier passe dans « Changes to be committed » ; le commit apparaît en tête de l'historique](img/atelier01-07-git-commit.png)
+
+</details>
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Un bon message de commit</strong></p>
+
+L'équipe suit la convention *Conventional Commits* : `type(périmètre): description à l'impératif`. Exemples : `feat(api): ajouter GET /api/version`, `fix(web): corriger l'affichage du score`. Un historique lisible permet de retrouver en quelques secondes quand et pourquoi une ligne a changé.
+
+</div>
+
+### Étape 5 : Pousser la branche sur GitLab
+
+**Terminal `bootstrap`**
+
+```bash
+git push -u origin feature/version-<prenom>
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Premier push de la branche : GitLab renvoie le lien pour créer la Merge Request](img/atelier01-08-git-push.png)
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. À quoi sert l'option `-u` ? Que vous évite-t-elle pour les prochains `git push` ?
+2. Git affiche dans sa réponse une adresse web. À quoi sert-elle ?
+
+</div>
+
+---
+
+## Exercice 3 : Ouvrir une Merge Request et la relire
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* La Merge Request (MR) est le lieu de la **revue de code** : discussion, demandes de correction, approbation.
+* Un nouveau commit poussé sur la branche **met à jour la MR existante** : on n'en recrée pas une.
+
+</div>
+
+### Étape 1 : Ouvrir votre Merge Request
+
+Dans GitLab, ouvrez le projet Padel365 → *Merge requests* → *New merge request* :
+
+* **Source branch :** `feature/version-<prenom>`
+* **Target branch :** `pratique-2.1-depart` (attention : **pas** `main`)
+* **Title :** `feat(api): ajouter GET /api/version (<prenom>)`
+* **Description :** une phrase sur le *quoi* et le *pourquoi*, puis la façon de tester (`curl http://localhost:8080/api/version`).
+* **Reviewer :** votre binôme.
+
+![Formulaire de nouvelle Merge Request : de feature/version-lea vers pratique-2.1-depart, titre, description et reviewer](img/atelier01-11-gitlab-nouvelle-mr-branches.png)
+
+Cliquez sur *Create merge request*. **Ne fusionnez pas.**
+
+<div class="admonition warning" markdown>
+<p class="admonition-title"><strong>Piège : la branche cible</strong></p>
+
+GitLab propose `main` par défaut. Une MR vers la mauvaise branche embarque tous les écarts entre les deux branches : vérifiez l'onglet *Changes*, qui ne doit montrer **qu'un seul fichier** et quelques lignes.
+
+</div>
+
+![Onglet Changes : un seul fichier modifié, 4 lignes ajoutées et 1 supprimée](img/atelier01-12-gitlab-mr-changes.png)
+
+### Étape 2 : Relire la Merge Request de votre binôme
+
+Ouvrez la MR dont vous êtes reviewer, onglet *Changes*. Vérifiez :
+
+* la branche cible est `pratique-2.1-depart` ;
+* un seul fichier est modifié, sans fichier parasite ;
+* le titre et le message de commit respectent la convention ;
+* le code correspond à ce qui est demandé.
+
+Puis survolez la ligne `@GetMapping`, cliquez sur l'icône de commentaire qui apparaît à côté de son numéro, et demandez à l'auteur d'**ajouter une ligne de Javadoc** au-dessus de la méthode pour expliquer à quoi elle sert. Cliquez sur *Add comment now* (ou sur *Start a review* pour regrouper plusieurs commentaires, puis *Submit review*).
+
+![Commentaire de revue de Hugo sur la ligne @GetMapping de la MR de Léa](img/atelier01-13-gitlab-commentaire-revue.png)
+
+### Étape 3 : Intégrer la demande de correction
+
+Lorsque votre binôme a commenté votre MR, ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`, par exemple :
+
+```java
+    /** Version et commit en cours d'exécution : témoin de chaque déploiement. */
+```
+
+Puis :
+
+**Terminal `bootstrap`**
+
+```bash
+git add api/src/main/java/fr/padel365/version/VersionController.java
+git commit -m "docs(api): documenter GET /api/version"
+git push
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Le second commit est poussé sur la même branche : GitLab renvoie vers la MR existante](img/atelier01-09-git-correction-push.png)
+
+</details>
+
+Rechargez votre MR dans GitLab, répondez au commentaire, puis cliquez sur *Resolve thread*.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Combien de commits votre MR contient-elle maintenant ? Avez-vous eu besoin de créer une nouvelle MR ?
+2. Pourquoi le `git push` de cette étape n'a-t-il pas besoin du nom de la branche ?
+
+</div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![MR de Léa : 2 commits, fil de discussion résolu, nouveau commit visible dans l'activité](img/atelier01-14-gitlab-mr-fil-resolu.png)
+
+</details>
+
+### Étape 4 : Approuver
+
+Quand votre binôme a intégré votre demande, cliquez sur *Approve* dans sa MR. Le formateur fusionnera une MR en démonstration.
+
+![MR de Hugo approuvée par Léa : « Approved by you »](img/atelier01-15-gitlab-mr-approuvee.png)
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Git et intégration continue</strong></p>
+
+Dans l'Atelier 04, chaque `git push` sur une branche déclenchera automatiquement un **pipeline Jenkins** (compilation, tests, image Docker). Son résultat s'affichera dans la MR : le reviewer ne relira plus que du code qui compile et dont les tests passent. Sur un vrai projet, la branche principale est **protégée** : personne ne peut y pousser directement, et la fusion exige une approbation et un pipeline vert.
+
+</div>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans le **trunk-based development**, les développeurs intègrent leurs changements dans la branche principale au moins une fois par jour, avec des branches très courtes. Quel avantage voyez-vous par rapport à des branches de fonctionnalité qui vivent plusieurs semaines ?
+2. Quelles pratiques le trunk-based development rend-il indispensables pour ne pas casser la branche principale ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin : résoudre un conflit</strong></summary>
+
+Une fois que le formateur a fusionné la MR d'un collègue, toutes les autres modifient les mêmes lignes de la branche cible : GitLab les signale en conflit et bloque leur fusion. Mettez votre branche à jour en local :
+
+**Terminal `bootstrap`**
+
+```bash
+git fetch origin
+git rebase origin/pratique-2.1-depart
+```
+
+Git rejoue vos commits un par un au-dessus de la branche cible :
+
+* votre premier commit (`feat(api): …`) est **identique** à celui du collègue : Git l'écarte (`warning: skipped previously applied commit`) ;
+* votre second commit ajoute **votre** ligne de Javadoc là où le collègue a déjà mis **la sienne** : Git s'arrête sur un conflit (`CONFLICT (content): Merge conflict in …VersionController.java`).
+
+Ouvrez le fichier. Le bloc en conflit ressemble à ceci :
+
+```text
+<<<<<<< HEAD
+    /** Renvoie la version déployée : sert à vérifier chaque mise en production. */
+=======
+    /** Version et commit en cours d'exécution : témoin de chaque déploiement. */
+>>>>>>> ae664ed (docs(api): documenter GET /api/version)
+```
+
+`HEAD` est la version déjà fusionnée (celle du collègue), la partie du bas est la vôtre. Gardez **votre** ligne, supprimez l'autre et les trois marqueurs, puis :
+
+**Terminal `bootstrap`**
+
+```bash
+git add api/src/main/java/fr/padel365/version/VersionController.java
+git rebase --continue
+git push --force-with-lease
+```
+
+`git rebase --continue` ouvre l'éditeur **nano** sur le message du commit : gardez-le tel quel, enregistrez avec `Ctrl+O` puis `Entrée`, et quittez avec `Ctrl+X`. Votre MR n'est plus en conflit : elle propose maintenant de remplacer la Javadoc du collègue par la vôtre, à discuter avec votre reviewer.
+
+Si vous gardez au contraire la version du collègue, votre second commit devient vide : Git l'écarte aussi, et votre MR ne contient plus aucune modification. Elle peut alors être fermée.
+
+`--force-with-lease` réécrit votre branche distante, mais refuse de le faire si quelqu'un d'autre y a poussé entre-temps. Ne réécrivez jamais l'historique d'une branche partagée comme `main`.
+
+</details>
+
+---
+
+## À retenir
+
+* Un `git clone` rapatrie tout l'historique ; `origin/…` désigne l'état d'une branche sur le serveur lors du dernier échange.
+* Une évolution = une **branche de fonctionnalité** courte, des commits au message explicite (`type(périmètre): description`).
+* La **Merge Request** est le lieu de la revue ; un nouveau push la met à jour, on n'en recrée pas une.
+* La branche principale est **protégée** : personne n'y pousse directement, la fusion exige une revue (et bientôt un pipeline vert, Atelier 04).
+* Un conflit se résout en local (`git rebase`), puis se pousse avec `--force-with-lease`, jamais sur une branche partagée.
+
+Votre code passe désormais par une branche, une Merge Request et une revue. Reste un problème bien connu : l'application « marche sur mon poste » mais s'installe différemment ailleurs (version de Java, de Node, de PostgreSQL). L'Atelier 02 l'emballe dans des **conteneurs**.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] `git config --global user.name` et `git config --global user.email` affichent votre identité.
+- [ ] `git branch` affiche `feature/version-<prenom>`, et `git branch -r` affiche `origin/feature/version-<prenom>`.
+- [ ] `git log --oneline pratique-2.1-depart..feature/version-<prenom>` affiche vos **2 commits**, aux messages conformes à la convention.
+- [ ] Votre MR cible `pratique-2.1-depart`, ne modifie qu'un fichier et a son fil de discussion résolu.
+- [ ] Vous avez relu, commenté puis approuvé la MR de votre binôme.
+- [ ] Vous savez expliquer la différence entre feature branches et trunk-based development.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Vérification : la branche distante existe et contient les 2 commits de la MR](img/atelier01-10-git-checklist.png)
+
+</details>

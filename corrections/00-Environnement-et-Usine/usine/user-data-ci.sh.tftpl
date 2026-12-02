@@ -1,0 +1,41 @@
+#!/bin/bash
+# Premier démarrage de usine-ci : Docker, puis Jenkins + SonarQube + Caddy (journal : /var/log/usine.log)
+exec > >(tee -a /var/log/usine.log) 2>&1
+set -euxo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# SonarQube embarque Elasticsearch : il refuse de démarrer sous ces seuils
+cat > /etc/sysctl.d/99-sonarqube.conf <<'EOF'
+vm.max_map_count=524288
+fs.file-max=131072
+EOF
+sysctl --system
+
+apt-get update -q
+apt-get install -y -q docker.io docker-compose-v2
+systemctl enable --now docker
+usermod -aG docker ubuntu
+
+mkdir -p /opt/usine/jenkins
+cd /opt/usine
+echo '${compose_b64}'    | base64 -d > compose.yaml
+echo '${caddyfile_b64}'  | base64 -d > Caddyfile
+echo '${dockerfile_b64}' | base64 -d > jenkins/Dockerfile
+echo '${plugins_b64}'    | base64 -d > jenkins/plugins.txt
+echo '${casc_b64}'       | base64 -d > jenkins/casc.yaml
+
+cat > .env <<'EOF'
+JENKINS_HOST=${jenkins_host}
+SONAR_HOST=${sonar_host}
+GITLAB_HOST=${gitlab_host}
+REGISTRY_HOST=${registry_host}
+JENKINS_ADMIN_PASSWORD=${admin_password}
+EOF
+echo "DOCKER_GID=$(getent group docker | cut -d: -f3)" >> .env
+cat > stagiaires.env <<'EOF'
+${stagiaires_env}
+EOF
+chmod 600 .env stagiaires.env
+
+docker compose up -d --build
+echo "==> usine-ci lancée : https://${jenkins_host} et https://${sonar_host}"
