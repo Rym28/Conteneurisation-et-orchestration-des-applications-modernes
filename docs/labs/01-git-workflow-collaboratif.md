@@ -12,7 +12,7 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** votre identifiant GitLab, le nom de votre **binôme** (la personne qui relira votre Merge Request, et dont vous relirez la sienne) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
+* **Fournis par le formateur :** votre identifiant GitLab, le nom de votre **relecteur** (il relira votre Merge Request) et celui de la personne dont vous relirez la Merge Request. À deux, c'est la même personne ; à trois, les relectures tournent (A relit B, B relit C, C relit A) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
 * Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
 * **Branche de départ :** `pratique-2.1-depart`.
 
@@ -39,7 +39,7 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes et répondu aux questions, pour vérifier.
 * **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
-* Les captures suivent **Léa**, dont le binôme est **Hugo**, sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
+* Les captures suivent **Léa**, qui travaille à deux avec **Hugo** (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
 
 </div>
 
@@ -386,7 +386,7 @@ Dans GitLab, ouvrez le projet Padel365 → *Merge requests* → *New merge reque
 * **Target branch :** `pratique-2.1-depart` (attention : **pas** `main`)
 * **Title :** `feat(api): ajouter GET /api/version (<prenom>)`
 * **Description :** une phrase sur le *quoi* et le *pourquoi*, puis la façon de tester (`curl http://localhost:8080/api/version`).
-* **Reviewer :** votre binôme.
+* **Reviewer :** votre relecteur.
 
 ![Formulaire de nouvelle Merge Request : de feature/version-lea vers pratique-2.1-depart, titre, description et reviewer](img/atelier01-11-gitlab-nouvelle-mr-branches.png)
 
@@ -401,7 +401,7 @@ GitLab propose `main` par défaut. Une MR vers la mauvaise branche embarque tous
 
 ![Onglet Changes : un seul fichier modifié, 4 lignes ajoutées et 1 supprimée](img/atelier01-12-gitlab-mr-changes.png)
 
-### Étape 2 : Relire la Merge Request de votre binôme
+### Étape 2 : Relire une Merge Request
 
 Ouvrez la MR dont vous êtes reviewer, onglet *Changes*. Vérifiez :
 
@@ -416,7 +416,7 @@ Puis survolez la ligne `@GetMapping`, cliquez sur l'icône de commentaire qui ap
 
 ### Étape 3 : Intégrer la demande de correction
 
-**À faire :** lorsque votre binôme a commenté votre MR, ouvrez le fichier et ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`.
+**À faire :** lorsque votre relecteur a commenté votre MR, ouvrez le fichier et ajoutez au-dessus de `@GetMapping` une ligne de Javadoc **rédigée avec vos propres mots**, au format `/** … */`.
 
 **Terminal `bootstrap`**
 
@@ -466,7 +466,7 @@ Rechargez votre MR dans GitLab, répondez au commentaire, puis cliquez sur *Reso
 
 ### Étape 4 : Approuver
 
-Quand votre binôme a intégré votre demande, cliquez sur *Approve* dans sa MR. Le formateur fusionnera une MR en démonstration.
+Quand l'auteur de la MR que vous relisez a intégré votre demande, cliquez sur *Approve* dans sa MR. Le formateur fusionnera une MR en démonstration.
 
 ![MR de Hugo approuvée par Léa : « Approved by you »](img/atelier01-15-gitlab-mr-approuvee.png)
 
@@ -568,7 +568,7 @@ Votre code passe désormais par une branche, une Merge Request et une revue. Res
 - [ ] `git branch` affiche `feature/version-<prenom>`, et `git branch -r` affiche `origin/feature/version-<prenom>`.
 - [ ] `git log --oneline pratique-2.1-depart..feature/version-<prenom>` affiche vos **2 commits**, aux messages conformes à la convention.
 - [ ] Votre MR cible `pratique-2.1-depart`, ne modifie qu'un fichier et a son fil de discussion résolu.
-- [ ] Vous avez relu, commenté puis approuvé la MR de votre binôme.
+- [ ] Vous avez relu, commenté puis approuvé la MR qui vous est confiée.
 - [ ] Vous savez expliquer la différence entre feature branches et trunk-based development.
 
 <details class="example" markdown>

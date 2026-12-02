@@ -341,6 +341,8 @@ Ces adresses sont **fixes** : elles restent les mêmes pendant toute la formatio
 
 **À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par service, avec l'adresse affichée à l'étape 1, et connectez-vous. Votre identifiant est le même partout (exemple : `lea`), mais chaque service a **son propre mot de passe**.
 
+Votre identifiant et vos trois mots de passe vous sont remis par le formateur, **en privé** : ils ne figurent dans aucun fichier du dépôt. Vous ne les avez pas ? Demandez-les avant de continuer.
+
 | Service | Ce que vous saisissez | Vous êtes connecté quand… |
 | :--- | :--- | :--- |
 | **GitLab** | *Username* : votre identifiant ; *Password* : le mot de passe **GitLab**, puis *Sign in* | votre avatar s'affiche et le projet `padel365/padel365` s'ouvre à l'adresse `<adresse GitLab>/padel365/padel365` |

@@ -14,7 +14,8 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`. `kubectl` et `helm` sont prêts sur `bootstrap`.
-* **Fournis par le formateur :** votre identifiant et votre jeton GitLab. Dans un fichier YAML, `$REGISTRE` n'est pas remplacé : écrivez à la place de `<REGISTRE>` l'adresse affichée par `echo $REGISTRE`.
+* **Fournis par le formateur :** votre identifiant GitLab. Dans un fichier YAML, `$REGISTRE` n'est pas remplacé : écrivez à la place de `<REGISTRE>` l'adresse affichée par `echo $REGISTRE`.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 4, étape 3).
 * Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
 * **Branche de départ :** `pratique-4.2-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
