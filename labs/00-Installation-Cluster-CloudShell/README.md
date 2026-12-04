@@ -161,7 +161,18 @@ Toutes ces commandes se lancent dans **AWS CloudShell**.
 | :--- | :--- |
 | **Le soir** | `ssh bootstrap cluster-stop --all` : arrête les 3 nœuds, puis `bootstrap` |
 | **Le matin**, ou après expiration de la session du Learner Lab | **Start Lab**, CloudShell, puis **la commande de l'étape 2**, sans rien changer : elle redémarre `bootstrap` et le cluster. Vos objets des ateliers précédents sont conservés. |
-| **Fin de formation** | La commande de l'étape 2, en ajoutant `-s -- --destroy` après `bash` : supprime le cluster, puis `bootstrap` |
+| **Fin de formation** | La commande ci-dessous |
+
+**À faire :** en fin de formation, supprimez tout votre environnement.
+
+**AWS CloudShell**
+
+```bash
+# Supprime le cluster, puis bootstrap, son adresse IP fixe et son groupe de sécurité
+curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash -s -- --destroy
+```
+
+Résultat attendu : `Destroy complete!` (le cluster), puis `bootstrap supprimée.` Si la commande échoue, relancez-la : elle reprend là où elle s'est arrêtée.
 
 ---
 
