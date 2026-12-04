@@ -96,7 +96,7 @@ Résultat attendu : une ligne qui contient `voclabs` (ou `LabRole`).
 ( eval "$(aws configure export-credentials --format env)" && \
   printf '[default]\naws_access_key_id = %s\naws_secret_access_key = %s\naws_session_token = %s\n' \
   "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" "$AWS_SESSION_TOKEN" > ~/.bootstrap-credentials ) && \
-curl -fsSL https://raw.githubusercontent.com/Rym28/Formation-Kubernetes---Doussou/main/labs/01-Installation-Cluster/scripts/launch-bootstrap.sh | AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash
+curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash
 ```
 
 Les trois premières lignes copient les identifiants de CloudShell dans le fichier `~/.bootstrap-credentials` : aucune clé à recopier. La dernière lance le lanceur, qui lit ce fichier. En deux minutes environ, il :
@@ -106,7 +106,7 @@ Les trois premières lignes copient les identifiants de CloudShell dans le fichi
 3. crée la clé SSH de CloudShell (`~/.ssh/bootstrap_ed25519`), l'autorise sur `bootstrap` et ajoute le raccourci **`bootstrap`** à `~/.ssh/config` ;
 4. affiche le journal d'installation de l'instance.
 
-Le lanceur est commun avec la formation Kubernetes : quand il affiche « `ssh bootstrap` fonctionne depuis votre poste », comprenez « depuis CloudShell ».
+Le lanceur, `launch-bootstrap.sh`, est dans le dossier `scripts/` de cet atelier. Quand il affiche « `ssh bootstrap` fonctionne depuis votre poste », comprenez « depuis CloudShell ».
 
 | Commande **AWS CloudShell** | Effet |
 | :--- | :--- |
@@ -232,7 +232,7 @@ Le script, relançable, installe les outils manquants puis remplace le dépôt `
 | Étape du script | Effet |
 | :--- | :--- |
 | 1 à 6 | Ansible, jq (paquets Ubuntu), OpenTofu (dépôt officiel), Trivy, Cosign, k6, CLI Argo CD (versions fixées) |
-| 7 | Déplace l'ancien dépôt (formation Kubernetes) dans `~/cluster-k8s`, réoriente `cluster-create`, `cluster-stop` et `cluster-destroy` vers lui, clone le dépôt de cette formation dans `~/formation` et refait le raccourci `~/labs` |
+| 7 | Met à jour le dépôt de cette formation dans `~/formation` (déjà cloné par le lanceur) et refait le raccourci `~/labs`. Sur un ancien `bootstrap` monté avec le dépôt de la formation Kubernetes, déplace ce dépôt dans `~/cluster-k8s` et y réoriente `cluster-create`, `cluster-stop` et `cluster-destroy` |
 
 Résultat attendu, en 2 à 3 minutes : un tableau des versions, puis `==> Outillage DevOps prêt.`
 
@@ -439,7 +439,7 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 ( eval "$(aws configure export-credentials --format env)" && \
   printf '[default]\naws_access_key_id = %s\naws_secret_access_key = %s\naws_session_token = %s\n' \
   "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" "$AWS_SESSION_TOKEN" > ~/.bootstrap-credentials ) && \
-curl -fsSL https://raw.githubusercontent.com/Rym28/Formation-Kubernetes---Doussou/main/labs/01-Installation-Cluster/scripts/launch-bootstrap.sh | AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash -s -- --destroy
+curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash -s -- --destroy
 ```
 
 <div class="admonition warning" markdown>
