@@ -14,9 +14,9 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
 * **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant GitLab.
-* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 4, étape 3).
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
 * **GitLab de l'usine :** [https://gitlab.52-1-185-78.sslip.io](https://gitlab.52-1-185-78.sslip.io/padel365/padel365) (projet `padel365/padel365`).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-5.1-depart` (pas de `Jenkinsfile`).
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -77,7 +77,7 @@ git switch -c feature/ci-<prenom>
 ls
 ```
 
-Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe (créé à l'Atelier 00, exercice 4, étape 3). Le dépôt n'a pas de `Jenkinsfile` : c'est vous qui allez l'écrire.
+Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe (créé à l'Atelier 00, exercice 1, étape 4). Le dépôt n'a pas de `Jenkinsfile` : c'est vous qui allez l'écrire.
 
 ---
 

@@ -13,8 +13,8 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : `ssh bootstrap` fonctionne, le cluster répond, le CLI `argocd` est installé.
 * **Fournis par le formateur :** votre identifiant GitLab.
-* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 4, étape 3).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Dépôt de départ :** `gitops`, branche `main`. Il contient le chart (`charts/padel365`) et **un dossier par stagiaire** (`envs/<prenom>`) : vous ne modifiez que le vôtre.
 
 </div>
@@ -143,7 +143,7 @@ echo "$MDP"
 
 Résultat attendu : `'admin:login' logged in successfully`.
 
-Ouvrez aussi l'interface dans votre navigateur : `https://<IP publique d'un nœud>:30443`, identifiant `admin` (acceptez l'avertissement de certificat). Les IP publiques s'affichent avec la commande de l'Atelier 00, exercice 4, étape 4. Gardez la page ouverte.
+Ouvrez aussi l'interface dans votre navigateur : `https://<IP publique d'un nœud>:30443`, identifiant `admin` (acceptez l'avertissement de certificat). Les IP publiques s'affichent avec la commande de l'annexe « Ouvrir une application du cluster dans votre navigateur » de l'Atelier 00. Gardez la page ouverte.
 
 <details class="warning" markdown>
 <summary><strong>Nouveau terminal ?</strong></summary>

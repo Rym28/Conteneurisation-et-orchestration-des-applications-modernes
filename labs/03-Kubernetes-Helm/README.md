@@ -15,8 +15,8 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`. `kubectl` et `helm` sont prêts sur `bootstrap`.
 * **Fournis par le formateur :** votre identifiant GitLab. Dans un fichier YAML, `$REGISTRE` n'est pas remplacé : écrivez à la place de `<REGISTRE>` l'adresse affichée par `echo $REGISTRE`.
-* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 4, étape 3).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-4.2-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -469,7 +469,7 @@ Le `port-forward` reste actif en arrière-plan : il resservira à l'étape 4.
 
 Résultat attendu : `{"application":"padel365-api","version":"1.4.0","commit":"1.4.0"}`, puis le début du classement (8 joueurs de démonstration).
 
-Pour l'ouvrir dans votre navigateur : `http://<IP publique d'un nœud>:30365`. Les IP publiques des nœuds s'affichent avec la commande de l'étape 4 de l'exercice 4 de l'Atelier 00. Si le réseau de votre entreprise bloque les NodePorts, utilisez le secours par le port 80 de l'Atelier 00 (encadré « Secours » de la même étape) avec la fin de commande `-n padel365-dev svc/padel365-web 80:80`.
+Pour l'ouvrir dans votre navigateur : `http://<IP publique d'un nœud>:30365`. Les IP publiques des nœuds s'affichent avec la commande de l'annexe « Ouvrir une application du cluster dans votre navigateur » de l'Atelier 00. Si le réseau de votre entreprise bloque les NodePorts, utilisez le secours par le port 80 de la même annexe (encadré « Secours ») avec la fin de commande `-n padel365-dev svc/padel365-web 80:80`.
 
 ### Étape 3 : Supprimer un pod de l'API
 

@@ -14,8 +14,8 @@
 
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Le Learner Lab est démarré, AWS CloudShell est ouvert en région `us-east-1`, `ssh bootstrap` fonctionne et `kubectl get nodes` affiche 3 nœuds `Ready`. Tous les outils (Docker, `kubectl`, Helm, `k6`, `jq`) sont déjà sur `bootstrap`.
 * **Fournis par le formateur :** votre identifiant GitLab.
-* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 4, étape 3).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, refaites l'étape 1 de son exercice 4.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Jeton GitLab :** il doit avoir les portées `read_repository`, `read_registry` et `write_registry`. Celui de l'[Atelier 01](../01-Git-Workflow-Collaboratif/README.md) (`read_repository`, `write_repository`) ne donne pas accès au registre : créez-en un nouveau (avatar → *Edit profile* → *Access* → *Personal access tokens* → *Generate token* → *Legacy token*).
 * **Branche de départ :** `pratique-9.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**. Les pages Prometheus et Grafana s'ouvrent dans votre navigateur.
@@ -395,7 +395,7 @@ Ouvrez `http://<IP du nœud>:30090/targets` dans votre navigateur. Cherchez le g
 <details class="tip" markdown>
 <summary><strong>Indice : la page ne s'ouvre pas, ou la cible n'apparaît pas</strong></summary>
 
-* La page ne s'ouvre pas : le réseau de votre entreprise bloque peut-être les ports `30000-32767`. Suivez le secours par le port 80 de l'Atelier 00 (exercice 4, étape 4, encadré « Secours ») avec la fin de commande `-n monitoring svc/kube-prometheus-stack-prometheus 80:9090`.
+* La page ne s'ouvre pas : le réseau de votre entreprise bloque peut-être les ports `30000-32767`. Suivez le secours par le port 80 de l'Atelier 00 (annexe « Ouvrir une application du cluster dans votre navigateur », encadré « Secours ») avec la fin de commande `-n monitoring svc/kube-prometheus-stack-prometheus 80:9090`.
 * Pas de cible `padel365` : vérifiez que le `ServiceMonitor` existe (`kubectl -n padel365-dev get servicemonitor`) et que les pods de la pile sont prêts (`kubectl -n monitoring get pods`).
 * Cible `DOWN` avec une erreur `404` : l'image ne contient pas la dépendance de l'exercice 1 ; vérifiez `api/pom.xml`, reconstruisez et republiez l'image avec un nouveau tag.
 
