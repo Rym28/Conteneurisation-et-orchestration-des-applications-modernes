@@ -15,7 +15,7 @@
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
 * **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
-* **GitLab de l'usine :** [https://gitlab.52-1-185-78.sslip.io](https://gitlab.52-1-185-78.sslip.io/padel365/padel365) (projet `padel365/padel365`).
+* **GitLab de l'usine :** l'adresse affichée par `echo $GITLAB_URL` (projet `padel365/padel365`).
 * Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-5.1-depart` (pas de `Jenkinsfile`).
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
@@ -66,7 +66,7 @@ ssh bootstrap
 
 ```bash
 # Clone le dépôt de l'usine dans ~/padel365-ci
-git clone https://gitlab.52-1-185-78.sslip.io/padel365/padel365.git ~/padel365-ci
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365-ci
 # Se place dans le dépôt
 cd ~/padel365-ci
 # Bascule sur la branche de départ de l'atelier
