@@ -1,7 +1,7 @@
 # DevOps - Mettre en oeuvre une usine logicielle Open Source (MG7080)
 
 > **Formatrice :** Rym Regaieg
-> **Application fil rouge :** *Campus Summer Portal* (Nginx, Spring Boot, PostgreSQL)
+> **Application fil rouge :** *Padel365* (React + Nginx, Spring Boot 4 / Java 21, PostgreSQL 17)
 
 ---
 
@@ -11,7 +11,7 @@ Tout le contenu de la formation est publié sur le site :
 **<https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/>**
 
 * [Support de cours](https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/support-cours/)
-* Ateliers pratiques (énoncés pas à pas, commandes Windows PowerShell et Linux Bash)
+* Ateliers pratiques (énoncés pas à pas, réalisés sur AWS Academy depuis CloudShell et l'instance `bootstrap`)
 
 ---
 
@@ -19,21 +19,22 @@ Tout le contenu de la formation est publié sur le site :
 
 | Dossier | Contenu |
 | :--- | :--- |
-| `labs/` | Les 7 ateliers : énoncés (`README.md`), scripts, manifests de départ (`starter/`), Terraform |
-| `pdf/ateliers/` | Version PDF imprimable de chaque atelier |
+| `labs/` | Les ateliers : énoncés (`README.md`), scripts d'installation et Terraform du cluster (atelier 00) |
 | `docs/` | Sources du site de formation (MkDocs) |
 
 ### Ateliers
 
 | # | Atelier |
 | :---: | :--- |
-| 01 | Installation du cluster (Terraform AWS / scripts de session) |
-| 02 | Les Pods |
-| 03 | Les Déploiements & Scheduling |
-| 04 | Les Services |
-| 05 | Les Volumes |
-| 06 | Administration & Supervision |
-| 07 | Sécurité du cluster |
+| 00 | Préparer l'environnement : `bootstrap`, cluster et usine logicielle |
+| 01 | Workflow collaboratif avec Git |
+| 02 | Conteneuriser Padel365 avec Docker |
+| 03 | Orchestration de conteneurs avec Kubernetes et Helm |
+| 04 | Intégration continue avec Jenkins et Pipeline as Code |
+| 05 | Infrastructure as Code avec OpenTofu et Ansible |
+| 06 | Déploiement continu GitOps avec Argo CD |
+| 07 | DevSecOps : qualité et sécurité dans le pipeline |
+| 08 | Observabilité avec Prometheus et Grafana |
 
 ---
 
