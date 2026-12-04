@@ -1,4 +1,4 @@
-# Kubernetes — Orchestration et déploiement de conteneurs (XW335)
+# DevOps - Mettre en oeuvre une usine logicielle Open Source (MG7080)
 
 > **Formatrice :** Rym Regaieg
 > **Application fil rouge :** *Campus Summer Portal* (Nginx, Spring Boot, PostgreSQL)
@@ -8,9 +8,9 @@
 ## Support en ligne
 
 Tout le contenu de la formation est publié sur le site :
-**<https://formation-kubernetes-labs.pages.dev/>**
+**<https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/>**
 
-* [Support de cours](https://formation-kubernetes-labs.pages.dev/support-cours/)
+* [Support de cours](https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/support-cours/)
 * Ateliers pratiques (énoncés pas à pas, commandes Windows PowerShell et Linux Bash)
 
 ---

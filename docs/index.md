@@ -1,6 +1,6 @@
-# Kubernetes : Orchestration et Déploiement en Production
+# DevOps - Mettre en oeuvre une usine logicielle Open Source
 
-Bienvenue sur le portail des ateliers pratiques **Kubernetes**.  
+Bienvenue sur le portail des ateliers pratiques de la formation ib Cegos **DevOps - Mettre en oeuvre une usine logicielle Open Source** (réf. MG7080).  
 Cet espace regroupe les guides techniques, l'architecture de référence et les **7 ateliers pratiques** articulés autour d'une application d'entreprise multi-tiers : le **Campus Summer Portal**.
 
 ---

@@ -1,6 +1,6 @@
 # Guide d'Installation de l'Environnement des Ateliers
 
-Ce guide présente les environnements utilisés pour les travaux pratiques du cours **Kubernetes (Réf. XW335)** et les outils à préparer sur votre poste.
+Ce guide présente les environnements utilisés pour les travaux pratiques de la formation **DevOps - Mettre en oeuvre une usine logicielle Open Source (réf. MG7080)** et les outils à préparer sur votre poste.
 
 | Ateliers | Environnement |
 | :--- | :--- |

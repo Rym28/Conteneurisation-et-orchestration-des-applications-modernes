@@ -1,10 +1,10 @@
-site_name: "Kubernetes & Orchestration — Ateliers Pratiques"
-site_description: "Ateliers pratiques d'orchestration et déploiement de conteneurs avec Kubernetes."
+site_name: "DevOps - Mettre en oeuvre une usine logicielle Open Source (MG7080)"
+site_description: "Ateliers pratiques de la formation ib Cegos MG7080 : DevOps - Mettre en oeuvre une usine logicielle Open Source."
 site_author: "Rym Regaieg"
 copyright: "Copyright &copy; 2026 Rym Regaieg"
-site_url: "https://rym28.github.io/kubernetes-training/"
-repo_url: "https://github.com/Rym28/kubernetes-training"
-repo_name: "Rym28/kubernetes-training"
+site_url: "https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/"
+repo_url: "https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source"
+repo_name: "Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source"
 
 theme:
   name: material

@@ -1,6 +1,6 @@
 # Évaluation des Acquis
 
-Conformément au programme de la formation **XW335**, votre progression est évaluée à deux moments :
+Conformément au programme de la formation **MG7080 « DevOps - Mettre en oeuvre une usine logicielle Open Source »**, votre progression est évaluée à deux moments :
 
 | Moment | Support | Durée |
 | :--- | :--- | :--- |
