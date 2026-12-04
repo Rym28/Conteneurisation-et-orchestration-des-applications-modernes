@@ -124,6 +124,8 @@ Si `bootstrap` existe déjà, le lanceur la redémarre au lieu d'en créer une s
 <summary><strong>Indice : le lanceur échoue</strong></summary>
 
 * « AWS refuse les identifiants » : la session du Learner Lab est arrêtée ou expirée. Relancez **Start Lab**, rouvrez la console et CloudShell (exercice 1), puis relancez la commande.
+* « AWS refuse les identifiants » alors que la session est démarrée : vous n'avez collé que la ligne `curl …`. Ce sont les trois lignes du début qui renouvellent le fichier d'identifiants : collez la commande **entière**.
+* « Identifiants introuvables dans /home/ubuntu/.bootstrap-credentials » : vous êtes dans le terminal `bootstrap` (invite `ubuntu@bootstrap:~$`). Le lanceur ne fonctionne que dans CloudShell : tapez `exit`, puis relancez la commande.
 * `export-credentials` inconnu : l'AWS CLI de CloudShell est trop ancienne. Menu **Actions** → **Restart**, puis relancez la commande.
 * Type d'instance refusé : remplacez la fin de la commande, `| AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash`, par `| AWS_SHARED_CREDENTIALS_FILE=~/.bootstrap-credentials bash -s -- --type t3.medium`.
 
@@ -430,7 +432,7 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 | **Le matin** | Section « Reprendre le travail » à la fin de l'atelier |
 | **Fin de formation** | 1. `ssh bootstrap cluster-destroy -y` (supprime les 3 nœuds) ; 2. la commande ci-dessous (supprime `bootstrap`, son adresse IP fixe et `bootstrap-sg`) |
 
-**À faire :** en fin de formation, après `cluster-destroy`, supprimez `bootstrap`.
+**À faire :** en fin de formation, après `cluster-destroy`, supprimez `bootstrap`. Cette commande se lance dans **CloudShell**, pas dans le terminal `bootstrap` : si l'invite affiche `ubuntu@bootstrap:~$`, tapez d'abord `exit`.
 
 **AWS CloudShell**
 
