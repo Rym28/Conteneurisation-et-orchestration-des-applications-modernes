@@ -101,18 +101,20 @@ L'installation prend environ 15 minutes : le formateur commence le cours pendant
 ssh bootstrap
 ```
 
-**À faire :** vérifiez le cluster et les adresses de l'usine.
+**À faire :** vérifiez le cluster et affichez les adresses de l'usine.
 
 **Terminal `bootstrap`**
 
 ```bash
 # Liste les 3 nœuds du cluster
 kubectl get nodes
-# Affiche l'adresse de GitLab et celle du registre d'images
-echo $GITLAB_URL $REGISTRE
+# Affiche les adresses des trois services de l'usine
+echo "GitLab    : $GITLAB_URL"
+echo "Jenkins   : $JENKINS_URL"
+echo "SonarQube : $SONAR_URL"
 ```
 
-Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`, puis deux adresses en `sslip.io`.
+Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`, puis trois adresses en `sslip.io`. Gardez-les : vous les ouvrez à l'étape 4.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -132,7 +134,7 @@ Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `
 
 ### Étape 4 : Se connecter à l'usine
 
-**À faire :** dans le navigateur de **votre poste**, ouvrez l'adresse de GitLab affichée à l'étape 3, puis celles de Jenkins et de SonarQube (`echo $JENKINS_URL $SONAR_URL`). Connectez-vous avec votre identifiant (le même partout) et le mot de passe **propre à chaque service**, remis par le formateur.
+**À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par adresse affichée à l'étape 3 (GitLab, Jenkins, SonarQube). Connectez-vous avec votre identifiant (le même partout) et le mot de passe **propre à chaque service**, remis par le formateur.
 
 Vous êtes connecté quand votre avatar s'affiche dans GitLab et que le projet `padel365/padel365` s'ouvre.
 
@@ -155,15 +157,39 @@ Vous êtes connecté quand votre avatar s'affiche dans GitLab et que le projet `
 
 ## Le soir, le matin, la fin
 
-Toutes ces commandes se lancent dans **AWS CloudShell**.
+Ces commandes se lancent dans **AWS CloudShell** (invite `~ $`), jamais dans le terminal `bootstrap`.
 
-| Moment | Commande |
-| :--- | :--- |
-| **Le soir** | `ssh bootstrap cluster-stop --all` : arrête les 3 nœuds, puis `bootstrap` |
-| **Le matin**, ou après expiration de la session du Learner Lab | **Start Lab**, CloudShell, puis **la commande de l'étape 2**, sans rien changer : elle redémarre `bootstrap` et le cluster. Vos objets des ateliers précédents sont conservés. |
-| **Fin de formation** | La commande ci-dessous |
+### Le soir : tout arrêter
 
-**À faire :** en fin de formation, supprimez tout votre environnement.
+**À faire :** arrêtez le cluster et `bootstrap` pour ne pas consommer de crédits la nuit.
+
+**AWS CloudShell**
+
+```bash
+# Arrête les 3 nœuds du cluster, puis bootstrap une minute plus tard
+ssh bootstrap cluster-stop --all
+```
+
+Rien n'est supprimé : disques, cluster et dépôt sont conservés.
+
+### Le matin : tout redémarrer
+
+Le matin, ou quand la session du Learner Lab a expiré : **Start Lab** (voyant vert), lien **AWS**, puis CloudShell en `us-east-1`.
+
+**À faire :** redémarrez `bootstrap` et le cluster.
+
+**AWS CloudShell**
+
+```bash
+# Redémarre bootstrap et le cluster, met à jour le dépôt de la formation
+curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
+```
+
+C'est la commande de l'étape 2, sans rien changer. Résultat attendu : `==> Environnement prêt.` Vos objets des ateliers précédents sont toujours en place.
+
+### Fin de formation : tout supprimer
+
+**À faire :** supprimez tout votre environnement.
 
 **AWS CloudShell**
 
