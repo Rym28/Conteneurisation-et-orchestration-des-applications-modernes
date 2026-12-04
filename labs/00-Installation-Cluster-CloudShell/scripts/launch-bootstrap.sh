@@ -1,25 +1,24 @@
 #!/bin/bash
 # ==============================================================================
-# Atelier 00 (MG7080), exercice 2 : lance (ou redémarre) l'instance EC2 « bootstrap »
-# depuis votre poste Linux ou macOS, SANS RIEN INSTALLER.
-#
-# N'utilise que des outils déjà présents : bash, curl (appels signés à l'API
-# AWS, option --aws-sigv4, curl 7.75 ou plus récent), ssh et ssh-keygen.
-# Les identifiants sont lus dans le fichier ~/.aws/credentials (profil
-# [default]), où vous avez enregistré le bloc du Learner Lab
-# (AWS Details > AWS CLI > Show). Aucune saisie dans le terminal.
+# Atelier 00 (MG7080) : LA commande de l'environnement, à lancer dans AWS CloudShell.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
+#
+# Premier lancement : crée l'instance EC2 « bootstrap », qui installe ses outils,
+# crée le cluster kubeadm (3 nœuds) et ajoute l'outillage DevOps (outils-devops.sh).
+# Lancements suivants (le matin) : redémarre bootstrap, met à jour ~/formation
+# et redémarre le cluster (cluster-create).
+#
+# Identifiants : ceux de CloudShell (aws configure export-credentials), sinon le
+# fichier ~/.aws/credentials ou $AWS_SHARED_CREDENTIALS_FILE (profil [default]).
+# N'utilise que bash, curl (option --aws-sigv4, curl 7.75 ou plus récent) et ssh.
 #
 # Options (après « | bash -s -- ») :
 #   --tools-only        installe les outils sans créer le cluster
 #   --type <type>       type d'instance (défaut : t3.large)
 #   --region <région>   us-east-1 (défaut) ou us-west-2
-#   --destroy           résilie bootstrap, libère son Elastic IP et supprime son
-#                       groupe de sécurité (d'abord : ssh bootstrap cluster-destroy -y)
-#
-# Relançable : si « bootstrap » existe déjà, elle est redémarrée au lieu
-# d'être recréée. C'est la commande du matin.
+#   --destroy           fin de formation : supprime le cluster (cluster-destroy),
+#                       puis bootstrap, son Elastic IP et son groupe de sécurité
 # ==============================================================================
 set -euo pipefail
 
@@ -68,6 +67,16 @@ read_credentials() {
   AK="$(cred_value aws_access_key_id)"
   SK="$(cred_value aws_secret_access_key)"
   TK="$(cred_value aws_session_token)"
+  [ -n "$AK" ] && [ -n "$SK" ] && [ -n "$TK" ]
+}
+# Identifiants de la session CloudShell (toujours à jour), si l'AWS CLI est là
+cli_credentials() {
+  command -v aws >/dev/null || return 1
+  local e
+  e="$(aws configure export-credentials --format env 2>/dev/null | tr -d '\r')" || return 1
+  AK="$(printf '%s\n' "$e" | sed -n 's/^export AWS_ACCESS_KEY_ID=//p')"
+  SK="$(printf '%s\n' "$e" | sed -n 's/^export AWS_SECRET_ACCESS_KEY=//p')"
+  TK="$(printf '%s\n' "$e" | sed -n 's/^export AWS_SESSION_TOKEN=//p')"
   [ -n "$AK" ] && [ -n "$SK" ] && [ -n "$TK" ]
 }
 
@@ -132,15 +141,17 @@ ok "OK"
 # ------------------------------------------------------------------------------
 step 2 "Identifiants du Learner Lab (région ${REGION})"
 # ------------------------------------------------------------------------------
-FIX="Learner Lab démarré (voyant vert) > AWS Details > AWS CLI > Show : copiez le bloc [default]
-  dans ${CRED_FILE} à la place de l'ancien contenu, enregistrez, puis relancez."
-read_credentials \
-  || die "Identifiants introuvables dans ${CRED_FILE} (profil [default] avec aws_access_key_id, aws_secret_access_key, aws_session_token).
-  ${FIX}"
-ec2 Action=DescribeVpcs Filter.1.Name=is-default Filter.1.Value.1=true >/dev/null 2>&1 \
-  || die "AWS refuse les identifiants de ${CRED_FILE} (expirés : ils changent à chaque Start Lab).
-  ${FIX}"
-ok "Identifiants de ${CRED_FILE} acceptés par AWS."
+aws_ok() { ec2 Action=DescribeVpcs Filter.1.Name=is-default Filter.1.Value.1=true >/dev/null 2>&1; }
+if cli_credentials && aws_ok; then
+  ok "Identifiants de la session CloudShell acceptés par AWS."
+elif read_credentials && aws_ok; then
+  ok "Identifiants de ${CRED_FILE} acceptés par AWS."
+elif [ -f /etc/hostname ] && grep -q bootstrap /etc/hostname 2>/dev/null; then
+  die "Vous êtes sur bootstrap : cette commande se lance dans AWS CloudShell. Tapez exit, puis relancez-la."
+else
+  die "AWS refuse les identifiants : la session du Learner Lab est arrêtée ou expirée.
+  Start Lab (voyant vert), rouvrez la console AWS et CloudShell en us-east-1, puis relancez la commande."
+fi
 
 VPC="$(ec2 Action=DescribeVpcs Filter.1.Name=is-default Filter.1.Value.1=true | xval vpcId)"
 [ -n "$VPC" ] || die "Aucun VPC par défaut dans ${REGION}."
@@ -156,19 +167,37 @@ STATE="$(printf '%s' "$DESC" | xstate)"
 # Suppression (fin de formation)
 # ------------------------------------------------------------------------------
 if [ "$ACTION" = "destroy" ]; then
-  printf '\n\033[33mATTENTION : l%sétat Terraform du cluster est sur le disque de bootstrap.\n' "'"
-  printf 'Lancez d%sabord « ssh bootstrap cluster-destroy -y », sinon les 3 nœuds devront être supprimés à la main.\033[0m\n' "'"
+  # L'état Terraform du cluster est sur bootstrap : on supprime d'abord les 3 nœuds
   if [ -n "$ID" ]; then
-    step 3 "Résiliation de ${NAME} (${ID})"
+    step 3 "Suppression du cluster depuis bootstrap (cluster-destroy)"
+    if [ "$STATE" != "running" ]; then
+      echo "   Démarrage de bootstrap pour supprimer le cluster..."
+      [ "$STATE" = "stopping" ] && wait_state "$ID" stopped
+      ec2 Action=StartInstances InstanceId.1="$ID" >/dev/null
+      wait_state "$ID" running
+    fi
+    destroyed=0
+    for _ in $(seq 1 24); do
+      if ssh -n -o BatchMode=yes -o ConnectTimeout=5 bootstrap true 2>/dev/null; then
+        ssh -n bootstrap "cluster-destroy -y" && destroyed=1
+        break
+      fi
+      sleep 5
+    done
+    [ "$destroyed" -eq 1 ] || die "Le cluster n'a pas pu être supprimé depuis bootstrap : bootstrap est conservée.
+  Lancez la commande SANS --destroy (elle rétablit « ssh bootstrap »), puis relancez-la avec --destroy."
+  fi
+  if [ -n "$ID" ]; then
+    step 4 "Résiliation de ${NAME} (${ID})"
     ec2 Action=TerminateInstances InstanceId.1="$ID" >/dev/null
     wait_state "$ID" terminated
   fi
   if [ -n "$ALLOC" ]; then
-    step 4 "Libération de l'Elastic IP"
+    step 5 "Libération de l'Elastic IP"
     ec2 Action=ReleaseAddress AllocationId="$ALLOC" >/dev/null
   fi
   if [ -n "$SG" ]; then
-    step 5 "Suppression du groupe de sécurité ${SG_NAME}"
+    step 6 "Suppression du groupe de sécurité ${SG_NAME}"
     ec2 Action=DeleteSecurityGroup GroupId="$SG" >/dev/null
   fi
   rm -f "$KNOWN_HOSTS"
@@ -287,13 +316,13 @@ echo "  ssh bootstrap kubectl get nodes     une commande, sans ouvrir de termina
 echo ""
 if [ "$CREATED" -eq 1 ]; then
   if [ "$AUTO_CREATE_CLUSTER" = "1" ]; then
-    echo "Installation en cours : outils (3 min) puis cluster kubeadm (environ 10 min)."
+    echo "Installation en cours : outils, cluster kubeadm, puis outillage DevOps (environ 15 min)."
   else
     echo "Installation des outils en cours (3 min), sans cluster."
   fi
   echo "Suivi du journal ci-dessous ; il s'arrête seul à la fin (Ctrl+C pour le quitter, l'installation continue) :"
   echo ""
-  ssh -n bootstrap "sed -u '/Instance bootstrap pr/q' < <(sudo tail -n +1 -F /var/log/bootstrap-ec2.log 2>/dev/null)" || true
+  ssh -n bootstrap "sed -u '/Environnement pr/q' < <(sudo tail -n +1 -F /var/log/bootstrap-ec2.log 2>/dev/null)" || true
 else
   # Dépôt Git de bootstrap (~/formation) : mis à jour à chaque redémarrage
   if ssh -n bootstrap "git -C ~/formation pull --ff-only -q" 2>/dev/null; then
@@ -301,5 +330,11 @@ else
   else
     echo "   Dépôt ~/formation non mis à jour (modifications locales ?) : ssh bootstrap \"cd ~/formation && git status\""
   fi
-  echo "Redémarrez le cluster : ssh bootstrap cluster-create"
+  if [ "$AUTO_CREATE_CLUSTER" = "1" ]; then
+    echo ""
+    echo "Redémarrage du cluster (cluster-create : les étapes déjà faites sont sautées)."
+    ssh -n bootstrap cluster-create || die "Redémarrage du cluster en échec : relancez la même commande."
+    echo ""
+    echo "==> Environnement prêt."
+  fi
 fi

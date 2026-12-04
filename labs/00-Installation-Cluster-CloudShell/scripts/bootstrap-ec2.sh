@@ -11,7 +11,8 @@
 # « LabInstanceProfile » du Learner Lab ; AWS CLI et Terraform l'utilisent
 # automatiquement.
 #
-# Lancement : automatique au premier démarrage (User Data posé par launch-bootstrap.ps1 ou .sh depuis le poste du stagiaire, Atelier 01, exercice 2).
+# Lancement : automatique au premier démarrage (User Data posé par launch-bootstrap.sh, lancé dans AWS CloudShell, Atelier 00).
+# Dernière étape : l'outillage DevOps (outils-devops.sh). La fin est signalée par « Environnement prêt ».
 # Relançable à la main sur l'instance :
 #   sudo bash ~/formation/labs/00-Installation-Cluster-CloudShell/scripts/bootstrap-ec2.sh
 #
@@ -34,7 +35,7 @@ LOG="/var/log/bootstrap-ec2.log"
 exec > >(tee -a "$LOG") 2>&1
 export DEBIAN_FRONTEND=noninteractive
 
-step() { printf '\n==> [%s/7] %s\n' "$1" "$2"; }
+step() { printf '\n==> [%s/8] %s\n' "$1" "$2"; }
 
 case "$(uname -m)" in
   x86_64) ARCH=amd64; AWS_ARCH=x86_64 ;;
@@ -132,6 +133,10 @@ complete -C "$(command -v aws_completer)" aws
 # <<< formation-xw335 <<<
 EOF
 fi
+# Adresses de l'usine partagée ($GITLAB_URL, $REGISTRE...), tenues à jour par git pull
+if ! grep -q "usine.env" "${USER_HOME}/.bashrc"; then
+  echo "[ -f ${LAB_DIR}/usine.env ] && . ${LAB_DIR}/usine.env" >>"${USER_HOME}/.bashrc"
+fi
 chown -R "${USER_NAME}:${USER_NAME}" "$REPO_DIR" "${USER_HOME}/.aws" "${USER_HOME}/.kube" "${USER_HOME}/.bashrc"
 chown -h "${USER_NAME}:${USER_NAME}" "${USER_HOME}/labs"
 
@@ -203,5 +208,11 @@ else
   echo "Création automatique désactivée : lancez depuis votre poste « ssh bootstrap cluster-create »."
 fi
 
+# ------------------------------------------------------------------------------
+step 8 "Outillage DevOps : OpenTofu, Ansible, Trivy, Cosign, k6, CLI Argo CD"
+# ------------------------------------------------------------------------------
+su - "$USER_NAME" -c "bash ${LAB_DIR}/scripts/outils-devops.sh" \
+  || echo "Outillage DevOps incomplet : relancez sur bootstrap « bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh »."
+
 echo ""
-echo "==> Instance bootstrap prête. Journal complet : ${LOG}"
+echo "==> Environnement prêt. Journal complet : ${LOG}"
