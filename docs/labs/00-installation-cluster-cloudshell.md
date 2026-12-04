@@ -11,7 +11,7 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Outils :** un navigateur. Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, votre identifiant sur l'usine et un mot de passe **par service** (GitLab, Jenkins, SonarQube).
+* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, puis les accès à l'**usine logicielle** qu'il a préparée pour toute la session : l'adresse de GitLab, Jenkins et SonarQube, votre identifiant et un mot de passe **par service**. Vous ne créez pas l'usine : vous n'avez à vous que `bootstrap` et votre cluster Kubernetes.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** (le terminal de la console AWS) ou **Terminal `bootstrap`** (ouvert depuis CloudShell avec `ssh bootstrap`).
 
 </div>
@@ -134,7 +134,9 @@ Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `
 
 ### Étape 4 : Se connecter à l'usine
 
-**À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par adresse affichée à l'étape 3 (GitLab, Jenkins, SonarQube). Connectez-vous avec votre identifiant (le même partout) et le mot de passe **propre à chaque service**, remis par le formateur.
+L'usine (GitLab, Jenkins, SonarQube) est créée par le formateur et partagée par toute la session. Il vous remet, **en privé**, votre identifiant (le même partout) et un mot de passe **par service**. Les adresses sont celles affichées à l'étape 3.
+
+**À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par service et connectez-vous avec votre identifiant et le mot de passe de ce service.
 
 Vous êtes connecté quand votre avatar s'affiche dans GitLab et que le projet `padel365/padel365` s'ouvre.
 
