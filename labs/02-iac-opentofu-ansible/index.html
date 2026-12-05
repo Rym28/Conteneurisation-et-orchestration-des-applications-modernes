@@ -1,0 +1,2058 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Ateliers pratiques de la formation ib Cegos MG918 : Conteneurisation et orchestration des applications modernes, la synthèse.">
+      
+      
+        <meta name="author" content="Rym Regaieg">
+      
+      
+        <link rel="canonical" href="https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/labs/02-iac-opentofu-ansible/">
+      
+      
+        <link rel="prev" href="../01-douze-facteurs-elasticite/">
+      
+      
+        <link rel="next" href="../03-images-docker/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Atelier 02 : Infrastructure as Code, VM et conteneur - Conteneurisation et orchestration des applications modernes (MG918)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#atelier-02-infrastructure-as-code-puis-conteneur-contre-vm" class="md-skip">
+          Aller au contenu
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../.." title="Conteneurisation et orchestration des applications modernes (MG918)" class="md-header__button md-logo" aria-label="Conteneurisation et orchestration des applications modernes (MG918)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Conteneurisation et orchestration des applications modernes (MG918)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Atelier 02 : Infrastructure as Code, VM et conteneur
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="Passer au mode sombre"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Passer au mode sombre" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Passer au mode clair"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Passer au mode clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Rechercher" placeholder="Rechercher" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Recherche">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Effacer" aria-label="Effacer" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initialisation de la recherche
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Rym28/Conteneurisation-et-orchestration-des-applications-modernes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Ateliers Pratiques
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../evaluation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Évaluation des Acquis
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Conteneurisation et orchestration des applications modernes (MG918)" class="md-nav__button md-logo" aria-label="Conteneurisation et orchestration des applications modernes (MG918)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Conteneurisation et orchestration des applications modernes (MG918)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Rym28/Conteneurisation-et-orchestration-des-applications-modernes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accueil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ateliers Pratiques
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ateliers Pratiques
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jour 1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Jour 1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-installation-cluster-cloudshell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 00 : Préparer l'environnement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-douze-facteurs-elasticite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 01 : 12 facteurs et élasticité
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02 : Infrastructure as Code, VM et conteneur
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02 : Infrastructure as Code, VM et conteneur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectifs-pedagogiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectifs Pédagogiques :
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contexte-metier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contexte Métier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#etape-0-preparer-le-terminal-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 0 : Préparer le terminal bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-1-lire-linfrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 1 : Lire l'infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-2-planifier-puis-creer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 2 : Planifier, puis créer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 2 : Planifier, puis créer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-fournir-les-valeurs-personnelles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Fournir les valeurs personnelles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-initialiser-et-planifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Initialiser et planifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-3-appliquer-le-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 3 : Appliquer le plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-3-configurer-avec-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 3 : Configurer avec Ansible
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 3 : Configurer avec Ansible">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-inventaire-et-cle-dadministrateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Inventaire et clé d'administrateur
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-appliquer-le-socle-deux-fois" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Appliquer le socle, deux fois
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-4-modifier-et-detecter-une-derive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 4 : Modifier, et détecter une dérive
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 4 : Modifier, et détecter une dérive">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-passer-a-trois-machines-sans-appliquer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Passer à trois machines (sans appliquer)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-provoquer-une-derive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Provoquer une dérive
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-5-une-vm-contre-un-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 5 : Une VM contre un conteneur
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 5 : Une VM contre un conteneur">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-demarrer-une-base-postgresql-en-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Démarrer une base PostgreSQL en conteneur
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-le-meme-noyau-un-simple-processus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Le même noyau, un simple processus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-3-plafonner-les-ressources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 3 : Plafonner les ressources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-4-jeter-le-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 4 : Jeter le conteneur
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-6-detruire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 6 : Détruire
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-retenir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        À retenir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criteres-de-validation-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critères de Validation (Checklist)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-images-docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 03 : Images Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-reseau-stockage-compose/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 04 : Réseau, stockage et Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-ci-gitlab-registre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05 : CI GitLab et registre
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jour 2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Jour 2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-kubernetes-deployer-reparer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 06 : Kubernetes déploie et répare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-exposer-configurer-isoler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 07 : Exposer, configurer, isoler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-helm-packager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 08 : Helm et sidecar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-caas-knative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 09 : CaaS avec Knative
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-etude-de-cas-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 10 : Étude de cas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Évaluation des Acquis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectifs-pedagogiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectifs Pédagogiques :
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contexte-metier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contexte Métier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#etape-0-preparer-le-terminal-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 0 : Préparer le terminal bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-1-lire-linfrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 1 : Lire l'infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-2-planifier-puis-creer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 2 : Planifier, puis créer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 2 : Planifier, puis créer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-fournir-les-valeurs-personnelles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Fournir les valeurs personnelles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-initialiser-et-planifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Initialiser et planifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-3-appliquer-le-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 3 : Appliquer le plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-3-configurer-avec-ansible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 3 : Configurer avec Ansible
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 3 : Configurer avec Ansible">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-inventaire-et-cle-dadministrateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Inventaire et clé d'administrateur
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-appliquer-le-socle-deux-fois" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Appliquer le socle, deux fois
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-4-modifier-et-detecter-une-derive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 4 : Modifier, et détecter une dérive
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 4 : Modifier, et détecter une dérive">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-passer-a-trois-machines-sans-appliquer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Passer à trois machines (sans appliquer)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-provoquer-une-derive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Provoquer une dérive
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-5-une-vm-contre-un-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 5 : Une VM contre un conteneur
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 5 : Une VM contre un conteneur">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-demarrer-une-base-postgresql-en-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Démarrer une base PostgreSQL en conteneur
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-le-meme-noyau-un-simple-processus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Le même noyau, un simple processus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-3-plafonner-les-ressources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 3 : Plafonner les ressources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-4-jeter-le-conteneur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 4 : Jeter le conteneur
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-6-detruire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 6 : Détruire
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-retenir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        À retenir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criteres-de-validation-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critères de Validation (Checklist)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="atelier-02-infrastructure-as-code-puis-conteneur-contre-vm">Atelier 02 : Infrastructure as Code, puis conteneur contre VM<a class="headerlink" href="#atelier-02-infrastructure-as-code-puis-conteneur-contre-vm" title="Permanent link">&para;</a></h1>
+<h3 id="objectifs-pedagogiques">Objectifs Pédagogiques :<a class="headerlink" href="#objectifs-pedagogiques" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Lire</strong> une infrastructure décrite en code : fournisseur, module, ressources, variables, étiquettes de coûts.</li>
+<li><strong>Prévoir</strong> avec <code>tofu plan</code> ce qui va être créé, <strong>avant</strong> d'agir, puis <strong>créer</strong> l'environnement de recette de Padel365 sur AWS.</li>
+<li><strong>Configurer</strong> les machines créées avec Ansible et <strong>prouver l'idempotence</strong> : une seconde exécution ne change rien.</li>
+<li><strong>Détecter</strong> une dérive (modification manuelle) et <strong>détruire</strong> l'environnement sans rien oublier.</li>
+<li><strong>Mesurer</strong> ce qu'un conteneur change par rapport aux VM que vous venez de créer : taille, temps de démarrage, noyau partagé.</li>
+<li><strong>Montrer</strong> qu'un conteneur n'est qu'un <strong>processus isolé</strong> de l'hôte : espaces de noms (<em>namespaces</em>) et limites de ressources (<em>cgroups</em>).</li>
+</ul>
+<blockquote>
+<p>Programme MG918 : chapitre 1 « Concepts introductifs » (Infrastructure as Code et gestion de configuration : Terraform / OpenTofu, Ansible ; conteneurs vs machines virtuelles) · Objectif « Comprendre les principes fondamentaux de la conteneurisation »</p>
+</blockquote>
+<div class="admonition note">
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+<ul>
+<li><strong>Environnement :</strong> celui de l'<a href="../00-installation-cluster-cloudshell/">Atelier 00</a>. OpenTofu, Ansible et l'AWS CLI sont installés sur <code>bootstrap</code>, qui agit dans <strong>votre</strong> Learner Lab grâce à son rôle IAM : aucun identifiant AWS à copier.</li>
+<li><strong>Branche :</strong> <code>main</code>. Le code OpenTofu (<code>infra/</code>) et le playbook Ansible (<code>ansible/</code>) sont complets : vous les <strong>lisez</strong> et les <strong>exécutez</strong>, vous n'écrivez qu'un fichier de clé.</li>
+<li><strong>Coût :</strong> l'atelier crée deux petites machines <code>t3.small</code> pendant une vingtaine de minutes. L'exercice 6 les supprime : ne le sautez pas.</li>
+<li>Le libellé en gras au-dessus de chaque bloc indique le terminal : <strong>AWS CloudShell</strong> ou <strong>Terminal <code>bootstrap</code></strong>.</li>
+</ul>
+</div>
+<hr />
+<h2 id="contexte-metier">Contexte Métier<a class="headerlink" href="#contexte-metier" title="Permanent link">&para;</a></h2>
+<p>À l'Atelier 01, Padel365 s'est révélée prête pour le cloud : sans état, configurée par l'environnement, donc multipliable comme du <em>cattle</em>. Reste l'infrastructure : la recette a été installée à la main il y a deux ans, personne ne sait plus exactement comment, et elle ne ressemble plus à la production. Quand un serveur tombe, on le « soigne » pendant des heures : c'est un animal de compagnie (<em>pet</em>).</p>
+<p>L'équipe veut traiter ses machines comme du <strong>bétail</strong> (<em>cattle</em>) : identiques, numérotées, recréées depuis le code en quelques minutes. Deux outils complémentaires :</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Outil</th>
+<th style="text-align: left;">Rôle</th>
+<th style="text-align: left;">Principe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>OpenTofu</strong> (fork open source de Terraform)</td>
+<td style="text-align: left;"><strong>Créer</strong> le réseau et les machines</td>
+<td style="text-align: left;">Déclaratif, avec un <strong>état</strong> : il ne change que l'écart entre le code et la réalité</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ansible</strong></td>
+<td style="text-align: left;"><strong>Configurer</strong> les machines existantes : paquets, comptes, SSH, Docker</td>
+<td style="text-align: left;">Idempotent : relancé, il ne refait rien</td>
+</tr>
+</tbody>
+</table>
+<p>Une fois ces VM créées et chronométrées, vous les comparerez à un <strong>conteneur</strong> : c'est la question qui ouvre le chapitre suivant du programme.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>infra/  (OpenTofu)                                   ansible/socle.yml
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>VPC + sous-réseau + passerelle + pare-feu   ──►   2 machines Ubuntu   ──►   paquets, comptes, SSH durci, Docker
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>étiquettes projet / centre_cout                   padel365-dev-1, -2
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title"><strong>Mode d'emploi</strong></p>
+<ul>
+<li>Les encadrés rouges <strong>« À vous de répondre »</strong> contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.</li>
+<li>Les encadrés <strong>« Indice »</strong> sont repliés : ouvrez-les seulement si vous bloquez.</li>
+<li>Pour modifier un fichier sur <code>bootstrap</code> : <code>nano fichier</code>, puis <code>Ctrl+O</code> et <code>Entrée</code> pour enregistrer, <code>Ctrl+X</code> pour quitter.</li>
+</ul>
+</div>
+<hr />
+<h2 id="etape-0-preparer-le-terminal-bootstrap">Étape 0 : Préparer le terminal <code>bootstrap</code><a class="headerlink" href="#etape-0-preparer-le-terminal-bootstrap" title="Permanent link">&para;</a></h2>
+<p><strong>À faire :</strong> ouvrez <code>bootstrap</code>, mettez Padel365 à jour sur <code>main</code> et placez-vous dans le code OpenTofu.</p>
+<p><strong>AWS CloudShell</strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Ouvre un terminal sur la machine bootstrap</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>bootstrap
+</span></code></pre></div>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Clone Padel365, sauf si c'est déjà fait</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="o">[</span><span class="w"> </span>-d<span class="w"> </span>~/padel365<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span><span class="s2">"</span><span class="nv">$GITLAB_URL</span><span class="s2">/padel365/padel365.git"</span><span class="w"> </span>~/padel365
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Met de côté d'éventuels restes d'un atelier précédent, puis revient sur main à jour</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/padel365<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>stash<span class="w"> </span>-u<span class="w"> </span>-q<span class="p">;</span><span class="w"> </span>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull<span class="w"> </span>-q
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Se place dans le code OpenTofu</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/infra
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Liste les fichiers et le module réseau</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ls<span class="p">;</span><span class="w"> </span>ls<span class="w"> </span>modules/vpc
+</span></code></pre></div>
+<details class="warning">
+<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
+<p>L'état d'OpenTofu est chiffré par <strong>votre</strong> phrase de passe : un essai précédent laissé en place empêche de recommencer avec une autre. Vérifiez d'abord qu'aucune machine de recette ne tourne encore.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Machines de recette encore présentes (aucune ligne = aucune)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>tag:projet,Values<span class="o">=</span>padel365<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-state-name,Values<span class="o">=</span>running,stopped<span class="w"> </span>--query<span class="w"> </span><span class="s2">"Reservations[].Instances[].Tags[?Key=='Name']|[].Value"</span><span class="w"> </span>--output<span class="w"> </span>text
+</span></code></pre></div>
+<ul>
+<li><strong>Des machines apparaissent :</strong> détruisez-les d'abord avec la phrase de passe de l'essai précédent (exercice 6).</li>
+<li><strong>Aucune machine :</strong> effacez l'état et le plan de l'essai précédent, puis reprenez l'exercice 1 :</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Efface l'état, sa sauvegarde et le plan de l'essai précédent</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/infra<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>terraform.tfstate<span class="w"> </span>terraform.tfstate.backup<span class="w"> </span>plan.tfplan
+</span></code></pre></div>
+</details>
+<hr />
+<h2 id="exercice-1-lire-linfrastructure">Exercice 1 : Lire l'infrastructure<a class="headerlink" href="#exercice-1-lire-linfrastructure" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li>Le code décrit un <strong>état voulu</strong>, pas une suite de commandes : « je veux 2 machines », pas « crée une machine, puis une autre ».</li>
+<li>Les <strong>variables</strong> séparent ce qui change d'un environnement à l'autre (fichiers <code>*.tfvars</code>) de ce qui ne change pas (le code).</li>
+</ul>
+</div>
+<p><strong>À faire :</strong> lisez les fichiers dans cet ordre, puis répondez aux questions.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Version d'OpenTofu, fournisseur AWS, emplacement et chiffrement de l'état</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>versions.tf
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Fournisseur, étiquettes communes, module réseau, image, clé SSH et machines</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>cat<span class="w"> </span>main.tf
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Les paramètres attendus, et leurs valeurs par défaut</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>cat<span class="w"> </span>variables.tf
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Les valeurs de l'environnement de la formation (versionnées, sans secret)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cat<span class="w"> </span>formation.tfvars
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Ce que crée le module réseau</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"^resource"</span><span class="w"> </span>modules/vpc/main.tf
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Combien de machines seront créées ? Quelle ligne de <code>main.tf</code> le décide, et quelle valeur de <code>formation.tfvars</code> ?</li>
+<li>Aucune ressource ne porte l'étiquette <code>centre_cout</code> dans son bloc. Pourquoi toutes l'auront-elles quand même ? À quoi sert cette étiquette pour la DSI ?</li>
+<li>Pourquoi l'identifiant de l'image Ubuntu n'est-il pas écrit en dur ? Que fait le bloc <code>data "aws_ami"</code> ?</li>
+<li>Trois variables n'ont pas de valeur dans <code>formation.tfvars</code> : lesquelles, et pourquoi ne doivent-elles pas être versionnées ?</li>
+</ol>
+</div>
+<hr />
+<h2 id="exercice-2-planifier-puis-creer">Exercice 2 : Planifier, puis créer<a class="headerlink" href="#exercice-2-planifier-puis-creer" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li><code>plan</code> <strong>montre</strong> sans rien changer ; <code>apply</code> <strong>agit</strong>, et enregistre ce qu'il a créé dans l'<strong>état</strong>.</li>
+<li>L'état contient des informations sensibles : ici, OpenTofu le <strong>chiffre</strong>.</li>
+</ul>
+</div>
+<h3 id="etape-1-fournir-les-valeurs-personnelles">Étape 1 : Fournir les valeurs personnelles<a class="headerlink" href="#etape-1-fournir-les-valeurs-personnelles" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> créez une clé SSH dédiée aux machines, puis fournissez les trois valeurs qui ne vont pas dans Git. Notez votre passphrase.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Crée une paire de clés dédiée aux machines de recette (sans phrase de passe)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/padel365<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-f<span class="w"> </span>~/.ssh/padel365<span class="w"> </span>-N<span class="w"> </span><span class="s2">""</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"padel365-&lt;prenom&gt;"</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Clé publique déposée sur les machines</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_VAR_cle_ssh_publique</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>~/.ssh/padel365.pub<span class="k">)</span><span class="s2">"</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Seule adresse autorisée en SSH : l'adresse publique de bootstrap</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_VAR_cidr_admin</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>https://checkip.amazonaws.com<span class="k">)</span><span class="s2">/32"</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Passphrase de chiffrement de l'état, 16 caractères au moins, saisie masquée</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s2">"Passphrase (16 caractères min.) : "</span><span class="w"> </span>TF_VAR_passphrase_etat<span class="p">;</span><span class="w"> </span>echo<span class="p">;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>TF_VAR_passphrase_etat
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Garde l'état sur bootstrap au lieu d'un GitLab partagé (atelier uniquement)</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'terraform {\n  backend "local" {}\n}\n'</span><span class="w"> </span>&gt;<span class="w"> </span>backend_override.tf
+</span></code></pre></div>
+<p><em>Si vous ouvrez un nouveau terminal, refaites <code>cd ~/padel365/infra</code> et les trois <code>export</code>.</em></p>
+<h3 id="etape-2-initialiser-et-planifier">Étape 2 : Initialiser et planifier<a class="headerlink" href="#etape-2-initialiser-et-planifier" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> initialisez le dossier (téléchargement du fournisseur AWS), vérifiez la configuration, puis calculez le plan avec les valeurs de la formation.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Télécharge le fournisseur AWS et prépare l'état local</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>tofu<span class="w"> </span>init
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Vérifie la syntaxe et la cohérence, sans contacter AWS</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>tofu<span class="w"> </span>validate
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Calcule ce qui va être créé, et l'enregistre dans plan.tfplan</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>tofu<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-out<span class="o">=</span>plan.tfplan
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Combien de ressources le plan va-t-il créer ? Combien viennent du module réseau ?</li>
+<li>Pourquoi l'adresse IP publique des machines est-elle <code>(known after apply)</code> ?</li>
+<li>Essayez <code>tofu plan -var-file=formation.tfvars -var env=test</code>. Que se passe-t-il, et <strong>avant</strong> quel appel à AWS ?</li>
+</ol>
+</div>
+<details class="example">
+<summary><strong>Résultat attendu</strong></summary>
+<p><code>Success! The configuration is valid.</code>, puis <code>Plan: 9 to add, 0 to change, 0 to destroy.</code> : 6 ressources du module (VPC, sous-réseau, passerelle, table de routage, association, groupe de sécurité), la paire de clés et les 2 machines. Avec <code>-var env=test</code>, la règle <code>validation</code> de <code>variables.tf</code> refuse la valeur <strong>sans contacter AWS</strong>.</p>
+</details>
+<h3 id="etape-3-appliquer-le-plan">Étape 3 : Appliquer le plan<a class="headerlink" href="#etape-3-appliquer-le-plan" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> appliquez <strong>ce</strong> plan, affichez les adresses des machines, puis vérifiez leurs étiquettes dans AWS.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Applique exactement le plan enregistré (pas de nouvelle question)</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>tofu<span class="w"> </span>apply<span class="w"> </span>plan.tfplan
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Affiche la sortie « ips » : les adresses publiques des machines</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>tofu<span class="w"> </span>output<span class="w"> </span>ips
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Nom et centre de coût de vos machines, vus par AWS</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>tag:projet,Values<span class="o">=</span>padel365<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-state-name,Values<span class="o">=</span>running<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"Reservations[].Instances[].{Nom:Tags[?Key=='Name']|[0].Value,CentreCout:Tags[?Key=='centre_cout']|[0].Value}"</span><span class="w"> </span>--output<span class="w"> </span>table
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Ce que contient le fichier d'état : il est chiffré</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>head<span class="w"> </span>-c<span class="w"> </span><span class="m">300</span><span class="w"> </span>terraform.tfstate<span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Combien de temps la création a-t-elle pris ? Combien en aurait pris une demande de deux serveurs dans votre organisation ?</li>
+<li>Pourquoi l'état est-il chiffré ? En équipe, où le rangerait-on pour que deux personnes ne l'écrasent pas en même temps ?</li>
+</ol>
+</div>
+<hr />
+<h2 id="exercice-3-configurer-avec-ansible">Exercice 3 : Configurer avec Ansible<a class="headerlink" href="#exercice-3-configurer-avec-ansible" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li>OpenTofu <strong>crée</strong>, Ansible <strong>configure</strong> : les deux outils se passent la main par la sortie <code>ips</code>.</li>
+<li>Un playbook décrit un état voulu : relancé, il ne change rien (<code>changed=0</code>).</li>
+</ul>
+</div>
+<h3 id="etape-1-inventaire-et-cle-dadministrateur">Étape 1 : Inventaire et clé d'administrateur<a class="headerlink" href="#etape-1-inventaire-et-cle-dadministrateur" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> produisez l'inventaire Ansible à partir de la sortie OpenTofu, déposez votre clé publique d'administrateur, puis testez la connexion aux deux machines.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Se place dans le dossier Ansible</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/ansible
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Écrit l'inventaire : un groupe « nodes » et les adresses données par OpenTofu</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[nodes]"</span><span class="p">;</span><span class="w"> </span>tofu<span class="w"> </span>-chdir<span class="o">=</span>../infra<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>ips<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[]'</span><span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>inventaire
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Votre clé publique d'administrateur, à votre prénom (jamais de clé privée ici)</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>cp<span class="w"> </span>~/.ssh/padel365.pub<span class="w"> </span>cles/&lt;prenom&gt;.pub
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Clé privée utilisée par Ansible pour se connecter</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ANSIBLE_PRIVATE_KEY_FILE</span><span class="o">=</span>~/.ssh/padel365
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Vérifie qu'Ansible joint les deux machines</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>ansible<span class="w"> </span>nodes<span class="w"> </span>-m<span class="w"> </span>ping
+</span></code></pre></div>
+<p>Si <code>ping</code> échoue avec <code>UNREACHABLE</code>, attendez une minute : les machines finissent de démarrer.</p>
+<h3 id="etape-2-appliquer-le-socle-deux-fois">Étape 2 : Appliquer le socle, deux fois<a class="headerlink" href="#etape-2-appliquer-le-socle-deux-fois" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> lisez le playbook, appliquez-le avec <strong>votre</strong> prénom comme seul administrateur, puis relancez exactement la même commande.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Les tâches du socle : paquets, fuseau horaire, comptes, SSH durci, Docker</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"name:"</span><span class="w"> </span>socle.yml
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Applique le socle, avec votre compte comme seul administrateur</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>-e<span class="w"> </span><span class="s1">'{"admin_users": ["&lt;prenom&gt;"]}'</span>
+</span></code></pre></div>
+<details class="tip">
+<summary><strong>Indice : une erreur de verrou apt</strong></summary>
+<p>Au premier démarrage, Ubuntu installe ses mises à jour en tâche de fond. Le playbook attend le verrou jusqu'à 5 minutes (<code>lock_timeout: 300</code>) ; s'il échoue malgré tout, relancez simplement la commande : c'est l'intérêt de l'idempotence.</p>
+</details>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Que valent <code>ok</code>, <code>changed</code> et <code>failed</code> dans le récapitulatif (<code>PLAY RECAP</code>) de la <strong>première</strong> exécution ? Et de la <strong>seconde</strong> ?</li>
+<li>Le gestionnaire (<em>handler</em>) « Redémarrer SSH » s'est-il exécuté la seconde fois ? Pourquoi ?</li>
+<li>Connectez-vous avec votre compte : <code>ssh -i ~/.ssh/padel365 &lt;prenom&gt;@&lt;une IP de l'inventaire&gt; docker --version</code>. Qui a installé Docker sur cette machine ?</li>
+</ol>
+</div>
+<hr />
+<h2 id="exercice-4-modifier-et-detecter-une-derive">Exercice 4 : Modifier, et détecter une dérive<a class="headerlink" href="#exercice-4-modifier-et-detecter-une-derive" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li>Changer une valeur ne recrée pas tout : OpenTofu calcule le <strong>plus petit écart</strong>.</li>
+<li>Une modification faite <strong>à la main</strong> dans la console est une <strong>dérive</strong> : le plan suivant la signale et propose de l'annuler.</li>
+</ul>
+</div>
+<h3 id="etape-1-passer-a-trois-machines-sans-appliquer">Étape 1 : Passer à trois machines (sans appliquer)<a class="headerlink" href="#etape-1-passer-a-trois-machines-sans-appliquer" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> calculez le plan d'un environnement à 3 machines, <strong>sans l'appliquer</strong>.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Revient dans le code OpenTofu</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/infra
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Plan avec une machine de plus : seule la différence apparaît</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>tofu<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span>
+</span></code></pre></div>
+<h3 id="etape-2-provoquer-une-derive">Étape 2 : Provoquer une dérive<a class="headerlink" href="#etape-2-provoquer-une-derive" title="Permanent link">&para;</a></h3>
+<p>Un collègue « dépanne » la recette en changeant à la main l'étiquette d'une machine dans la console AWS.</p>
+<p><strong>À faire :</strong> simulez cette modification manuelle, puis demandez un plan.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Identifiant AWS de la première machine, retrouvée par son nom</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nv">ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>tag:Name,Values<span class="o">=</span>padel365-dev-1<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-state-name,Values<span class="o">=</span>running<span class="w"> </span>--query<span class="w"> </span><span class="s2">"Reservations[0].Instances[0].InstanceId"</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ID</span><span class="s2">"</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Modification manuelle, hors du code : le centre de coût change</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-tags<span class="w"> </span>--resources<span class="w"> </span><span class="s2">"</span><span class="nv">$ID</span><span class="s2">"</span><span class="w"> </span>--tags<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>centre_cout,Value<span class="o">=</span>CC-9999
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># OpenTofu compare le code, l'état et la réalité</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>tofu<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Avec <code>nb_nodes=3</code>, combien de ressources sont ajoutées, modifiées, détruites ? Les deux machines existantes sont-elles touchées ?</li>
+<li>Après la modification manuelle, que propose le plan ? Que ferait un <code>tofu apply</code> ?</li>
+<li>Dans une organisation qui gère toute son infrastructure en code, que devient la règle « on ne modifie jamais à la main » ?</li>
+</ol>
+</div>
+<details class="example">
+<summary><strong>Résultat attendu</strong></summary>
+<p>Avec <code>nb_nodes=3</code> : <code>Plan: 1 to add, 0 to change, 0 to destroy.</code> Après la dérive : <code>aws_instance.node[0]</code> en <code>update in-place</code>, <code>centre_cout</code> de <code>"CC-9999"</code> vers <code>"CC-1042"</code>, puis <code>Plan: 0 to add, 1 to change, 0 to destroy.</code></p>
+</details>
+<hr />
+<h2 id="exercice-5-une-vm-contre-un-conteneur">Exercice 5 : Une VM contre un conteneur<a class="headerlink" href="#exercice-5-une-vm-contre-un-conteneur" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li>Vous venez de créer des VM en quelques minutes, sans aucune application dedans. Un conteneur démarre en secondes et pèse quelques centaines de Mo, parce qu'il <strong>n'embarque pas de système d'exploitation complet</strong> : il partage le noyau de l'hôte.</li>
+<li>Un conteneur <strong>n'est pas une petite VM</strong> : c'est un processus de l'hôte, qui voit un monde restreint (<em>namespaces</em>) et consomme des ressources plafonnées (<em>cgroups</em>).</li>
+</ul>
+</div>
+<h3 id="etape-1-demarrer-une-base-postgresql-en-conteneur">Étape 1 : Démarrer une base PostgreSQL en conteneur<a class="headerlink" href="#etape-1-demarrer-une-base-postgresql-en-conteneur" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> démarrez PostgreSQL en conteneur en chronométrant, puis lisez ses journaux.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Télécharge l'image une fois (le téléchargement n'est pas le démarrage)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>-q<span class="w"> </span>postgres:17-alpine
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Démarre PostgreSQL en arrière-plan (-d) et mesure le temps de la commande</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>db-test<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>atelier<span class="w"> </span>postgres:17-alpine
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Affiche les 3 dernières lignes de son journal : aucun fichier à ouvrir</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>sleep<span class="w"> </span><span class="m">8</span><span class="p">;</span><span class="w"> </span>docker<span class="w"> </span>logs<span class="w"> </span>db-test<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Affiche la taille de l'image</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>docker<span class="w"> </span>images<span class="w"> </span>postgres:17-alpine
+</span></code></pre></div>
+<p><strong>À faire :</strong> comparez avec une VM : affichez la taille du disque de l'image Ubuntu utilisée par <code>bootstrap</code> et par les nœuds du cluster.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Identifiant de l'image Ubuntu 24.04 publiée par Canonical pour EC2</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">AMI</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ssm<span class="w"> </span>get-parameter<span class="w"> </span>--name<span class="w"> </span>/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id<span class="w"> </span>--query<span class="w"> </span>Parameter.Value<span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Taille minimale du disque de cette image de VM, en Gio</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-images<span class="w"> </span>--image-ids<span class="w"> </span><span class="s2">"</span><span class="nv">$AMI</span><span class="s2">"</span><span class="w"> </span>--query<span class="w"> </span><span class="s2">"Images[0].BlockDeviceMappings[0].Ebs.VolumeSize"</span>
+</span></code></pre></div>
+<details class="example">
+<summary><strong>Résultat attendu</strong></summary>
+<p><code>docker run</code> rend la main en moins d'une seconde ; le journal se termine par <code>database system is ready to accept connections</code>. L'image <code>postgres:17-alpine</code> pèse quelques centaines de Mo, l'image de VM Ubuntu demande un disque de <strong>8 Gio</strong>, sans aucune application installée.</p>
+</details>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Combien de temps a pris <code>tofu apply</code> pour vos deux VM (exercice 2), et <code>docker run</code> pour le conteneur ? Pour absorber un pic de trafic en quelques secondes, que choisiriez-vous ?</li>
+</ol>
+</div>
+<h3 id="etape-2-le-meme-noyau-un-simple-processus">Étape 2 : Le même noyau, un simple processus<a class="headerlink" href="#etape-2-le-meme-noyau-un-simple-processus" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> comparez le noyau vu par le conteneur et celui de l'hôte, puis retrouvez le conteneur parmi les processus de <code>bootstrap</code>.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Version du noyau vue depuis l'intérieur du conteneur</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db-test<span class="w"> </span>uname<span class="w"> </span>-r
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Version du noyau de bootstrap</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>uname<span class="w"> </span>-r
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Processus du conteneur, vus par Docker</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>docker<span class="w"> </span>top<span class="w"> </span>db-test
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Les mêmes processus, vus par l'hôte : ce sont des processus ordinaires</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>ps<span class="w"> </span>-ef<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"postgres:"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>grep<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+</span></code></pre></div>
+<p><strong>À faire :</strong> affichez les espaces de noms du processus principal du conteneur et comparez-les à ceux de votre shell.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Numéro (PID) du processus principal du conteneur, vu de l'hôte</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nv">PID</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span>inspect<span class="w"> </span>-f<span class="w"> </span><span class="s1">'{{.State.Pid}}'</span><span class="w"> </span>db-test<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Ses espaces de noms : réseau, processus, montages, nom d'hôte...</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-l<span class="w"> </span>/proc/<span class="nv">$PID</span>/ns
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Ceux de votre propre shell, pour comparaison</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>ls<span class="w"> </span>-l<span class="w"> </span>/proc/<span class="nv">$$</span>/ns
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Les processus que le conteneur voit : seulement les siens, numérotés à partir de 1</span>
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db-test<span class="w"> </span>ps
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Les deux <code>uname -r</code> affichent-ils le même noyau ? Qu'est-ce que cela implique pour un conteneur Windows sur un hôte Linux ?</li>
+<li>Quels espaces de noms (<code>net</code>, <code>pid</code>, <code>mnt</code>, <code>uts</code>…) ont un numéro <strong>différent</strong> entre le conteneur et votre shell ? Que « cache »-t-on au conteneur avec chacun ?</li>
+<li>Dans le conteneur, quel est le PID de <code>postgres</code> ? Et vu de l'hôte ?</li>
+</ol>
+</div>
+<h3 id="etape-3-plafonner-les-ressources">Étape 3 : Plafonner les ressources<a class="headerlink" href="#etape-3-plafonner-les-ressources" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> lancez un second conteneur limité à 64 Mo de mémoire et à un demi-processeur (il exécute <code>sleep</code> au lieu de PostgreSQL), puis vérifiez la limite appliquée par le noyau.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Conteneur limité à 64 Mio de mémoire et 0,5 processeur, qui ne fait qu'attendre (sleep)</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>limite<span class="w"> </span>--memory<span class="w"> </span>64m<span class="w"> </span>--cpus<span class="w"> </span><span class="m">0</span>.5<span class="w"> </span>postgres:17-alpine<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Consommation instantanée des deux conteneurs (colonne MEM USAGE / LIMIT)</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>docker<span class="w"> </span>stats<span class="w"> </span>--no-stream<span class="w"> </span>db-test<span class="w"> </span>limite
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># La limite telle que le noyau l'applique (cgroup v2), en octets</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>limite<span class="w"> </span>cat<span class="w"> </span>/sys/fs/cgroup/memory.max
+</span></code></pre></div>
+<details class="example">
+<summary><strong>Résultat attendu</strong></summary>
+<p><code>docker stats</code> affiche pour <code>limite</code> une limite de <code>64MiB</code>, et pour <code>db-test</code> toute la mémoire de <code>bootstrap</code>. <code>memory.max</code> vaut <code>67108864</code> (64 × 1 024 × 1 024).</p>
+</details>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Sans <code>--memory</code>, quelle quantité de mémoire un conteneur peut-il consommer ? Quel risque pour les autres conteneurs du même hôte ?</li>
+<li>Kubernetes fixe ces mêmes limites avec <code>resources.limits</code> (module 3). Quelle conséquence si un conteneur dépasse sa limite de mémoire ?</li>
+</ol>
+</div>
+<h3 id="etape-4-jeter-le-conteneur">Étape 4 : Jeter le conteneur<a class="headerlink" href="#etape-4-jeter-le-conteneur" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> supprimez les deux conteneurs en chronométrant.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Supprime de force les deux conteneurs et mesure le temps</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>db-test<span class="w"> </span>limite
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Combien de temps a pris la suppression ? Qu'est devenue la base de données créée dans <code>db-test</code> ? Pourquoi est-ce voulu (facteur 9) ?</li>
+<li>Que faudrait-il pour qu'un conteneur offre l'<strong>isolation</strong> d'une VM (par exemple pour héberger le code de plusieurs clients) ?</li>
+</ol>
+</div>
+<details class="tip">
+<summary><strong>Pour aller plus loin : les « pets » et le « cattle »</strong></summary>
+<p>Lancez cinq conteneurs identiques, numérotés, puis supprimez-les tous en une commande :</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Cinq conteneurs identiques, nommés troupeau-1 à troupeau-5</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>troupeau-<span class="nv">$i</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>x<span class="w"> </span>postgres:17-alpine<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Les supprime tous par leur nom</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="w"> </span>-aq<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>troupeau-<span class="k">)</span>
+</span></code></pre></div>
+<p>Aucun n'a été « soigné » : c'est le principe du bétail (<em>cattle</em>). C'est l'exercice « pets ou cattle » de l'Atelier 01, avec de vrais conteneurs ; l'orchestrateur du chapitre 3 le fera à votre place.</p>
+</details>
+<hr />
+<h2 id="exercice-6-detruire">Exercice 6 : Détruire<a class="headerlink" href="#exercice-6-detruire" title="Permanent link">&para;</a></h2>
+<p><strong>À faire :</strong> supprimez tout l'environnement, puis prouvez que l'état est vide.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Détruit tout ce que l'état connaît (répondez yes)</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>tofu<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Liste les ressources connues de l'état : plus rien</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>tofu<span class="w"> </span>state<span class="w"> </span>list
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Comment OpenTofu sait-il quoi détruire, sans toucher à <code>bootstrap</code> ni à votre cluster, qui sont dans le même compte AWS ?</li>
+<li>Un environnement de recette qu'on détruit chaque soir et qu'on recrée chaque matin : quel gain pour la facture ? Quelle condition pour que ce soit possible ?</li>
+</ol>
+</div>
+<details class="tip">
+<summary><strong>Pour aller plus loin : un autre environnement, le même code</strong></summary>
+<p><code>recette.tfvars</code> décrit un autre environnement avec le même code. Comparez : <code>diff formation.tfvars recette.tfvars</code>. Seules les <strong>valeurs</strong> changent : c'est le même principe que les fichiers de valeurs Helm de l'Atelier 08.</p>
+</details>
+<hr />
+<h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Un conteneur démarre en secondes et pèse des centaines de Mo, contre des Go et des minutes pour une VM : il <strong>partage le noyau</strong> de l'hôte.</li>
+<li>Un conteneur est un <strong>processus</strong> isolé par les <strong>namespaces</strong> (ce qu'il voit) et limité par les <strong>cgroups</strong> (ce qu'il consomme) ; l'isolation d'une VM reste plus forte (micro-VM, gVisor pour s'en approcher).</li>
+<li>L'<strong>Infrastructure as Code</strong> fait de l'environnement un produit <strong>jetable et reproductible</strong> : créé, modifié et détruit par le même code, relu et versionné comme l'application.</li>
+<li>OpenTofu (Terraform) <strong>crée</strong> l'infrastructure de façon déclarative ; <code>plan</code> montre l'écart avant d'agir, l'<strong>état</strong> permet de ne changer que cet écart.</li>
+<li>Ansible <strong>configure</strong> des machines existantes de façon <strong>idempotente</strong> : relancé, il ne change rien (<code>changed=0</code>).</li>
+<li>Les <strong>étiquettes</strong> posées une fois (<code>default_tags</code>) attribuent chaque coût à un projet et à un centre de coût.</li>
+<li>Une modification manuelle est une <strong>dérive</strong>, détectée au plan suivant : on ne soigne plus les serveurs, on les remplace.</li>
+</ul>
+<p>L'infrastructure se recrée en quelques minutes. Mais l'application, elle, s'installe encore différemment sur chaque machine (« Java 21 chez Léa, Java 17 sur le serveur ») : l'Atelier 03 l'emballe dans des <strong>images de conteneur</strong>.</p>
+<hr />
+<h2 id="criteres-de-validation-checklist">Critères de Validation (Checklist)<a class="headerlink" href="#criteres-de-validation-checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker run</code> de PostgreSQL a rendu la main en quelques secondes ; vous l'avez comparé au temps de <code>tofu apply</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>uname -r</code> est identique dans le conteneur et sur <code>bootstrap</code>, et <code>memory.max</code> du conteneur <code>limite</code> affichait <code>67108864</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>tofu plan -var-file=formation.tfvars</code> annonçait <code>9 to add</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>tofu output ips</code> affichait deux adresses, et la table AWS montrait le centre de coût <code>CC-1042</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> La seconde exécution d'<code>ansible-playbook socle.yml</code> affichait <code>changed=0</code> pour les deux machines.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Le plan à 3 machines n'ajoutait qu'une ressource ; le plan après dérive proposait de remettre <code>CC-1042</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>tofu state list</code> n'affiche plus rien après <code>tofu destroy</code>.</li>
+</ul>
+<hr />
+<p>👉 Rendez-vous à l'<a href="../03-images-docker/">Atelier 03 : Construire les images de Padel365</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Rym Regaieg
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/slides.js"></script>
+      
+    
+  </body>
+</html>
