@@ -442,6 +442,19 @@ Vous jouez maintenant **deux rôles**, sur deux MR différentes :
 | 3 | **Auteur** | la vôtre | ajouter la Javadoc demandée, puis pousser |
 | 4 | **Relecteur** | celle de votre collègue | vérifier la correction, puis approuver |
 
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Deux écrans, deux rôles</strong></p>
+
+Les captures de cet exercice portent un titre qui dit **de quel côté** elles sont prises :
+
+* **Écran du relecteur** : ce que voit le collègue qui relit (ici Hugo relit la MR de Léa) ;
+* **Écran de l'auteur** : ce que voit celui qui a écrit le code (ici Léa, sur sa propre MR) ;
+* **Écran du formateur** : la fusion, réservée à ceux qui peuvent écrire sur la branche cible.
+
+Le bouton à cliquer est encadré en rouge.
+
+</div>
+
 ### Étape 2 : Relire une Merge Request (relecteur)
 
 **À faire :** dans GitLab, ouvrez *Merge requests*, puis la MR de votre collègue (son prénom est dans le titre) et l'onglet *Changes*. Vérifiez :
@@ -451,11 +464,23 @@ Vous jouez maintenant **deux rôles**, sur deux MR différentes :
 * le titre et le message de commit respectent la convention ;
 * le code correspond à ce qui est demandé.
 
+**Écran du relecteur :** la liste *Merge requests* du projet. Ouvrez la MR dont le titre porte le prénom de votre collègue.
+
+![Écran du relecteur : la liste des Merge Requests ouvertes, avec la MR de Léa encadrée](img/atelier01-20-relecteur-liste-mr.png)
+
 **À faire :** demandez une correction à l'auteur.
 
 1. Survolez la ligne `@GetMapping("/api/version")` : une icône de commentaire apparaît à côté de son numéro. Cliquez dessus.
 2. Écrivez votre demande, par exemple : « Peux-tu ajouter une ligne de Javadoc au-dessus de la méthode, pour expliquer à quoi sert ce point d'entrée ? »
 3. Cliquez sur *Add comment now* (*Start a review* sert à regrouper plusieurs commentaires, envoyés ensuite par *Submit review*).
+
+**Écran du relecteur, point 1 :** l'icône de commentaire n'apparaît qu'au survol de la ligne, à gauche de son numéro.
+
+![Écran du relecteur : au survol de la ligne @GetMapping, l'icône de commentaire apparaît à gauche du numéro 26](img/atelier01-21-relecteur-icone-commentaire.png)
+
+**Écran du relecteur, points 2 et 3 :** la zone de saisie s'ouvre sous la ligne. *Add comment now* publie tout de suite le commentaire.
+
+![Écran du relecteur : le commentaire est saisi sous la ligne 26, le bouton Add comment now est encadré](img/atelier01-22-relecteur-saisie-commentaire.png)
 
 Vous ne modifiez pas le code vous-même : c'est à l'auteur de le faire. Votre commentaire doit apparaître sous la ligne :
 
@@ -517,6 +542,12 @@ Choisir le fichier, enregistrer, envoyer. Faut-il encore nommer la branche pour 
 
 Rechargez votre MR dans GitLab, répondez au commentaire, puis cliquez sur *Resolve thread*.
 
+**Écran de l'auteur :** dans l'onglet *Overview* de **votre** MR, le commentaire du relecteur apparaît avec la ligne concernée. Cliquez dans la zone *Reply…* sous le commentaire, écrivez votre réponse, cochez *Resolve thread*, puis cliquez sur *Add comment now* : la réponse est publiée et le fil est résolu en une seule fois.
+
+![Écran de l'auteur : réponse au commentaire de Hugo, case Resolve thread cochée et bouton Add comment now encadrés](img/atelier01-23-auteur-reponse-resolution.png)
+
+Attention à ne pas écrire dans la grande zone de commentaire du bas de la page : elle crée un **nouveau** commentaire, hors du fil de discussion.
+
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
@@ -541,9 +572,34 @@ Rechargez votre MR dans GitLab, répondez au commentaire, puis cliquez sur *Reso
 3. Dans l'onglet *Overview*, le fil de discussion est résolu (*Resolved*).
 4. Si tout est correct, cliquez sur *Approve*. Sinon, ajoutez un commentaire et attendez la nouvelle correction.
 
+**Écran du relecteur, point 1 :** l'onglet *Commits* liste les 2 commits de l'auteur, le plus récent en haut.
+
+![Écran du relecteur : onglet Commits de la MR de Léa, avec les commits feat(api) et docs(api)](img/atelier01-24-relecteur-commits.png)
+
+**Écran du relecteur, point 2 :** dans l'onglet *Changes*, la ligne de Javadoc est ajoutée juste au-dessus de `@GetMapping`.
+
+![Écran du relecteur : onglet Changes, la ligne /** … */ ajoutée au-dessus de @GetMapping est encadrée](img/atelier01-25-relecteur-changes-javadoc.png)
+
+**Écran du relecteur, point 4 :** le bouton *Approve* est en haut de l'onglet *Overview*. *Approval is optional* signifie qu'ici GitLab n'exige pas d'approbation pour fusionner : c'est l'équipe qui en fait sa règle.
+
+![Écran du relecteur : le bouton Approve, encadré, en haut de l'onglet Overview](img/atelier01-26-relecteur-approuver.png)
+
 Le formateur fusionnera une MR en démonstration.
 
 ![MR de Hugo approuvée par Léa : « Approved by you »](img/atelier01-15-gitlab-mr-approuvee.png)
+
+<details class="example" markdown>
+<summary><strong>Écran du formateur : la fusion</strong></summary>
+
+Un stagiaire (rôle *Developer*) ne voit pas de bouton *Merge* : la branche cible est protégée, seuls ceux qui ont le droit d'y écrire peuvent fusionner (« *Ready to merge by members who can write to the target branch* »). Le formateur, lui, voit le bouton *Merge*. La case *Delete source branch* supprime la branche de fonctionnalité après la fusion.
+
+![Écran du formateur : MR approuvée, case Delete source branch cochée, bouton Merge encadré](img/atelier01-27-formateur-fusion.png)
+
+Après la fusion, la MR passe à l'état *Merged* : le commit de fusion est ajouté à `pratique-2.1-depart` et la branche `feature/version-lea` est supprimée.
+
+![Écran du formateur : MR à l'état Merged, « Merged by Formateur », branche source supprimée](img/atelier01-28-mr-fusionnee.png)
+
+</details>
 
 <div class="admonition info" markdown>
 <p class="admonition-title"><strong>Git et intégration continue</strong></p>
