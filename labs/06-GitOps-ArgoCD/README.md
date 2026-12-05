@@ -113,6 +113,15 @@ kubectl wait deployment --all -n argocd --for=condition=Available --timeout=300s
 kubectl get pods -n argocd
 ```
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Tous les pods sont `Running`. Vos noms de pods et vos âges sont différents.
+
+![Terminal bootstrap : les six Deployments d'Argo CD disponibles, puis ses sept pods Running](img/atelier06-argocd-pods.png)
+
+</details>
+
 ### Étape 2 : Ouvrir l'accès
 
 **À faire :** exposez le serveur Argo CD sur le port `30443` des nœuds.
@@ -142,6 +151,13 @@ echo "$MDP"
 ```
 
 Résultat attendu : `'admin:login' logged in successfully`.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Terminal bootstrap : Service argocd-server en NodePort 443:30443, puis connexion du CLI réussie](img/atelier06-argocd-acces.png)
+
+</details>
 
 Ouvrez aussi l'interface dans votre navigateur : `https://<IP publique d'un nœud>:30443`, identifiant `admin` (acceptez l'avertissement de certificat). Les IP publiques s'affichent avec la commande de l'annexe « Ouvrir une application du cluster dans votre navigateur » de l'Atelier 00. Gardez la page ouverte.
 
@@ -236,6 +252,15 @@ git pull --rebase
 git push
 ```
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Seul votre dossier `envs/<prenom>` est dans le commit (`1 file changed`).
+
+![Terminal bootstrap : commit env(lea), git pull --rebase à jour, puis push sur main du dépôt gitops](img/atelier06-gitops-push.png)
+
+</details>
+
 ### Étape 2 : Connecter le dépôt à Argo CD
 
 Le dépôt est privé : Argo CD a besoin de vos accès en lecture.
@@ -252,6 +277,13 @@ argocd repo add "$GITLAB_URL/padel365/gitops.git" --username <votre identifiant 
 # La colonne STATUS doit afficher Successful
 argocd repo list
 ```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Terminal bootstrap : dépôt gitops ajouté à Argo CD, statut Successful](img/atelier06-repo-list.png)
+
+</details>
 
 ### Étape 3 : Créer l'application
 
@@ -385,6 +417,15 @@ Dans l'interface web, ouvrez la tuile `padel365-<prenom>` : l'arbre relie chaque
 
 </details>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Le même résultat dans le terminal :
+
+![Terminal bootstrap : synchronisation réussie, application Synced et Healthy, quatre pods Running, puis /api/version](img/atelier06-sync-sain.png)
+
+</details>
+
 <details class="tip" markdown>
 <summary><strong>Indice : l'application reste <code>Progressing</code> ou <code>Degraded</code></strong></summary>
 
@@ -431,6 +472,15 @@ Une sous-commande de `kubectl` change le nombre de répliques d'un Deployment.
 
 </div>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Dans le `diff`, la ligne `<` est le cluster, la ligne `>` est Git.
+
+![Terminal bootstrap : API passée à 5 répliques, application OutOfSync, le diff montre replicas 5 dans le cluster et 2 dans Git](img/atelier06-derive.png)
+
+</details>
+
 ### Étape 2 : Activer l'automatisation
 
 **À faire :** activez la synchronisation automatique, **avec** réparation des dérives et suppression de ce qui disparaît de Git. Observez le nombre de répliques, puis supprimez le Deployment du frontend et regardez-le revenir.
@@ -456,6 +506,15 @@ La même chose s'écrit dans `application.yaml`, sous `spec.syncPolicy.automated
 2. Un collègue veut corriger la production en urgence avec `kubectl edit`. Que va-t-il se passer ? Que doit-il faire à la place ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+L'âge du Deployment `padel365-web` (15 s) montre qu'il vient d'être recréé par Argo CD.
+
+![Terminal bootstrap : automatisation activée, l'API revient à 2 répliques, le frontend supprimé est recréé en quelques secondes](img/atelier06-self-heal.png)
+
+</details>
 
 ---
 
@@ -488,6 +547,13 @@ La même chose s'écrit dans `application.yaml`, sous `spec.syncPolicy.automated
 
 Le champ `commit` de `/api/version` doit avoir changé (`1.4.1`) ; le champ `version` vient du code de l'API et reste `1.4.0`.
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Terminal bootstrap : commit deploy(lea) 1.4.1 poussé, application Synced et Healthy, /api/version indique le commit 1.4.1, historique à deux déploiements](img/atelier06-deploy-141.png)
+
+</details>
+
 ### Étape 2 : Revenir en arrière
 
 La version 1.4.1 pose problème : revenez à la précédente.
@@ -509,6 +575,15 @@ Vu à l'Atelier 01 et dans le cours : une commande crée le commit inverse. `git
 3. Dans le `Jenkinsfile` de Padel365, l'étape « Déployer (GitOps) » n'utilise ni `kubectl` ni `helm`. Que fait-elle, et quel avantage de sécurité en tirez-vous ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Le retour arrière est un **nouveau** déploiement (ID 2) : l'historique garde la trace du 1.4.1.
+
+![Terminal bootstrap : git revert du commit 1.4.1, push, /api/version revenu à 1.4.0, troisième entrée dans l'historique, rollback refusé car l'automatisation est active](img/atelier06-revert.png)
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro</strong></summary>

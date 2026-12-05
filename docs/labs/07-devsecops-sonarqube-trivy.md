@@ -219,6 +219,10 @@ org.apache.commons:commons-text (app.jar)   CVE-2022-42889   CRITICAL   fixed   
 
 La liste peut contenir d'autres failles : la base de Trivy s'enrichit chaque jour.
 
+Dans le terminal, le rapport complet et le code retour :
+
+![Terminal bootstrap : trivy image trouve CVE-2022-42889, CRITICAL, commons-text 1.9 corrigée en 1.10.0 ; echo $? affiche 1](img/atelier07-scan-avant.png)
+
 </details>
 
 ### Étape 2 : Corriger
@@ -250,6 +254,15 @@ Si elles ne concernent pas `commons-text`, elles ont été publiées depuis la p
 
 </details>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+La même commande renvoie maintenant `0` : dans un pipeline, l'étape passerait.
+
+![Terminal bootstrap : pom.xml passé en 1.10.0, image reconstruite, trivy ne trouve plus rien dans app.jar ; echo $? affiche 0](img/atelier07-scan-apres.png)
+
+</details>
+
 ### Étape 3 : Chercher des secrets oubliés
 
 **À faire :** avec Trivy, cherchez cette fois des **secrets** dans tout le dépôt, hors ligne, en échouant si vous en trouvez. Vérifiez que votre commande fonctionne vraiment : créez un fichier contenant une fausse clé, relancez, puis supprimez-le.
@@ -265,6 +278,15 @@ Si elles ne concernent pas `commons-text`, elles ont été publiées depuis la p
 <summary><strong>Indice : une fausse clé détectable</strong></summary>
 
 Une clé d'accès AWS : `AKIA` suivi de 16 majuscules ou chiffres (les exemples publics connus sont ignorés par Trivy : inventez-la).
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Trivy masque la valeur de la clé (`****`) : le rapport lui-même ne doit pas diffuser le secret. N'oubliez pas de supprimer le fichier.
+
+![Terminal bootstrap : dépôt sans secret, code 0 ; avec un fichier fuite.txt contenant une fausse clé AWS, Trivy la signale en CRITICAL, code 1](img/atelier07-secrets.png)
 
 </details>
 
@@ -295,6 +317,15 @@ Toujours `trivy image`, avec `--format` et `-o`.
 <summary><strong>Indice : interroger</strong></summary>
 
 Les composants sont dans le tableau `.components`. `length` compte ; `select(.name=="…")` filtre ; `.version` lit la version.
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Le nombre de composants peut varier légèrement selon l'image.
+
+![Terminal bootstrap : SBOM CycloneDX généré, 169 composants, commons-text en version 1.10.0](img/atelier07-sbom.png)
 
 </details>
 
@@ -337,6 +368,15 @@ Par défaut, Cosign inscrit chaque signature dans un journal **public et défini
 
 </div>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Votre empreinte `sha256:…` est différente. Gardez `$REF` : c'est elle que vous vérifierez.
+
+![Terminal bootstrap : image publiée, référence par empreinte sha256, clés Cosign créées, image signée et SBOM attaché](img/atelier07-signer.png)
+
+</details>
+
 ### Étape 3 : Vérifier
 
 **À faire :** vérifiez la signature de `$REF` avec la clé **publique**. Comme il n'y a pas de journal public, ajoutez `--insecure-ignore-tlog=true`.
@@ -365,6 +405,15 @@ Par défaut, Cosign inscrit chaque signature dans un journal **public et défini
 3. Une nouvelle faille touche une bibliothèque. Comment savoir en une minute quelles images de l'entreprise sont concernées ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Le tag `secu-<prenom>` désigne maintenant l'image de l'attaquant (nouvelle empreinte, non signée) : Cosign la refuse. L'empreinte d'origine reste signée et vérifiable.
+
+![Terminal bootstrap : signature vérifiée par l'empreinte ; après remplacement de l'image derrière le même tag, la vérification par le tag échoue (no signatures found, code 10) et celle par l'empreinte d'origine réussit (code 0)](img/atelier07-verifier-attaque.png)
+
+</details>
 
 ---
 

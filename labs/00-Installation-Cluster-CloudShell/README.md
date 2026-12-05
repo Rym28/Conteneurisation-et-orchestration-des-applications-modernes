@@ -149,11 +149,30 @@ L'usine (GitLab, Jenkins, SonarQube) est créée par le formateur et partagée p
 
 Vous êtes connecté quand votre avatar s'affiche dans GitLab et que le projet `padel365/padel365` s'ouvre.
 
+![GitLab connecté : l'avatar en haut à droite et le projet padel365/padel365 ouvert, encadrés](img/atelier00-gitlab-connecte.png)
+
 **À faire :** créez votre jeton d'accès GitLab. Git, sur `bootstrap`, l'utilise à la place de votre mot de passe.
 
 1. GitLab → votre avatar → *Edit profile* → *Access* → *Personal access tokens* → *Generate token* → *Legacy token* ;
 2. nom `formation`, portées `read_repository`, `write_repository`, `read_registry` et `write_registry`, puis *Generate token* ;
 3. copiez le jeton tout de suite : GitLab ne l'affichera plus. Gardez-le pour toute la formation, sans jamais l'écrire dans un fichier du dépôt.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+**Point 1 :** sur la page *Personal access tokens*, le bouton *Generate token* ouvre un menu ; choisissez *Legacy token*.
+
+![Page Personal access tokens : le bouton Generate token et l'entrée Legacy token du menu, encadrés](img/atelier00-gitlab-jeton-menu.png)
+
+**Point 2 :** le nom du jeton. La date d'expiration proposée par défaut convient.
+
+![Formulaire Generate legacy token : le champ Token name rempli avec formation, encadré](img/atelier00-gitlab-jeton-nom.png)
+
+Plus bas, les quatre portées cochées, puis le bouton *Generate token*.
+
+![Les portées read_repository, read_registry, write_repository et write_registry cochées, et le bouton Generate token, encadrés](img/atelier00-gitlab-jeton-portees.png)
+
+</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : vous ne parvenez pas à vous connecter</strong></summary>
