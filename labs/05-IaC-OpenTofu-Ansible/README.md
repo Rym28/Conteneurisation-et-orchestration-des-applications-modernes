@@ -393,6 +393,17 @@ printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
 
 </div>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+`fmt` n'affiche rien quand le code est déjà bien mis en forme. Vos IP et identifiants sont différents.
+
+![Terminal bootstrap : fmt, init, validate, puis le plan : 9 ressources à créer, IP connues après l'application](img/atelier05-init-plan.png)
+
+![Terminal bootstrap : apply du plan enregistré, 9 ressources créées, puis la sortie ips](img/atelier05-apply.png)
+
+</details>
+
 ### Étape 3 : Prouver l'idempotence
 
 **À faire :** montrez, par deux plans **sans rien appliquer**, que relancer ne change rien, et que passer à 3 machines ne touche pas aux deux existantes. Affichez ensuite la liste des ressources connues de l'état.
@@ -403,6 +414,15 @@ printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
 La dernière ligne du plan : `No changes` ou `Plan: … to add`. Pour l'état : `tofu state --help`.
 
 Le plan affiche `Changes to Outputs` sans aucune ressource à changer ? Vos machines ont été arrêtées puis redémarrées (fin de session du Learner Lab) : AWS leur a donné de **nouvelles IP publiques**, que l'état ne connaît pas encore. `tofu apply -refresh-only -var-file=formation.tfvars` met l'état et la sortie `ips` à jour sans rien modifier dans AWS.
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Le premier plan ne change rien ; le second n'**ajoute** que `aws_instance.node[2]` et ne touche pas aux deux machines existantes.
+
+![Terminal bootstrap : plan sans changement, plan à 3 machines qui n'ajoute que node[2], puis la liste des ressources de l'état](img/atelier05-idempotence.png)
 
 </details>
 
@@ -424,6 +444,13 @@ aws ec2 describe-instances --region us-east-1 \
 2. Que contient `terraform.tfstate` (`jq -c keys terraform.tfstate`) ? Pourquoi est-il chiffré ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Terminal bootstrap : tableau AWS des deux machines avec le centre de coût CC-1042, puis les clés du fichier d'état chiffré](img/atelier05-etiquettes-etat.png)
+
+</details>
 
 ---
 
@@ -459,6 +486,13 @@ Le module s'appelle `ping` : `ansible <groupe> -m <module>`. Avant, indiquez vot
 <summary><strong>Indice : UNREACHABLE</strong></summary>
 
 Machine qui démarre (attendez une minute), clé non exportée, `cidr_admin` faux au moment de l'`apply`, ou IP périmées après un redémarrage du Learner Lab (voir l'indice « que regarder ? » de l'exercice 2, puis régénérez l'inventaire).
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Terminal bootstrap : inventaire généré depuis la sortie OpenTofu, puis ping des deux machines : SUCCESS et pong](img/atelier05-inventaire-ping.png)
 
 </details>
 
@@ -586,6 +620,15 @@ Dans le module : `"{{ item.regexp }}"` et `"{{ item.line }}"`.
 
 </div>
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Capture du playbook complet (étapes 2 et 3). Première passe : tout est `changed` (en jaune) et le handler redémarre SSH. Seconde passe : tout est `ok` (en vert), `changed=0`, et le handler ne s'exécute pas.
+
+![Terminal bootstrap : première application, changed=5 et handler exécuté ; seconde application, changed=0](img/atelier05-playbook-deux-passes.png)
+
+</details>
+
 ### Étape 4 : Prévoir avant d'agir
 
 **À faire :** ajoutez le paquet `tree` au playbook et montrez ce qui **changerait**, sans l'installer. Puis connectez-vous à une machine avec **votre** compte.
@@ -601,6 +644,15 @@ Deux options d'`ansible-playbook`, vues en cours : simuler, et montrer les diff�
 <summary><strong>Indice : se connecter</strong></summary>
 
 `ssh -i <clé privée> <prenom>@<IP>`. L'IP est dans votre inventaire.
+
+</details>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Rien n'est installé : `--check` simule, `--diff` montre l'écart. Votre compte appartient au groupe `sudo`.
+
+![Terminal bootstrap : simulation avec --check --diff, tree serait installé (changed=1), puis connexion avec le compte lea, membre du groupe sudo](img/atelier05-check-diff-ssh.png)
 
 </details>
 
@@ -623,6 +675,15 @@ Elle prend le même `-var-file` que le plan, et demande `yes`.
 1. Comment OpenTofu sait-il quoi détruire, sans toucher à `bootstrap` ni au cluster ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+`tofu state list` n'affiche plus rien : l'état est vide.
+
+![Terminal bootstrap : destroy, 9 ressources détruites, puis tofu state list qui n'affiche plus rien](img/atelier05-destroy.png)
+
+</details>
 
 ---
 

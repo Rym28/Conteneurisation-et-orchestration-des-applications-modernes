@@ -183,7 +183,7 @@ grep -n -A3 "actuator" api/pom.xml
 
 1. Quels points d'accès `/actuator/…` la configuration rend-elle visibles ?
 2. Quelle étiquette est ajoutée à **toutes** les métriques ? À quoi servira-t-elle dans les requêtes ?
-3. Quel compteur le code de `MatchService` déclare-t-il ? Quand est-il incrémenté ?
+3. Le code déclare un compteur métier : quel est son nom (le texte entre guillemets après `Counter.builder`) ? C'est ce nom que vous chercherez dans Prometheus.
 
 </div>
 
@@ -191,21 +191,30 @@ grep -n -A3 "actuator" api/pom.xml
 
 `/actuator/prometheus` est déclaré, mais rien ne le produit : il manque la bibliothèque qui écrit les métriques au format texte de Prometheus.
 
-**À faire :** ouvrez `api/pom.xml` dans l'éditeur.
+`api/pom.xml` est la liste des bibliothèques de l'API : Maven les télécharge pendant la construction de l'image. Le bloc à ajouter est fourni par l'équipe de développement :
+
+```xml
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-prometheus</artifactId>
+    </dependency>
+```
+
+**À faire :** ouvrez `api/pom.xml`, collez ce bloc juste **avant** la ligne `</dependencies>` (vers la fin du fichier), enregistrez et quittez.
 
 **Terminal `bootstrap`**
 
 ```bash
 # Ouvre le pom.xml de l'API dans l'éditeur nano
 nano api/pom.xml
+# Vérifie l'ajout : le bloc doit apparaître juste avant </dependencies>
+grep -n -B2 -A2 "micrometer-registry-prometheus" api/pom.xml
 ```
 
-Ajoutez, parmi les dépendances, le registre Prometheus de Micrometer : groupe `io.micrometer`, artefact `micrometer-registry-prometheus`.
-
 <details class="tip" markdown>
-<summary><strong>Indice : la forme d'une dépendance</strong></summary>
+<summary><strong>Indice : se déplacer dans nano</strong></summary>
 
-Copiez un bloc `<dependency>` existant et changez `groupId` et `artifactId`.
+`Ctrl+W` puis `</dependencies>` place le curseur sur la ligne ; collez au-dessus avec un clic droit (ou `Ctrl+Maj+V`).
 
 </details>
 

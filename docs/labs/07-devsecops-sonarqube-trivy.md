@@ -223,12 +223,23 @@ La liste peut contenir d'autres failles : la base de Trivy s'enrichit chaque jou
 
 ### Étape 2 : Corriger
 
-**À faire :** corrigez la cause, reconstruisez l'image sous le même nom, et prouvez que votre commande renvoie maintenant `0`.
+La correction revient à l'équipe de développement : passer `commons-text` de la version `1.9` à la version `1.10.0`, celle que donne la colonne *Fixed Version* du rapport. Elle est fournie, en une commande.
+
+**Terminal `bootstrap`**
+
+```bash
+# Monte commons-text en 1.10.0 dans le fichier des dépendances de l'API
+sed -i 's#<version>1.9</version>#<version>1.10.0</version>#' api/pom.xml
+# Vérifie : la ligne sous commons-text doit indiquer 1.10.0
+grep -n -A1 "commons-text" api/pom.xml
+```
+
+**À faire :** reconstruisez l'image sous le même nom, relancez votre commande de l'étape 1 et prouvez qu'elle renvoie maintenant `0`.
 
 <details class="tip" markdown>
-<summary><strong>Indice : où corriger ?</strong></summary>
+<summary><strong>Indice : reconstruire</strong></summary>
 
-La bibliothèque est déclarée dans `api/pom.xml`. La colonne *Fixed Version* du rapport donne la version à viser.
+La commande `docker build` du début de l'atelier (étape 0), avec le même `$IMAGE` : Docker remplace l'ancienne image.
 
 </details>
 

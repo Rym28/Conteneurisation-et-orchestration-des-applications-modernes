@@ -116,6 +116,15 @@ echo "SonarQube : $SONAR_URL"
 
 Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`, puis trois adresses en `sslip.io`. Gardez-les : vous les ouvrez à l'étape 4.
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Les trois nœuds sont `Ready`. Vos adresses sont différentes : elles contiennent les adresses IP de l'usine de votre session.
+
+![Terminal bootstrap : les trois nœuds Ready, puis les adresses GitLab, Jenkins et SonarQube en sslip.io](img/atelier00-verification-bootstrap.png)
+
+</details>
+
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 

@@ -235,12 +235,33 @@ Dans Jenkins, suivez le nouveau build : les étapes `Outils`, `Build` et `Tests`
 
 ### Étape 2 : Casser un test, puis le réparer
 
-**À faire :** introduisez une régression : dans `api/src/test/java/fr/padel365/match/ScoreTest.java`, faites attendre au test `victoire_en_deux_sets` la victoire de l'équipe B. Committez, poussez et observez.
+Vous allez simuler l'erreur d'un développeur : un test qui attend un mauvais résultat. La modification du code de test est fournie, elle tient en une commande.
+
+**À faire :** introduisez la régression, vérifiez-la avec `git diff`, puis committez, poussez et observez le pipeline.
+
+**Terminal `bootstrap`**
+
+```bash
+# Fait attendre au test « victoire_en_deux_sets » la victoire de l'équipe B au lieu de A
+sed -i '/"6-4 6-3"/s/Equipe.A/Equipe.B/' api/src/test/java/fr/padel365/match/ScoreTest.java
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu de <code>git diff</code></strong></summary>
+
+Une seule ligne change, une seule lettre aussi :
+
+```diff
+-        assertThat(Score.lire("6-4 6-3").gagnant()).isEqualTo(Equipe.A);
++        assertThat(Score.lire("6-4 6-3").gagnant()).isEqualTo(Equipe.B);
+```
+
+</details>
 
 <details class="tip" markdown>
-<summary><strong>Indice : où modifier ?</strong></summary>
+<summary><strong>Indice : committer et pousser</strong></summary>
 
-Cherchez le nom du test avec `Ctrl+W` dans `nano` : une seule lettre change.
+Mêmes commandes qu'à l'Atelier 01 ; un message de type `test:` convient.
 
 </details>
 
