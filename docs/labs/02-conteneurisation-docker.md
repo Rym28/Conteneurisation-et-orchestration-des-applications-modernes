@@ -1,8 +1,9 @@
 # Atelier 02 : Conteneuriser Padel365 avec Docker
 
 ### Objectifs Pédagogiques :
-* **Comparer** une image construite en une étape et une image **multi-stage**, en taille, en contenu et en utilisateur d'exécution.
-* **Écrire** le Dockerfile multi-stage de l'API à partir d'une liste de spécifications, et **exploiter le cache** de construction.
+* **Lire un Dockerfile** et relier chaque instruction à la fiche de l'application (ce qu'il faut pour construire, pour exécuter, le port, la commande).
+* **Écrire** le Dockerfile **multi-stage** de l'API à partir d'un squelette, et comparer les deux images en taille, en contenu et en utilisateur d'exécution.
+* **Exploiter le cache** de construction.
 * **Décrire** l'application complète (base, API, frontend) dans un fichier `compose.yaml` et la **lancer** en une commande.
 * **Distinguer** la couche d'écriture d'un conteneur, perdue à sa suppression, d'un **volume**, qui conserve les données.
 
@@ -37,7 +38,8 @@ compose.yaml ── web  (React + Nginx, port 8080) ──/api──> api (Sprin
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
-* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
+* **C'est vous qui écrivez.** Une liste vous dit ce qu'il faut obtenir ; à vous de trouver comment. Une commande n'est donnée qu'**à sa première apparition**, expliquée : ensuite, retrouvez-la (dans cet énoncé, le cours, ou avec `--help`).
+* Les encadrés **« Indice »** donnent une **piste** (une option, une page d'aide, une question à se poser), jamais la réponse. Cherchez d'abord.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes.
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
@@ -80,7 +82,7 @@ git switch pratique-3.1-depart
 ls -a api
 ```
 
-Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe. Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le vrai Dockerfile reste à écrire.
+Git demande votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe. Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le Dockerfile multi-stage reste à écrire.
 
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
@@ -100,21 +102,73 @@ cd ~ && rm -rf ~/padel365
 
 ---
 
-## Exercice 1 : Du Dockerfile naïf au Dockerfile multi-stage
+## Exercice 1 : Écrire le Dockerfile de l'API
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* Une image construite en **une seule étape** embarque tout ce qui a servi à la construire : compilateur, sources, cache Maven.
-* Le **multi-stage** sépare la construction de l'exécution : seule l'application part en production, dans une image plus petite, moins exposée, et lancée sans les droits root.
+* Un Dockerfile ne s'invente pas : il **traduit** en instructions ce que l'équipe de développement fait pour construire, puis lancer l'application.
+* **Construire** une application et l'**exécuter** demandent des outils différents : une image de production n'embarque que ce qui sert à l'exécution.
+* Le **multi-stage** fait les deux dans un seul Dockerfile : une étape construit, l'étape finale ne garde que le résultat.
 
 </div>
 
-### Étape 1 : Construire le contre-exemple, en arrière-plan
+### Étape 1 : Comprendre l'application
 
-`api/Dockerfile.simple` construit l'API en une seule étape. Sa construction prend plusieurs minutes (Maven télécharge ses dépendances) : lancez-la en arrière-plan et passez à l'étape 2 pendant ce temps.
+Pas besoin de savoir programmer en Java : voici ce qu'il faut savoir de l'API pour la mettre en conteneur.
 
-**À faire :** lisez le contre-exemple, puis lancez sa construction en arrière-plan.
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Comprendre l'application</strong></p>
+
+```text
+ CE QUE L'ÉQUIPE ÉCRIT          CE QUI LE FABRIQUE         CE QUI EST LIVRÉ          CE QUI LE FAIT TOURNER
+ code source (.java)  ───────►  Maven + JDK      ───────►  padel365-api.jar  ──────► JRE  (java -jar …)
+ + pom.xml                      télécharge les             un seul fichier           l'API écoute
+   (liste des bibliothèques)    bibliothèques, compile     qui contient tout         sur le port 8080
+```
+
+| Mot | Ce que c'est | Un équivalent que vous connaissez peut-être |
+| :--- | :--- | :--- |
+| **Code source** | Le programme tel que l'écrit le développeur : du texte, que la machine ne sait pas exécuter tel quel | Un programme C avant compilation |
+| **Maven** | L'outil qui **fabrique** le programme : il télécharge les bibliothèques listées dans `pom.xml`, puis compile | `make` et `apt` réunis ; `pom.xml` joue le rôle d'un `requirements.txt` ou d'un `package.json` |
+| **JDK** | Le kit de fabrication Java (compilateur compris) : sert **seulement à construire** | Le paquet `build-essential` |
+| **JAR** | Le programme fabriqué, en **un seul fichier** qui contient tout, bibliothèques comprises | Un binaire Go, ou une archive `.zip` exécutable |
+| **JRE** | Le moteur qui **exécute** un JAR, sans de quoi le fabriquer : plus léger que le JDK | `python3` pour un script Python |
+| **Spring Boot** | Le serveur web est **à l'intérieur** du JAR : rien d'autre à installer | Un service qui écoute tout seul sur son port |
+
+En une image : **Maven et le JDK sont la cuisine, le JAR est le plat, le JRE est le micro-ondes.** On cuisine dans la cuisine ; on ne livre au client que le plat et le micro-ondes.
+
+</div>
+
+L'équipe de développement vous transmet la fiche de son API.
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Fiche de l'application : API Padel365</strong></p>
+
+| Question | Réponse de l'équipe de développement |
+| :--- | :--- |
+| Pour **construire** | Java 21 (JDK) et Maven 3.9 |
+| Commande de construction, dans le dossier `api` | `mvn -B -q package -DskipTests` (`-DskipTests` : sans lancer les tests) |
+| Fichier produit | `target/padel365-api.jar` |
+| Pour **exécuter** | Java 21 seulement : un JRE suffit |
+| Commande de lancement | `java -jar padel365-api.jar` |
+| Port d'écoute | `8080` |
+
+</div>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans la fiche, qu'est-ce qui sert **seulement à construire** ? Qu'est-ce qui sert **à exécuter** ?
+2. Un serveur de production a-t-il besoin de Maven ? Du JDK ?
+
+</div>
+
+### Étape 2 : Lire et construire un premier Dockerfile
+
+L'équipe a déjà écrit un premier Dockerfile, `api/Dockerfile.simple`, en **une seule étape** : il construit l'application et la lance dans la même image.
+
+**À faire :** affichez-le, puis lancez sa construction **en arrière-plan** : elle prend plusieurs minutes (Maven télécharge les bibliothèques). Vous lirez le fichier pendant ce temps.
 
 **Terminal `bootstrap`**
 
@@ -122,127 +176,152 @@ cd ~ && rm -rf ~/padel365
 # Affiche le Dockerfile en une seule étape
 cat api/Dockerfile.simple
 # Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log
+#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker
 docker build -f api/Dockerfile.simple -t padel365/api:simple api > /tmp/simple.log 2>&1 &
 ```
 
-### Étape 2 : Écrire le Dockerfile multi-stage
+Chaque ligne du Dockerfile traduit une ligne de la fiche :
 
-**À faire :** créez `api/.dockerignore`, qui exclut du **contexte de construction** ce que Docker n'a pas à recevoir.
+| Ligne du Dockerfile | Ce qu'elle fait | Ligne de la fiche |
+| :--- | :--- | :--- |
+| `FROM maven:3.9-eclipse-temurin-21` | part d'une image officielle qui contient Maven 3.9 et le JDK 21 | « Pour construire » |
+| `WORKDIR /src` | travaille dans le dossier `/src` de l'image (créé s'il n'existe pas) | |
+| `COPY . .` | copie tout le dossier `api` dans `/src` | |
+| `RUN mvn -B -q package -DskipTests` | exécute la construction **une fois, pendant `docker build`** : le JAR est enregistré dans l'image | « Commande de construction » |
+| `EXPOSE 8080` | documente le port d'écoute | « Port d'écoute » |
+| `CMD ["java", "-jar", "target/padel365-api.jar"]` | la commande que lancera **chaque conteneur** au démarrage | « Commande de lancement » |
 
-**Terminal `bootstrap`**
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-```bash
-# Crée le fichier api/.dockerignore (une exclusion par ligne)
-cat > api/.dockerignore <<'EOF'
-target/
-.git
-.idea
-*.iml
-.vscode
-.env
-Dockerfile*
-EOF
-```
+1. Quelle différence entre `RUN` et `CMD` : quand chacune s'exécute-t-elle ?
+2. D'après la fiche, quelles lignes de ce Dockerfile ne servent qu'à **construire** ? Seront-elles utiles quand l'application tournera en production ?
 
-**À faire :** créez `api/Dockerfile` en respectant les spécifications ci-dessous.
+</div>
 
-**Terminal `bootstrap`**
+### Étape 3 : Écrire le Dockerfile multi-stage
 
-```bash
-# Ouvre un fichier vide api/Dockerfile dans l'éditeur
-nano api/Dockerfile
-```
+Le multi-stage met **deux** étapes dans un seul Dockerfile : la première construit le JAR (la cuisine), la seconde part d'une image légère et n'y copie que le JAR (le plat).
 
-**Étape `build` (construction)**
+Avant de construire, `docker build` envoie tout le dossier `api` au moteur Docker : c'est le **contexte de construction**. Le fichier `api/.dockerignore` dit ce qu'il ne faut pas envoyer, à raison d'un motif par ligne.
 
-1. Image de base : `maven:3.9-eclipse-temurin-21`, étape nommée `build`.
-2. Répertoire de travail : `/src`.
-3. Copier **d'abord** le seul `pom.xml`, puis télécharger les dépendances : `mvn -B -q dependency:go-offline`.
-4. Copier ensuite le dossier `src`, puis construire sans lancer les tests : `mvn -B -q package -DskipTests`. Le JAR produit est `/src/target/padel365-api.jar`.
+**À faire :** écrivez `api/.dockerignore` (`nano api/.dockerignore`). Il doit exclure :
 
-**Étape finale (exécution)**
-
-5. Image de base : `eclipse-temurin:21-jre-alpine` (un JRE seul, ni JDK ni Maven).
-6. Répertoire de travail : `/app`.
-7. Créer un utilisateur non root d'UID **10001** : `RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app`.
-8. Copier le JAR depuis l'étape `build` sous le nom `app.jar`.
-9. Passer sur l'utilisateur `10001`, exposer le port `8080`.
-10. Déclarer un **contrôle de santé** : toutes les 30 s, avec un délai de 3 s, `wget -qO- http://127.0.0.1:8080/actuator/health`, et l'état `1` (malade) si la commande échoue.
-11. Démarrer l'application au **format exec** (tableau JSON) : `java -XX:MaxRAMPercentage=75 -jar app.jar`.
+* le dossier de sortie de Maven (`target`) ;
+* les métadonnées Git ;
+* les fichiers des éditeurs IntelliJ IDEA (dossier `.idea`, fichiers `*.iml`) et VS Code (dossier `.vscode`) ;
+* le fichier de secrets `.env` ;
+* tous les Dockerfile du dossier.
 
 <details class="tip" markdown>
-<summary><strong>Indice : les instructions utiles</strong></summary>
+<summary><strong>Indice : les motifs</strong></summary>
 
-`FROM … AS build`, `WORKDIR`, `COPY`, `RUN`, `COPY --from=build …`, `USER`, `EXPOSE`, `HEALTHCHECK --interval=… --timeout=… CMD …`, `ENTRYPOINT ["…", "…"]`.
+Un motif s'écrit comme dans un `.gitignore` : un nom (`.idea`), un dossier suivi de `/`, ou un joker `*` qui remplace n'importe quelle suite de caractères.
 
 </details>
 
-<details class="tip" markdown>
-<summary><strong>Indice : le squelette</strong></summary>
+**À faire :** créez `api/Dockerfile` (`nano api/Dockerfile`) : collez-y le squelette ci-dessous. Remplacez chaque `???`, puis remplacez chaque ligne `# À ÉCRIRE` par **une instruction** Docker. Tout ce qui concerne Java est déjà écrit.
 
 ```dockerfile
-FROM ??? AS ???
-WORKDIR ???
-COPY ??? .
-RUN ???            # dépendances
-COPY ??? ???
-RUN ???            # construction
+# --- Étape 1 : construction (la cuisine : Maven + JDK) ---
+FROM ??? AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
 
+# --- Étape 2 : exécution (le plat : JRE + JAR, utilisateur non root) ---
 FROM ???
-WORKDIR ???
+WORKDIR /app
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
-COPY --from=??? ??? app.jar
-USER ???
-EXPOSE ???
-HEALTHCHECK --interval=??? --timeout=???   CMD ??? || exit 1
-ENTRYPOINT ["???", "???", "-jar", "???"]
+# À ÉCRIRE : copier le JAR fabriqué par l'étape « build » dans l'image, sous le nom app.jar
+# À ÉCRIRE : faire tourner la suite sous l'utilisateur d'UID 10001
+# À ÉCRIRE : documenter le port d'écoute de l'application
+HEALTHCHECK --interval=30s --timeout=3s   CMD wget -qO- http://127.0.0.1:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 ```
 
-Le `HEALTHCHECK` permet à Docker, puis à Compose, de savoir si l'API répond : sans lui, `docker compose ps` affiche `Up` au lieu de `Up (healthy)`. Écrivez `127.0.0.1` et non `localhost` : dans une image Alpine, `localhost` peut désigner l'adresse IPv6 `::1`, sur laquelle le serveur n'écoute pas forcément.
+| À compléter | Où trouver la réponse |
+| :--- | :--- |
+| `FROM ???` de la construction | la même image que `Dockerfile.simple` |
+| `FROM ???` de l'exécution | la fiche dit « un JRE suffit » : `eclipse-temurin:21-jre-alpine` (JRE Java 21 seul, sur Alpine Linux, une base légère) |
+| Copier le JAR | la fiche donne le fichier produit ; l'étape `build` travaille dans `/src` : le JAR y est donc à `/src/target/padel365-api.jar` |
+| Changer d'utilisateur | l'UID est sur la ligne `addgroup … adduser` |
+| Documenter le port | la fiche, ligne « Port d'écoute » ; `Dockerfile.simple` le fait déjà |
+
+<details class="tip" markdown>
+<summary><strong>Indice : copier depuis une autre étape</strong></summary>
+
+`COPY` connaît l'option `--from=<nom de l'étape>` : la source est alors cherchée dans cette étape, et non dans votre dossier. Forme : `COPY --from=<nom> <chemin dans l'étape> <nom dans l'image>`. Le nom de l'étape est celui écrit après `AS`.
 
 </details>
 
-### Étape 3 : Construire et comparer
+<details class="tip" markdown>
+<summary><strong>Indice : changer d'utilisateur</strong></summary>
 
-**À faire :** construisez l'image multi-stage, attendez la fin du contre-exemple, puis comparez les deux images.
+L'instruction s'appelle comme l'utilisateur en anglais : `USER`, suivie de l'UID. Écrivez l'UID (un nombre) plutôt que le nom : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root (Atelier 03).
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : à quoi servent les lignes déjà écrites ?</strong></summary>
+
+* `COPY pom.xml .` puis `dependency:go-offline`, **avant** `COPY src` : les bibliothèques sont téléchargées dans une couche à part, gardée en cache tant que `pom.xml` ne change pas. Vous le vérifierez à l'exercice 2.
+* `addgroup … adduser …` crée l'utilisateur `app`, d'UID `10001`.
+* `HEALTHCHECK` demande toutes les 30 secondes à l'API si elle va bien : Docker, puis Compose, affichent alors `healthy`. L'adresse est `127.0.0.1` et non `localhost` : dans une image Alpine, `localhost` peut désigner l'adresse IPv6 `::1`, sur laquelle le serveur n'écoute pas.
+* `-XX:MaxRAMPercentage=75` limite Java à 75 % de la mémoire donnée au conteneur.
+
+</details>
+
+### Étape 4 : Construire et comparer
+
+**À faire :** construisez votre Dockerfile sous le nom `padel365/api:dev`, au premier plan cette fois. La commande est celle de l'étape 2, sans `-f` (le fichier s'appelle `Dockerfile`, le nom par défaut), sans redirection ni `&`.
+
+Si la construction échoue, le message indique la ligne du Dockerfile en cause : corrigez, puis relancez.
+
+**À faire :** attendez la fin de la construction lancée à l'étape 2, puis comparez les deux images.
 
 **Terminal `bootstrap`**
 
 ```bash
-# Construit l'image multi-stage padel365/api:dev (plusieurs minutes la première fois)
-docker build -t padel365/api:dev api
-# Attend la fin de la construction lancée en arrière-plan à l'étape 1
+# Attend la fin de la construction lancée en arrière-plan à l'étape 2
 wait; tail -n 2 /tmp/simple.log
-# Compare la taille des deux images
+# Liste les images du dépôt padel365/api, avec leur taille
 docker images padel365/api
-# Affiche l'utilisateur sous lequel tourne chaque image
+# Lance un conteneur jetable (--rm) de l'image simple, en remplaçant sa commande par id (affiche l'utilisateur)
 docker run --rm --entrypoint id padel365/api:simple
-# Affiche l'utilisateur qui exécute le conteneur
-docker run --rm --entrypoint id padel365/api:dev
-# Liste les couches de l'image multi-stage
-docker history padel365/api:dev
 ```
+
+**À faire :** affichez de la même façon l'utilisateur de l'image `dev`, puis listez les **couches** de l'image `dev`.
+
+<details class="tip" markdown>
+<summary><strong>Indice : lister les couches</strong></summary>
+
+`docker image --help` : une sous-commande retrace l'historique de construction d'une image.
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
 ```text
 REPOSITORY     TAG      SIZE
-padel365/api   dev      415MB
+padel365/api   dev      417MB
 padel365/api   simple   1.13GB
 
 uid=0(root) gid=0(root) groups=0(root)
 uid=10001(app) gid=10001(app) groups=10001(app)
 ```
 
-`docker history` liste les couches de l'image finale : on n'y trouve ni Maven ni les sources, seulement le JRE, l'utilisateur `app` et `app.jar` (environ 63 Mo).
+`docker history` liste les couches de l'image `dev` : ni Maven ni les sources, seulement le JRE, l'utilisateur `app` et `app.jar` (environ 63 Mo).
 
 </details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Quel rapport de taille entre les deux images ? Qu'est-ce qui, dans l'image `simple`, ne sert à rien à l'exécution ?
+1. Quel rapport de taille entre les deux images ? Qu'est-ce que le multi-stage a laissé dans la « cuisine » ?
 2. Sous quel utilisateur tourne chaque image ? Pourquoi est-ce important si l'application est compromise ?
 3. Une image plus petite, qu'est-ce que cela change pour le registre, pour le temps de déploiement sur dix serveurs, et pour la facture ?
 4. Pourquoi `.dockerignore` exclut-il `target/` et `.env` ?
@@ -270,9 +349,16 @@ uid=10001(app) gid=10001(app) groups=10001(app)
 ```bash
 # Modifie un commentaire du code Java (le pom.xml ne change pas)
 sed -i 's|quelle version tourne|quelle version de Padel365 tourne|' api/src/main/java/fr/padel365/version/VersionController.java
-# Reconstruit en mode détaillé et n'affiche que chaque étape suivie de son état
-docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E -A1 "^#[0-9]+ \[(build|stage-1) [0-9]/[0-9]\]" | grep -E "\[|CACHED"
 ```
+
+**À faire :** reconstruisez `padel365/api:dev` en affichant le détail de chaque étape, puis repérez celles qui sont reprises du cache (`CACHED`).
+
+<details class="tip" markdown>
+<summary><strong>Indice : le détail des étapes</strong></summary>
+
+Par défaut, `docker build` résume son affichage. Cherchez dans `docker build --help` l'option qui règle le **type d'affichage** de la progression. La sortie est longue : `2>&1 | grep -E "CACHED|\[build"` n'en garde que l'essentiel.
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -285,21 +371,21 @@ Les étapes `WORKDIR /src`, `COPY pom.xml .` et `RUN mvn -B -q dependency:go-off
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Quelles étapes sont `CACHED` ? Pourquoi `COPY src ./src` est-elle rejouée ?
-2. Avec `Dockerfile.simple` (`COPY . .` avant `mvn package`), que se passerait-il au moindre changement de code ?
+2. Si l'étape `build` copiait tout le dossier d'un coup (`COPY . .`) avant de télécharger les bibliothèques, que se passerait-il au moindre changement de code ?
 3. Qu'est-ce qui forcerait Docker à retélécharger toutes les dépendances Maven ?
 
 </div>
 
 ### Étape 2 : Lancer l'API seule
 
-**À faire :** lancez l'image de l'API seule et constatez qu'elle s'arrête faute de base de données.
+**À faire :** lancez un conteneur jetable de l'image `padel365/api:dev`, nommé `api-seule`, au premier plan, et lisez son journal jusqu'à ce qu'il s'arrête : il ne trouve pas sa base de données.
 
-**Terminal `bootstrap`**
+<details class="tip" markdown>
+<summary><strong>Indice : nommer et lire</strong></summary>
 
-```bash
-# Lance l'API sans base et ne garde que les lignes d'erreur
-docker run --rm --name api-seule padel365/api:dev 2>&1 | grep -E "Connection refused|Application run failed"
-```
+La commande est celle de l'étape 4 de l'exercice 1, sans `--entrypoint`, avec l'option `--name`. Le journal est long : `2>&1 | grep -E "Connection refused|run failed"` en extrait la cause.
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -340,38 +426,7 @@ cat .env.example
 cp .env.example .env
 ```
 
-**À faire :** ajoutez dans `compose.yaml` (`nano compose.yaml`), **entre** le service `db` et la clé `volumes:`, les deux services suivants.
-
-* **`api`**
-    * se construit depuis le dossier `./api` et produit l'image `padel365/api:dev` ;
-    * démarre seulement quand `db` est **en bonne santé** (`condition: service_healthy`) ;
-    * reçoit les variables `SPRING_DATASOURCE_URL` = `jdbc:postgresql://db:5432/padel365`, `SPRING_DATASOURCE_USERNAME` = `postgres`, `SPRING_DATASOURCE_PASSWORD` = `${DB_PASSWORD}` et `GIT_COMMIT` = `${GIT_COMMIT:-local}` ;
-    * publie son port 8080 sur le port **8081** de `bootstrap`.
-* **`web`**
-    * se construit depuis le dossier `./web` et produit l'image `padel365/web:dev` ;
-    * dépend de `api` ;
-    * reçoit la variable `API_URL` = `http://api:8080` ;
-    * publie son port 8080 sur le port **8080** de `bootstrap`.
-
-<details class="tip" markdown>
-<summary><strong>Indice : la syntaxe d'un service</strong></summary>
-
-```yaml
-  nom:
-    build: ./dossier
-    image: depot/nom:tag
-    depends_on:
-      autre: { condition: service_healthy }
-    environment:
-      VARIABLE: valeur
-    ports:
-      - "port_bootstrap:port_conteneur"
-```
-
-</details>
-
-<details class="tip" markdown>
-<summary><strong>Indice : le squelette</strong></summary>
+**À faire :** ouvrez `compose.yaml` (`nano compose.yaml`) et collez le squelette ci-dessous **entre** le service `db` et la clé `volumes:`, en gardant son indentation (deux espaces avant `api:` et `web:`). Remplacez ensuite chaque `???` en suivant les spécifications.
 
 ```yaml
   api:
@@ -379,9 +434,11 @@ cp .env.example .env
     image: ???
     depends_on:
       ???: { condition: ??? }
-    environment:
-      SPRING_DATASOURCE_URL: ???
-      ???: ???
+    environment:          # réglages fournis par l'équipe de développement
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/padel365
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      GIT_COMMIT: ${GIT_COMMIT:-local}
     ports:
       - "???:???"
 
@@ -390,10 +447,33 @@ cp .env.example .env
     image: ???
     depends_on: [???]
     environment:
-      ???: ???
+      API_URL: ???
     ports:
       - "???:???"
 ```
+
+* **`api`**
+    * se construit depuis le dossier `./api` et produit l'image `padel365/api:dev` ;
+    * démarre seulement quand `db` est **en bonne santé** (`condition: service_healthy`) ;
+    * reçoit ses variables d'environnement (déjà écrites : l'adresse de la base, son utilisateur, son mot de passe lu dans `.env`, et le commit Git) ;
+    * publie son port 8080 sur le port **8081** de `bootstrap`.
+* **`web`**
+    * se construit depuis le dossier `./web` et produit l'image `padel365/web:dev` ;
+    * dépend de `api` ;
+    * reçoit la variable `API_URL` : l'adresse de l'API **vue depuis le conteneur `web`**, de la forme `http://<nom du service>:<port dans le conteneur>` ;
+    * publie son port 8080 sur le port **8080** de `bootstrap`.
+
+<details class="tip" markdown>
+<summary><strong>Indice : <code>ports</code> et le nom <code>db</code></strong></summary>
+
+`ports` s'écrit `"port_sur_bootstrap:port_dans_le_conteneur"`. Dans l'URL de la base, l'API désigne PostgreSQL par le **nom du service** (`db`) : Compose crée un réseau où chaque service est joignable par son nom.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : vérifier sans lancer</strong></summary>
+
+`docker compose config` affiche le fichier tel que Compose le comprend, ou l'erreur et sa ligne.
 
 </details>
 
@@ -464,18 +544,14 @@ docker compose up -d
 sleep 20; curl -s localhost:8080/api/matchs | jq length
 ```
 
-**À faire :** recommencez avec l'option `-v`, qui supprime aussi le volume, et comparez.
+**À faire :** recommencez, mais en supprimant cette fois **aussi le volume** de la base, puis recomptez les matchs. Comparez.
 
-**Terminal `bootstrap`**
+<details class="tip" markdown>
+<summary><strong>Indice : supprimer le volume</strong></summary>
 
-```bash
-# Supprime les conteneurs ET le volume de la base
-docker compose down -v
-# Recrée les conteneurs : la base repart de zéro
-docker compose up -d
-# Laisse l'API redémarrer, puis recompte les matchs
-sleep 20; curl -s localhost:8080/api/matchs | jq length
-```
+`docker compose down --help` : une option courte retire aussi les volumes déclarés dans `compose.yaml`.
+
+</details>
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -546,20 +622,14 @@ docker compose config
 
 ### Étape 4 : Nettoyer
 
-**À faire :** arrêtez l'application et supprimez son volume.
-
-**Terminal `bootstrap`**
-
-```bash
-# Supprime les conteneurs, le réseau et le volume de l'application
-docker compose down -v
-```
+**À faire :** arrêtez l'application et supprimez son volume (commande de l'étape 3).
 
 ---
 
 ## À retenir
 
-* Une image **multi-stage** n'embarque que ce qui sert à l'exécution : ici 415 Mo au lieu de 1,13 Go, sans Maven ni sources, et un utilisateur non root.
+* Un Dockerfile **traduit** la fiche de l'application : de quoi la construire, de quoi l'exécuter, son fichier, son port, sa commande.
+* Une image **multi-stage** construit dans une étape (Maven + JDK) et ne livre que le résultat (JRE + JAR) : 417 Mo au lieu de 1,13 Go, sous un utilisateur non root.
 * L'**ordre** du Dockerfile fait le cache : ce qui change rarement (`pom.xml`, dépendances) d'abord, le code ensuite.
 * `.dockerignore` limite le contexte de construction et évite d'envoyer `target/` ou des secrets (`.env`).
 * `compose.yaml` décrit toute l'application ; les services se joignent par leur **nom** sur le réseau que Compose crée.
