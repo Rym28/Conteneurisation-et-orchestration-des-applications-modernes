@@ -11,9 +11,9 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md). Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
 * **Fournis par le formateur :** votre identifiant GitLab, le nom de votre **relecteur** (il relira votre Merge Request) et celui de la personne dont vous relirez la Merge Request. À deux, c'est la même personne ; à trois, les relectures tournent (A relit B, B relit C, C relit A) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-2.1-depart`.
 
 </div>

@@ -11,10 +11,10 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : `ssh bootstrap` fonctionne, le cluster répond, le CLI `argocd` est installé.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md) : `ssh bootstrap` fonctionne, le cluster répond, le CLI `argocd` est installé.
 * **Fournis par le formateur :** votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Dépôt de départ :** `gitops`, branche `main`. Il contient le chart (`charts/padel365`) et **un dossier par stagiaire** (`envs/<prenom>`) : vous ne modifiez que le vôtre.
 
 </div>
@@ -359,6 +359,10 @@ apps   Deployment   padel365-dev  padel365-web  OutOfSync  Missing
 apps   StatefulSet  padel365-dev  padel365-db   OutOfSync  Missing
 ```
 
+Dans l'interface web, la tuile `padel365-<prenom>` montre le même état :
+
+![Application padel365-adam dans Argo CD avant synchronisation : APP HEALTH Missing, SYNC STATUS OutOfSync, 7 objets OutOfSync](img/atelier06-argocd-outofsync.png)
+
 </details>
 
 ### Étape 4 : Synchroniser
@@ -373,6 +377,13 @@ apps   StatefulSet  padel365-dev  padel365-db   OutOfSync  Missing
 </details>
 
 Dans l'interface web, ouvrez la tuile `padel365-<prenom>` : l'arbre relie chaque Deployment à ses pods.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Application padel365-adam dans Argo CD après synchronisation : Healthy, Synced, Sync OK ; chaque Deployment est relié à son ReplicaSet puis à ses pods](img/atelier06-argocd-synced-healthy.png)
+
+</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : l'application reste <code>Progressing</code> ou <code>Degraded</code></strong></summary>
@@ -475,7 +486,7 @@ La même chose s'écrit dans `application.yaml`, sous `spec.syncPolicy.automated
 
 </details>
 
-Le champ `commit` de `/api/version` doit avoir changé.
+Le champ `commit` de `/api/version` doit avoir changé (`1.4.1`) ; le champ `version` vient du code de l'API et reste `1.4.0`.
 
 ### Étape 2 : Revenir en arrière
 

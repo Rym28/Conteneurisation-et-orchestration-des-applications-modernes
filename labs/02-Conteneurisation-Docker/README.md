@@ -167,12 +167,13 @@ nano api/Dockerfile
 7. Créer un utilisateur non root d'UID **10001** : `RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app`.
 8. Copier le JAR depuis l'étape `build` sous le nom `app.jar`.
 9. Passer sur l'utilisateur `10001`, exposer le port `8080`.
-10. Démarrer l'application au **format exec** (tableau JSON) : `java -XX:MaxRAMPercentage=75 -jar app.jar`.
+10. Déclarer un **contrôle de santé** : toutes les 30 s, avec un délai de 3 s, `wget -qO- http://127.0.0.1:8080/actuator/health`, et l'état `1` (malade) si la commande échoue.
+11. Démarrer l'application au **format exec** (tableau JSON) : `java -XX:MaxRAMPercentage=75 -jar app.jar`.
 
 <details class="tip" markdown>
 <summary><strong>Indice : les instructions utiles</strong></summary>
 
-`FROM … AS build`, `WORKDIR`, `COPY`, `RUN`, `COPY --from=build …`, `USER`, `EXPOSE`, `ENTRYPOINT ["…", "…"]`.
+`FROM … AS build`, `WORKDIR`, `COPY`, `RUN`, `COPY --from=build …`, `USER`, `EXPOSE`, `HEALTHCHECK --interval=… --timeout=… CMD …`, `ENTRYPOINT ["…", "…"]`.
 
 </details>
 
@@ -193,10 +194,11 @@ RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 COPY --from=??? ??? app.jar
 USER ???
 EXPOSE ???
+HEALTHCHECK --interval=??? --timeout=???   CMD ??? || exit 1
 ENTRYPOINT ["???", "???", "-jar", "???"]
 ```
 
-Le `HEALTHCHECK` (bonus) permet à Docker, puis à Compose, de savoir si l'API répond.
+Le `HEALTHCHECK` permet à Docker, puis à Compose, de savoir si l'API répond : sans lui, `docker compose ps` affiche `Up` au lieu de `Up (healthy)`. Écrivez `127.0.0.1` et non `localhost` : dans une image Alpine, `localhost` peut désigner l'adresse IPv6 `::1`, sur laquelle le serveur n'écoute pas forcément.
 
 </details>
 

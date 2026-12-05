@@ -1,50 +1,50 @@
 # Vue d'Ensemble des Travaux Pratiques
 
-<div class="admonition note">
-<p class="admonition-title">Parcours Pratique Progressif</p>
-<p>Les ateliers pratiques suivent une progression : chacun ajoute une brique à l'application fil rouge <b>Campus Summer Portal</b>, de la création du cluster jusqu'à la sécurisation de la plateforme en production.</p>
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Un parcours enchaîné</strong></p>
+
+Chaque atelier industrialise un peu plus l'application fil rouge **Padel365**, et règle le problème laissé par le précédent : de Git à la supervision.
+
 </div>
 
-<div class="admonition tip">
-<p class="admonition-title">Des ateliers rejouables indépendamment</p>
-<p>À partir de l'Atelier 03, chaque atelier commence par une <b>Étape 0</b> qui crée le namespace <code>campus-dev</code> s'il n'existe pas et applique les manifests de départ (<i>starter</i>). Vous pouvez donc reprendre un atelier sans avoir terminé les précédents, ou le recommencer de zéro avec l'encadré « Repartir de zéro ».</p>
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Des ateliers indépendants</strong></p>
+
+Chaque atelier part de **sa** branche `pratique-N.x-depart` de Padel365 et de l'environnement de l'Atelier 00, jamais de l'état laissé par l'atelier précédent : vous pouvez reprendre un atelier sans avoir terminé les autres.
+
 </div>
 
 ---
 
-## Comment utiliser les indices d'aide ?
+## Comment utiliser les encadrés ?
 
-Dans chaque atelier, vous trouverez des blocs d'indices progressifs pliables :
-
-??? tip "Exemple d'indice interactif (Cliquez pour tester)"
-    Bravo ! En cliquant sur cette boîte, vous découvrez des explications méthodologiques, des pistes de réflexion ou des commandes de secours pour vous débloquer de manière autonome.
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions, reprises en fin d'atelier.
+* Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
+* Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les après avoir lancé les commandes.
 
 ---
 
-## Parcours des Ateliers
+## Jour 1
 
-### Partie 1 — Déploiement du Cluster & Fondations (Jour 1)
-
-| Atelier | Titre de l'atelier | Concepts Clés Traités |
+| Atelier | Titre | Notions clés |
 | :---: | :--- | :--- |
-| **[Atelier 01](01-provisionnement-cluster.md)** | **Provisionnement du Cluster** | Cluster local Minikube, provisionnement de 3 instances EC2 par Terraform (AWS Learner Lab), accès SSH, installation du cluster multi-nœuds avec Kubeadm et Calico, composants additionnels (local-path-provisioner, Ingress NGINX, Helm), kubeconfig sur le poste. |
-| **[Atelier 02](02-pods-trois-briques.md)** | **Les Pods : les Trois Briques du Campus Summer Portal** | Manifest d'un Pod, cycle de vie, `describe`, `port-forward`, diagnostic d'une erreur classique, flux déclaratif `--dry-run=client`, `kubectl exec`, limites du pod isolé. |
-| **[Atelier 03](03-deploiements-resilience-rollback.md)** | **Déploiements — Résilience & Rollback** | Base PostgreSQL de développement, contrôleur `Deployment`, ReplicaSets, Self-healing, mise à l'échelle impérative et déclarative, RollingUpdate (`maxSurge`/`maxUnavailable`), historique des révisions et Rollback. |
-| **[Atelier 04](04-reseau-services-dns.md)** | **Réseau, Services & Découverte DNS** | IP volatiles des pods, Service `ClusterIP` et Endpoints, découverte DNS, Service `NodePort` et ses 3 ports, accès depuis le navigateur. |
+| **[00](00-installation-cluster-cloudshell.md)** | **Préparer l'environnement** | AWS CloudShell, `bootstrap`, cluster kubeadm, usine partagée (GitLab, Jenkins, SonarQube), jeton GitLab |
+| **[01](01-git-workflow-collaboratif.md)** | **Workflow collaboratif avec Git** | Clone, branche de fonctionnalité, commit, push, Merge Request, revue de code, trunk-based development |
+| **[02](02-conteneurisation-docker.md)** | **Conteneuriser Padel365 avec Docker** | Dockerfile multi-stage, utilisateur non root, cache, `HEALTHCHECK`, Docker Compose, volumes |
+| **[03](03-kubernetes-helm.md)** | **Kubernetes et Helm** | Deployment, Service, StatefulSet, chart et values, secret de registre, rolling update, rollback, coût des requests |
+| **[04](04-integration-continue-jenkins.md)** | **Intégration continue avec Jenkins** | Jenkinsfile déclaratif, webhook, tests, image, credentials, comparaison GitHub Actions / GitLab CI |
 
----
+## Jour 2
 
-### Partie 2 — Persistance, Exploitation & Sécurité (Jour 2)
-
-| Atelier | Titre de l'atelier | Concepts Clés Traités |
+| Atelier | Titre | Notions clés |
 | :---: | :--- | :--- |
-| **[Atelier 05](05-configuration-stockage-persistant.md)** | **Configuration & Stockage Persistant (PV / PVC / PostgreSQL)** | `ConfigMap` (literal/file), `Secret` encodé base64, `PersistentVolume` et `PersistentVolumeClaim`, PostgreSQL et crash-test de persistance SQL. |
-| **[Atelier 06](06-exploitation-observabilite-debugging.md)** | **Exploitation, Observabilité & Reverse Debugging** | `kubectl logs` et événements, `kubectl exec`, méthode de dépannage sur 3 incidents (`CrashLoopBackOff`, `OOMKilled`, Service sans réponse), Node Problem Detector et `cordon`, Metrics Server, Prometheus, Fluent Bit, Loki et Grafana, StackDriver. |
-| **[Atelier 07](07-securite-quotas-isolement-reseau.md)** | **Sécurité, Quotas & Isolement Réseau (NetworkPolicy)** | LimitRange et ResourceQuota, NetworkPolicies *Default Deny* et flux autorisés, ServiceAccount et RBAC (`kubectl auth can-i`), exposition réseau de l'API Server et d'etcd. |
+| **[05](05-iac-opentofu-ansible.md)** | **Infrastructure as Code avec OpenTofu et Ansible** | Provider, module, `plan` / `apply`, état chiffré, étiquettes de coûts, playbook idempotent, handler |
+| **[06](06-gitops-argocd.md)** | **Déploiement continu GitOps avec Argo CD** | Git source de vérité, Application Argo CD, synchronisation, réconciliation, dérive |
+| **[07](07-devsecops-sonarqube-trivy.md)** | **DevSecOps** | SonarQube et Quality Gate, Trivy, SBOM, signature Cosign |
+| **[08](08-observabilite-prometheus-grafana.md)** | **Observabilité avec Prometheus et Grafana** | Métriques, ServiceMonitor, PromQL, tableau de bord, alerte |
 
 ---
 
-## Prérequis Techniques
-Consultez le [Guide d'installation de l'environnement](../setup-environnement.md) avant de démarrer le premier atelier.
+## Prérequis techniques
 
-En cas d'indisponibilité de la session AWS, les ateliers à partir du 03 peuvent être réalisés en secours sur **Minikube** : chaque atelier signale les étapes qui diffèrent.
+Un navigateur suffit : tout se passe sur AWS Academy. Commencez par l'[Atelier 00](00-installation-cluster-cloudshell.md).

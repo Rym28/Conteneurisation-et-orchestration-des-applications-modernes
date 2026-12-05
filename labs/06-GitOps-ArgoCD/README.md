@@ -359,6 +359,10 @@ apps   Deployment   padel365-dev  padel365-web  OutOfSync  Missing
 apps   StatefulSet  padel365-dev  padel365-db   OutOfSync  Missing
 ```
 
+Dans l'interface web, la tuile `padel365-<prenom>` montre le même état :
+
+![Application padel365-adam dans Argo CD avant synchronisation : APP HEALTH Missing, SYNC STATUS OutOfSync, 7 objets OutOfSync](img/atelier06-argocd-outofsync.png)
+
 </details>
 
 ### Étape 4 : Synchroniser
@@ -373,6 +377,13 @@ apps   StatefulSet  padel365-dev  padel365-db   OutOfSync  Missing
 </details>
 
 Dans l'interface web, ouvrez la tuile `padel365-<prenom>` : l'arbre relie chaque Deployment à ses pods.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Application padel365-adam dans Argo CD après synchronisation : Healthy, Synced, Sync OK ; chaque Deployment est relié à son ReplicaSet puis à ses pods](img/atelier06-argocd-synced-healthy.png)
+
+</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : l'application reste <code>Progressing</code> ou <code>Degraded</code></strong></summary>
@@ -475,7 +486,7 @@ La même chose s'écrit dans `application.yaml`, sous `spec.syncPolicy.automated
 
 </details>
 
-Le champ `commit` de `/api/version` doit avoir changé.
+Le champ `commit` de `/api/version` doit avoir changé (`1.4.1`) ; le champ `version` vient du code de l'API et reste `1.4.0`.
 
 ### Étape 2 : Revenir en arrière
 

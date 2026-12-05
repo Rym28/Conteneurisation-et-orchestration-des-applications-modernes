@@ -11,10 +11,10 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Le Learner Lab est démarré (voyant vert), AWS CloudShell est ouvert en région `us-east-1`, et `ssh bootstrap` fonctionne. OpenTofu, Ansible, jq et l'AWS CLI y sont installés (installés par l'Atelier 00). Rien ne s'installe sur votre poste.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md). Le Learner Lab est démarré (voyant vert), AWS CloudShell est ouvert en région `us-east-1`, et `ssh bootstrap` fonctionne. OpenTofu, Ansible, jq et l'AWS CLI y sont installés (installés par l'Atelier 00). Rien ne s'installe sur votre poste.
 * **Fournis par le formateur :** votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-6.1-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -402,6 +402,8 @@ printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
 
 La dernière ligne du plan : `No changes` ou `Plan: … to add`. Pour l'état : `tofu state --help`.
 
+Le plan affiche `Changes to Outputs` sans aucune ressource à changer ? Vos machines ont été arrêtées puis redémarrées (fin de session du Learner Lab) : AWS leur a donné de **nouvelles IP publiques**, que l'état ne connaît pas encore. `tofu apply -refresh-only -var-file=formation.tfvars` met l'état et la sortie `ips` à jour sans rien modifier dans AWS.
+
 </details>
 
 **À faire :** vérifiez vos étiquettes dans AWS.
@@ -456,7 +458,7 @@ Le module s'appelle `ping` : `ansible <groupe> -m <module>`. Avant, indiquez vot
 <details class="tip" markdown>
 <summary><strong>Indice : UNREACHABLE</strong></summary>
 
-Machine qui démarre (attendez une minute), clé non exportée, ou `cidr_admin` faux au moment de l'`apply`.
+Machine qui démarre (attendez une minute), clé non exportée, `cidr_admin` faux au moment de l'`apply`, ou IP périmées après un redémarrage du Learner Lab (voir l'indice « que regarder ? » de l'exercice 2, puis régénérez l'inventaire).
 
 </details>
 
@@ -586,7 +588,7 @@ Dans le module : `"{{ item.regexp }}"` et `"{{ item.line }}"`.
 
 ### Étape 4 : Prévoir avant d'agir
 
-**À faire :** ajoutez le paquet `htop` au playbook et montrez ce qui **changerait**, sans l'installer. Puis connectez-vous à une machine avec **votre** compte.
+**À faire :** ajoutez le paquet `tree` au playbook et montrez ce qui **changerait**, sans l'installer. Puis connectez-vous à une machine avec **votre** compte.
 
 <details class="tip" markdown>
 <summary><strong>Indice : simuler</strong></summary>

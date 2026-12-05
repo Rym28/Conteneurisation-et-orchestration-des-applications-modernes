@@ -277,4 +277,4 @@ L'environnement est prêt, mais l'équipe Padel365 travaille encore à l'ancienn
 
 ---
 
-👉 Rendez-vous à l'[Atelier 01 : Workflow collaboratif avec Git](../01-Git-Workflow-Collaboratif/README.md).
+👉 Rendez-vous à l'[Atelier 01 : Workflow collaboratif avec Git](01-git-workflow-collaboratif.md).

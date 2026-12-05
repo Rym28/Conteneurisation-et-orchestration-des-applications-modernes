@@ -392,6 +392,13 @@ aws ec2 describe-instances --filters Name=tag:Name,Values=k8s-control Name=insta
 
 Ouvrez `http://<IP du nœud>:30090/targets` dans votre navigateur. Cherchez le groupe de cibles dont le nom contient `padel365-dev/padel365-api` : il doit afficher `1 / 1 up`. Comptez jusqu'à une minute après le déploiement.
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Page Target health de Prometheus filtrée sur padel365 : la cible serviceMonitor/padel365-dev/padel365-api/0 est UP, 1 / 1 up](img/atelier08-prometheus-cible-up.png)
+
+</details>
+
 <details class="tip" markdown>
 <summary><strong>Indice : la page ne s'ouvre pas, ou la cible n'apparaît pas</strong></summary>
 
@@ -448,6 +455,8 @@ D'abord `rate(…[1m])`, ensuite `sum(…) by (uri)`.
 <summary><strong>Indice : requête 3</strong></summary>
 
 Une division de deux débits ; le motif des erreurs est `5..`.
+
+Prometheus répond `Empty query result` ? Ce n'est pas forcément une erreur : tant que l'API n'a renvoyé **aucune** réponse 5xx, la série du numérateur n'existe pas, et la division ne renvoie rien (au lieu de `0`). Vous verrez la valeur monter à l'exercice 3, avec la panne simulée.
 
 </details>
 
@@ -587,7 +596,16 @@ BASE_URL=http://localhost:8081 k6 run --quiet --duration 4m charge/erreurs.js >/
 
 Le changement de configuration a redémarré le pod de l'API : le tunnel `port-forward` vers l'ancien pod est relancé.
 
-Dans Grafana, observez le panneau **Errors** monter vers 20 % en une à deux minutes. Puis ouvrez `http://<IP du nœud>:30090/alerts` : l'alerte `Padel365TauxErreursEleve` passe à l'état **Pending**.
+Dans Grafana, observez le panneau **Errors** dépasser 5 % en une à deux minutes, puis continuer de monter (15 à 17 % à la fin des 4 minutes de charge) : le taux est calculé sur 5 minutes, qui contiennent encore le trafic sans erreur d'avant la panne. Il tendrait vers 20 % si la panne durait. Puis ouvrez `http://<IP du nœud>:30090/alerts` : l'alerte `Padel365TauxErreursEleve` passe à l'état **Pending**.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Tableau Padel365 · RED pendant la panne simulée : le panneau Errors monte au-dessus de 5 %](img/atelier08-grafana-red-erreurs.png)
+
+![Page Alerts de Prometheus : l'alerte Padel365TauxErreursEleve à l'état Pending](img/atelier08-prometheus-alerte-pending.png)
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -601,15 +619,28 @@ Dans Grafana, observez le panneau **Errors** monter vers 20 % en une à deux min
 
 Le service commercial veut suivre l'activité : le nombre de matchs enregistrés sur les 5 dernières minutes.
 
-1. Sur le tableau **Padel365 · RED**, cliquez sur **Edit** (en haut à droite), puis, dans le volet **Add**, cliquez sur la vignette **Panel** (« Drag or click to add a panel »).
-2. Sur le nouveau panneau, cliquez sur **Edit visualization**.
-3. Dans l'éditeur de requête, passez de **Builder** à **Code**, puis écrivez **votre** requête : l'augmentation du compteur de matchs sur 5 minutes, toutes instances additionnées, pour le namespace choisi (`namespace="$namespace"`).
-4. Cliquez sur **Run queries** : la courbe s'affiche.
+1. Sur le tableau **Padel365 · RED**, cliquez sur **Edit** (en haut à droite). Dans la barre d'icônes à droite du tableau, cliquez sur le **+** bleu (*Add new element*) : le volet **Add** s'ouvre. Cliquez sur la vignette sous **Panel** (« Drag or click to add a panel ») : un panneau vide apparaît en bas du tableau.
 
-    ![Éditeur de panneau de Grafana : source Prometheus, bascule Builder / Code, bouton Run queries](img/atelier08-grafana-editeur-panneau.png)
+    ![Tableau Padel365 · RED en mode édition : le + bleu de la barre de droite ouvre le volet Add et sa vignette Panel](img/atelier08-grafana-volet-add.png)
 
-5. Dans le volet de droite, donnez au panneau le titre `Matchs enregistrés (5 min) - <prenom>`.
-6. Cliquez sur **Save**, confirmez l'enregistrement, puis sur **Back** pour revenir au tableau.
+2. Dans le volet de droite, cliquez sur **Edit visualization**.
+3. Dans l'éditeur de requête (en bas), passez de **Builder** à **Code**, puis écrivez **votre** requête : l'augmentation du compteur de matchs sur 5 minutes, toutes instances additionnées, pour le namespace choisi (`namespace="$namespace"`).
+4. Cliquez sur **Run queries** : la courbe s'affiche, et le volet de droite propose des **Suggestions** de visualisation.
+
+    ![Éditeur de panneau de Grafana : requête en mode Code, courbe affichée après Run queries, suggestions Time series à droite](img/atelier08-grafana-editeur-panneau.png)
+
+5. Cliquez sur la première suggestion **Time series** : le volet de droite affiche alors **Panel options**. Dans le champ **Title**, saisissez `Matchs enregistrés (5 min) - <prenom>`.
+
+    ![Volet Panel options : le champ Title contient le titre du panneau](img/atelier08-grafana-titre-panneau.png)
+
+6. Cliquez sur **Save** (en haut), puis sur **Save** dans le volet *Save dashboard*. Cliquez sur **Back**, puis sur **Exit edit** pour quitter le mode édition.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Votre panneau Matchs enregistrés (5 min) - <prenom> en bas du tableau Padel365 · RED](img/atelier08-grafana-panneau-ajoute.png)
+
+</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : la requête du panneau</strong></summary>

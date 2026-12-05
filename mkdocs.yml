@@ -74,38 +74,34 @@ markdown_extensions:
   - toc:
       permalink: true
 
+# Pages de l'ancienne formation Kubernetes (XW335, Campus Summer Portal) : conservées, non publiées
+exclude_docs: |
+  application.md
+  setup-environnement.md
+  cluster-aws-express.md
+  corrections/
+  labs/01-provisionnement-cluster.md
+  labs/02-pods-trois-briques.md
+  labs/03-deploiements-resilience-rollback.md
+  labs/04-reseau-services-dns.md
+  labs/05-configuration-stockage-persistant.md
+  labs/06-exploitation-observabilite-debugging.md
+  labs/07-securite-quotas-isolement-reseau.md
+
 nav:
   - Accueil: index.md
-  - Architecture & Environnement:
-      - Application Fil Rouge: application.md
-      - Prérequis & Environnement: setup-environnement.md
-      - Cluster AWS en une commande: cluster-aws-express.md
   - Ateliers Pratiques:
       - Vue d'Ensemble: labs/index.md
-      - "Partie 1 — Déploiement du Cluster & Fondations (Jour 1)":
-          - "Atelier 01 : Provisionnement du Cluster": labs/01-provisionnement-cluster.md
-          - "Atelier 02 : Les Pods : les Trois Briques du Campus Summer Portal": labs/02-pods-trois-briques.md
-          - "Atelier 03 : Déploiements — Résilience & Rollback": labs/03-deploiements-resilience-rollback.md
-          - "Atelier 04 : Réseau, Services & Découverte DNS": labs/04-reseau-services-dns.md
-      - "Partie 2 — Persistance, Exploitation & Sécurité (Jour 2)":
-          - "Atelier 05 : Configuration & Stockage Persistant (PV / PVC / PostgreSQL)": labs/05-configuration-stockage-persistant.md
-          - "Atelier 06 : Exploitation, Observabilité & Reverse Debugging": labs/06-exploitation-observabilite-debugging.md
-          - "Atelier 07 : Sécurité, Quotas & Isolement Réseau (NetworkPolicy)": labs/07-securite-quotas-isolement-reseau.md
-  - Corrigés:
-      - Vue d'Ensemble: corrections/index.md
-      - "Corrigé Atelier 02 : Les Pods": corrections/02-pods.md
-      - "Corrigé Atelier 03 : Déploiements": corrections/03-deploiements.md
-      - "Corrigé Atelier 04 : Services & DNS": corrections/04-services.md
-      - "Corrigé Atelier 05 : Configuration & Stockage": corrections/05-volumes.md
-      - "Corrigé Atelier 06 : Exploitation & Observabilité": corrections/06-supervision.md
-      - "Corrigé Atelier 07 : Sécurité & Isolement Réseau": corrections/07-securite.md
-      - Versions longues:
-          - "Atelier 04 (énoncé + corrigé)": corrections/04-services-version-longue.md
-          - "Atelier 05 : énoncé": corrections/05-volumes-longue-enonce.md
-          - "Atelier 05 : corrigé": corrections/05-volumes-longue-corrige.md
-          - "Atelier 06 : énoncé": corrections/06-supervision-longue-enonce.md
-          - "Atelier 06 : corrigé": corrections/06-supervision-longue-corrige.md
-          - "Atelier 07 : énoncé": corrections/07-securite-longue-enonce.md
-          - "Atelier 07 : corrigé": corrections/07-securite-longue-corrige.md
+      - "Jour 1":
+          - "Atelier 00 : Préparer l'environnement": labs/00-installation-cluster-cloudshell.md
+          - "Atelier 01 : Workflow collaboratif avec Git": labs/01-git-workflow-collaboratif.md
+          - "Atelier 02 : Conteneuriser Padel365 avec Docker": labs/02-conteneurisation-docker.md
+          - "Atelier 03 : Kubernetes et Helm": labs/03-kubernetes-helm.md
+          - "Atelier 04 : Intégration continue avec Jenkins": labs/04-integration-continue-jenkins.md
+      - "Jour 2":
+          - "Atelier 05 : Infrastructure as Code avec OpenTofu et Ansible": labs/05-iac-opentofu-ansible.md
+          - "Atelier 06 : Déploiement continu GitOps avec Argo CD": labs/06-gitops-argocd.md
+          - "Atelier 07 : DevSecOps, qualité et sécurité": labs/07-devsecops-sonarqube-trivy.md
+          - "Atelier 08 : Observabilité avec Prometheus et Grafana": labs/08-observabilite-prometheus-grafana.md
   - Support de Cours: support-cours.md
   - Évaluation des Acquis: evaluation.md

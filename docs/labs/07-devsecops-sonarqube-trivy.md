@@ -12,10 +12,10 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Trivy, Cosign et Docker sont prêts sur `bootstrap`.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md). Trivy, Cosign et Docker sont prêts sur `bootstrap`.
 * **Fournis par le formateur :** un **jeton d'analyse** SonarQube ; votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-8.1-depart`. Elle contient une dépendance **volontairement vulnérable**.
 
 </div>
@@ -142,10 +142,19 @@ docker run --rm -e SONAR_HOST_URL -e SONAR_TOKEN -v "$PWD/api:/src" -v maven-cac
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Le Quality Gate est-il passé ? Quelle est la couverture de tests ?
-2. Choisissez un problème signalé : dans quel fichier, à quelle ligne, et pourquoi est-ce un problème ?
+2. Combien de problèmes l'onglet **Issues** affiche-t-il ? S'il y en a, choisissez-en un : dans quel fichier, à quelle ligne, et pourquoi est-ce un problème ? S'il n'y en a aucun, le Quality Gate garantit-il pour autant que l'application est sûre ?
 3. SonarQube a-t-il signalé la dépendance vulnérable ? Pourquoi ?
 
 </div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Projet padel365-adam dans SonarQube, onglet Overall Code : Quality Gate Passed, aucun problème ouvert, couverture 54,1 %](img/atelier07-sonarqube-projet.png)
+
+Les chiffres varient selon la version du code et des règles : seul compte le verdict du Quality Gate.
+
+</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : l'analyse échoue</strong></summary>

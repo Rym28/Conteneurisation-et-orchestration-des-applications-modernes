@@ -13,10 +13,10 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`. `kubectl` et `helm` sont prêts sur `bootstrap`.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md) : AWS CloudShell, `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`. `kubectl` et `helm` sont prêts sur `bootstrap`.
 * **Fournis par le formateur :** votre identifiant GitLab. Dans un fichier YAML, `$REGISTRE` n'est pas remplacé : écrivez à la place de `<REGISTRE>` l'adresse affichée par `echo $REGISTRE`.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-4.2-depart`.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -319,6 +319,7 @@ helm template padel365 . --show-only templates/api-deployment.yaml --set api.rep
 
 | Besoin | Valeur |
 | :--- | :--- |
+| Accès au registre privé | le secret `gitlab-registry`, que vous créez à l'étape 2 (clé `imagePullSecrets`, en tête du fichier) |
 | API | 2 répliques ; image `<REGISTRE>/padel365/padel365/api` (le tag vient d'ailleurs) |
 | Supervision de l'API | `serviceMonitor` et `prometheusRule` désactivés |
 | Frontend | image `<REGISTRE>/padel365/padel365/web` ; Service `NodePort` sur `30365` |
@@ -335,6 +336,8 @@ Dans `values.yaml` : recopiez la **hiérarchie**, pas les valeurs qui ne changen
 <summary><strong>Indice : le squelette</strong></summary>
 
 ```yaml
+imagePullSecrets:
+  - name: ???
 api:
   replicas: ???
   image:
@@ -355,7 +358,36 @@ ingress:
 
 </details>
 
-### Étape 2 : Vérifier la fusion des valeurs
+### Étape 2 : Donner au cluster l'accès au registre
+
+Le registre de l'usine est **privé** : sans identifiants, chaque nœud se voit refuser le téléchargement des images (`ErrImagePull`, puis `ImagePullBackOff`). Kubernetes lit ces identifiants dans un **Secret** de type `docker-registry`, que le chart cite par `imagePullSecrets`. Le jeton est celui de l'Atelier 00 (portée `read_registry`).
+
+**À faire :** créez le namespace, puis le secret d'accès au registre, sans écrire votre jeton en clair dans l'historique du terminal.
+
+**Terminal `bootstrap`**
+
+```bash
+# Crée le namespace de l'application (Helm le réutilisera)
+kubectl create namespace padel365-dev
+# Lit votre jeton GitLab sans l'afficher (collez-le, puis Entrée)
+read -rsp "Jeton GitLab : " JETON; echo
+# Enregistre vos identifiants du registre dans un Secret du namespace
+kubectl create secret docker-registry gitlab-registry -n padel365-dev   --docker-server=$REGISTRE --docker-username=<identifiant GitLab> --docker-password="$JETON"
+# Vérifie que le Secret existe et qu'il est du bon type
+kubectl get secret gitlab-registry -n padel365-dev
+```
+
+Résultat attendu : `secret/gitlab-registry created`, puis une ligne `gitlab-registry   kubernetes.io/dockerconfigjson   1`.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Pourquoi le secret doit-il être dans le namespace `padel365-dev`, et pas dans `default` ?
+2. Sur votre `bootstrap`, `docker login` suffisait pour télécharger une image. Pourquoi ne suffit-il pas pour les nœuds du cluster ?
+
+</div>
+
+### Étape 3 : Vérifier la fusion des valeurs
 
 **À faire :** **sans rien installer**, générez le chart avec `values-dev.yaml` puis vos valeurs, et contrôlez les répliques, les images, le NodePort et l'absence de `ServiceMonitor` et d'`Ingress`.
 
@@ -377,32 +409,6 @@ Résultat attendu : `replicas: 2` pour l'API, vos deux images avec le tag `1.4.0
 
 </div>
 
-<details class="tip" markdown>
-<summary><strong>Indice : le registre demande un mot de passe</strong></summary>
-
-Si le formateur vous indique que le registre est **privé**, Kubernetes doit s'y authentifier pour télécharger les images. Créez le namespace et un secret avec votre jeton GitLab (portée `read_registry`) :
-
-**À faire :** créez le namespace et le secret d'accès au registre.
-
-**Terminal `bootstrap`**
-
-```bash
-# Crée le namespace (Helm le réutilisera)
-kubectl create namespace padel365-dev
-# Enregistre vos identifiants du registre dans un secret Kubernetes
-kubectl create secret docker-registry gitlab-registry -n padel365-dev \
-  --docker-server=$REGISTRE --docker-username=<identifiant GitLab> --docker-password=<jeton>
-```
-
-puis ajoutez en tête de `~/mes-valeurs.yaml` :
-
-```yaml
-imagePullSecrets:
-  - name: gitlab-registry
-```
-
-</details>
-
 ---
 
 ## Exercice 4 : Déployer et vérifier
@@ -417,12 +423,12 @@ imagePullSecrets:
 
 ### Étape 1 : Installer la release
 
-**À faire :** installez la release `padel365` dans le namespace `padel365-dev` (à créer par Helm), avec vos deux fichiers de valeurs, par une commande **relançable**. Suivez le démarrage des pods en continu.
+**À faire :** installez la release `padel365` dans le namespace `padel365-dev` (créé à l'exercice 3), avec vos deux fichiers de valeurs, par une commande **relançable**. Suivez le démarrage des pods en continu.
 
 <details class="tip" markdown>
 <summary><strong>Indice : la commande relançable</strong></summary>
 
-`helm upgrade` avec une option qui installe si la release n'existe pas, et une autre qui crée le namespace : `helm upgrade --help`.
+`helm upgrade` avec l'option qui installe la release si elle n'existe pas encore : `helm upgrade --help`. Le namespace existe déjà (exercice 3).
 
 </details>
 
@@ -438,7 +444,7 @@ Attendez que les 4 pods soient `Running` et `READY 1/1` (une à deux minutes : l
 <details class="tip" markdown>
 <summary><strong>Indice : un pod ne démarre pas</strong></summary>
 
-* `ErrImagePull` / `ImagePullBackOff` : `kubectl describe pod -n padel365-dev <pod>` affiche la raison. `not found` : adresse du registre ou tag erronés dans `~/mes-valeurs.yaml`. `unauthorized` : registre privé, suivez l'indice de l'exercice 3.
+* `ErrImagePull` / `ImagePullBackOff` : `kubectl describe pod -n padel365-dev <pod>` affiche la raison. `not found` : adresse du registre ou tag erronés dans `~/mes-valeurs.yaml`. `unauthorized` ou `access forbidden` : le secret `gitlab-registry` manque, est dans un autre namespace, ou porte un jeton erroné (exercice 3, étape 2) ; corrigez-le, puis supprimez les pods en erreur pour qu'ils retentent.
 * `padel365-db-0` reste `Pending` : `kubectl get pvc -n padel365-dev` ; le volume attend la StorageClass `local-path` de l'Atelier 00 (`kubectl get storageclass`).
 * `padel365-api` redémarre (`RESTARTS` > 0) au début : normal tant que la base n'est pas prête ; sinon, `kubectl logs -n padel365-dev deploy/padel365-api`.
 

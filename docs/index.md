@@ -1,99 +1,118 @@
 # DevOps - Mettre en oeuvre une usine logicielle Open Source
 
-Bienvenue sur le portail des ateliers pratiques de la formation ib Cegos **DevOps - Mettre en oeuvre une usine logicielle Open Source** (réf. MG7080).  
-Cet espace regroupe les guides techniques, l'architecture de référence et les **7 ateliers pratiques** articulés autour d'une application d'entreprise multi-tiers : le **Campus Summer Portal**.
+Bienvenue sur le portail des ateliers pratiques de la formation ib Cegos **DevOps - Mettre en oeuvre une usine logicielle Open Source** (réf. MG7080, 2 jours).
+Un **projet fil rouge**, l'application **Padel365**, est industrialisé pas à pas, de Git à la supervision, avec une chaîne d'outils **100 % open source**.
 
 ---
 
-## Architecture des Ateliers
+## Le fil rouge : Padel365
 
-Les ateliers sont organisés de manière progressive, de l'infrastructure de base jusqu'aux règles de sécurité avancées en production :
+Padel365 gère les joueurs, les matchs et le classement d'un club de padel. Elle est volontairement simple : on enseigne la chaîne DevOps, pas le code métier.
+
+```text
+web (React + Nginx) ──/api──> api (Spring Boot, Java 21) ──> PostgreSQL 17
+```
+
+`GET /api/version` affiche la version et le commit en service : c'est le témoin de chaque déploiement, d'un atelier à l'autre.
+
+---
+
+## Le parcours
+
+Chaque atelier règle le problème laissé par le précédent.
 
 ```mermaid
 flowchart LR
-    A["01 · Provisionnement du Cluster"] --> B["02 · Les Pods"]
-    B --> C["03 · Déploiements & Rollback"]
-    C --> D["04 · Services & DNS"]
-
-    D --> E["05 · Configuration & Stockage Persistant"]
-    E --> G["07 · Sécurité, Quotas & Isolement Réseau"]
-    G --> F["06 · Exploitation & Reverse Debugging"]
+    A["00 · Environnement"] --> B["01 · Git"]
+    B --> C["02 · Docker"]
+    C --> D["03 · Kubernetes & Helm"]
+    D --> E["04 · Jenkins"]
+    E --> F["05 · OpenTofu & Ansible"]
+    F --> G["06 · Argo CD"]
+    G --> H["07 · DevSecOps"]
+    H --> I["08 · Observabilité"]
 ```
-
-### Caractéristiques Techniques des Travaux Pratiques
-* **Approche 100% Déclarative & DevOps** : Mise en œuvre des manifestes YAML selon les standards de production.
-* **Environnements Flexibles** : Cluster multi-nœuds **Kubeadm** sur 3 instances **AWS** EC2 provisionnées par **Terraform**, ou cluster local **Minikube** en secours (ateliers 03 à 07).
-* **Indices Interactifs Pliables** : Chaque atelier intègre des indices progressifs permettant de résoudre les blocages de manière autonome.
-* **Compatibilité Multi-OS** : Commandes et syntaxes fournies pour **Windows (PowerShell)** et **Linux (Ubuntu) / macOS (Bash)**.
-
----
-
-## Parcours des Ateliers Pratiques
 
 <div class="grid cards" markdown>
 
--   :material-server-network: __Atelier 01 : Provisionnement du Cluster__
-    
-    ---
-    
-    Cluster local Minikube, puis 3 instances EC2 provisionnées par Terraform (AWS Learner Lab), cluster multi-nœuds Kubeadm / Calico et administration depuis votre poste.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 01](labs/01-provisionnement-cluster.md)
+-   :material-cloud-outline: __Atelier 00 : Préparer l'environnement__
 
--   :material-cube-outline: __Atelier 02 : Les Pods : les Trois Briques du Campus Summer Portal__
-    
     ---
-    
-    Manifest et cycle de vie du Pod, `describe`, `port-forward`, diagnostic d'une erreur classique, `--dry-run=client -o yaml`, `kubectl exec` et limites du pod isolé.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 02](labs/02-pods-trois-briques.md)
 
--   :material-refresh: __Atelier 03 : Déploiements — Résilience & Rollback__
-    
-    ---
-    
-    Base PostgreSQL de développement, Deployment & ReplicaSets, auto-guérison (*Self-Healing*), mise à l'échelle, Rolling Update sans coupure et Rollback.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 03](labs/03-deploiements-resilience-rollback.md)
+    `bootstrap`, cluster kubeadm de 3 nœuds sur AWS Academy, et accès à l'usine partagée (GitLab, Jenkins, SonarQube).
 
--   :material-lan: __Atelier 04 : Réseau, Services & Découverte DNS__
-    
-    ---
-    
-    Volatilité des IP de pods, Service ClusterIP et Endpoints, découverte DNS (CoreDNS), exposition NodePort et accès depuis le navigateur.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 04](labs/04-reseau-services-dns.md)
+    [:octicons-arrow-right-24: Accéder à l'Atelier 00](labs/00-installation-cluster-cloudshell.md)
 
--   :material-database: __Atelier 05 : Configuration & Stockage Persistant (PV / PVC / PostgreSQL)__
-    
-    ---
-    
-    ConfigMaps (`--from-literal` / `--from-file`), Secrets base64, PersistentVolume et PersistentVolumeClaim, PostgreSQL et crash-test de persistance.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 05](labs/05-configuration-stockage-persistant.md)
+-   :material-source-branch: __Atelier 01 : Workflow collaboratif avec Git__
 
--   :material-monitor-dashboard: __Atelier 06 : Exploitation, Observabilité & Reverse Debugging__
-    
     ---
-    
-    Logs et événements, `kubectl exec`, dépannage de 3 incidents, Node Problem Detector, Metrics Server, Prometheus, Fluent Bit, Loki et Grafana.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 06](labs/06-exploitation-observabilite-debugging.md)
 
--   :material-shield-lock: __Atelier 07 : Sécurité, Quotas & Isolement Réseau (NetworkPolicy)__
-    
+    Branche de fonctionnalité, commits, Merge Request et revue de code.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 01](labs/01-git-workflow-collaboratif.md)
+
+-   :material-docker: __Atelier 02 : Conteneuriser Padel365 avec Docker__
+
     ---
-    
-    LimitRange et ResourceQuota, NetworkPolicies Zéro-Trust, RBAC et ServiceAccounts, exposition réseau de l'API Server et d'etcd.
-    
-    [:octicons-arrow-right-24: Accéder à l'Atelier 07](labs/07-securite-quotas-isolement-reseau.md)
+
+    Dockerfile multi-stage, cache de construction, Docker Compose et volumes.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 02](labs/02-conteneurisation-docker.md)
+
+-   :material-kubernetes: __Atelier 03 : Kubernetes et Helm__
+
+    ---
+
+    Chart Helm, valeurs par environnement, déploiement, auto-réparation et rollback.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 03](labs/03-kubernetes-helm.md)
+
+-   :material-pipe: __Atelier 04 : Intégration continue avec Jenkins__
+
+    ---
+
+    Jenkinsfile déclaratif, déclenchement sur push, tests et publication de l'image.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 04](labs/04-integration-continue-jenkins.md)
+
+-   :material-server: __Atelier 05 : OpenTofu et Ansible__
+
+    ---
+
+    Infrastructure déclarative, `plan` / `apply`, état, configuration idempotente.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 05](labs/05-iac-opentofu-ansible.md)
+
+-   :material-sync: __Atelier 06 : GitOps avec Argo CD__
+
+    ---
+
+    Git source de vérité, synchronisation et réconciliation.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 06](labs/06-gitops-argocd.md)
+
+-   :material-shield-check: __Atelier 07 : DevSecOps__
+
+    ---
+
+    SonarQube et Quality Gate, Trivy, SBOM, signature Cosign.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 07](labs/07-devsecops-sonarqube-trivy.md)
+
+-   :material-chart-line: __Atelier 08 : Observabilité__
+
+    ---
+
+    Métriques Prometheus, tableau de bord Grafana, alerte.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 08](labs/08-observabilite-prometheus-grafana.md)
 
 </div>
 
 ---
 
-## Démarrage Rapide
+## Démarrage rapide
 
-Consultez le [Guide d'installation de l'environnement](setup-environnement.md) pour préparer votre poste avant d'attaquer le premier atelier.
+Tout se passe dans le navigateur, sur AWS Academy : commencez par l'[Atelier 00](labs/00-installation-cluster-cloudshell.md).
 
-Les modalités d'évaluation (QCM de fin de journée et test de positionnement de fin de formation) sont décrites dans la page [Évaluation des acquis](evaluation.md).
+Les modalités d'évaluation (tests de positionnement, QCM) sont décrites dans la page [Évaluation des acquis](evaluation.md).

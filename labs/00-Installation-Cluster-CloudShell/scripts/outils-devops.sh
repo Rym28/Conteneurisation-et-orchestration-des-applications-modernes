@@ -133,6 +133,14 @@ if command -v docker >/dev/null && ! id -nG "$USER" | grep -qw docker; then
     && echo "    $USER ajouté au groupe docker : fermez puis rouvrez « ssh bootstrap » pour en profiter."
 fi
 
+# Docker 29 ajoute à chaque image une attestation de provenance (index OCI) que le registre
+# GitLab de l'usine refuse au « docker push » (« blob unknown to registry », vu le 5 décembre 2026).
+# Les ateliers 02 et 07 publient depuis bootstrap : on désactive ces attestations par défaut.
+if ! grep -q '^BUILDX_NO_DEFAULT_ATTESTATIONS=' /etc/environment 2>/dev/null; then
+  echo 'BUILDX_NO_DEFAULT_ATTESTATIONS=1' | sudo tee -a /etc/environment >/dev/null
+fi
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+
 # ------------------------------------------------------------------------------
 etape "7/7 Dépôt de la formation dans ~/formation"
 # ------------------------------------------------------------------------------

@@ -12,11 +12,11 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
 * **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
 * **GitLab de l'usine :** l'adresse affichée par `echo $GITLAB_URL` (projet `padel365/padel365`).
-* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
+* Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](00-installation-cluster-cloudshell.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
 * **Branche de départ :** `pratique-5.1-depart` (pas de `Jenkinsfile`).
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
 
@@ -141,6 +141,13 @@ git push -u origin feature/ci-<prenom>
 
 Ouvrez Jenkins dans votre navigateur, puis le job **`padel365`**. En quelques secondes, votre branche `feature/ci-<prenom>` y apparaît et un premier build démarre. Ouvrez ce build, puis son journal (**Console Output**).
 
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Console Output du build #1 de feature/ci-adam : le message de l'étape Outils, puis les versions de Java, Maven et Docker, et Finished: SUCCESS](img/atelier04-jenkins-console.png)
+
+</details>
+
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
@@ -209,7 +216,14 @@ git commit -am "ci: build et tests"
 git push
 ```
 
-Dans Jenkins, suivez le nouveau build : les étapes `Outils`, `Build` et `Tests` s'enchaînent. À la fin, la page du build affiche un lien **Test Result** : ouvrez-le.
+Dans Jenkins, suivez le nouveau build : les étapes `Outils`, `Build` et `Tests` s'enchaînent. À la fin, la page du build affiche un lien **Tests** (« Tests (no failures) ») : ouvrez-le.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Page Tests d'un build vert : 13 tests passés, répartis en trois paquets](img/atelier04-jenkins-tests.png)
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -230,7 +244,14 @@ Cherchez le nom du test avec `Ctrl+W` dans `nano` : une seule lettre change.
 
 </details>
 
-Le build passe au **rouge** : l'étape `Tests` échoue et la suite du pipeline n'est pas exécutée. Lisez la cause dans **Test Result**.
+Le build passe au **rouge** : l'étape `Tests` échoue et la suite du pipeline n'est pas exécutée. Lisez la cause dans **Tests**.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Page Tests du build rouge : 1 test en échec, victoire_en_deux_sets de fr.padel365.match.ScoreTest, marqué Regression](img/atelier04-jenkins-test-echoue.png)
+
+</details>
 
 **À faire :** annulez le commit fautif **sans le supprimer de l'historique**, puis poussez.
 
@@ -242,6 +263,13 @@ La commande a été vue à l'Atelier 01 ; `HEAD` désigne le dernier commit.
 </details>
 
 Le build suivant repasse au vert.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+![Page de la branche feature/ci-adam dans Jenkins : le build rouge #3, puis le build #4 de nouveau vert ; la courbe Test Result Trend montre la régression](img/atelier04-jenkins-branche.png)
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -302,7 +330,7 @@ environment {
 
 ### Étape 2 : Construire l'image
 
-Ajoutez une étape `Image` après `Tests`. Écrivez vous-même la commande : c'est celle de l'[Atelier 02](../02-Conteneurisation-Docker/README.md), avec le nom `$IMAGE_API` et le dossier `api/`.
+Ajoutez une étape `Image` après `Tests`. Écrivez vous-même la commande : c'est celle de l'[Atelier 02](02-conteneurisation-docker.md), avec le nom `$IMAGE_API` et le dossier `api/`.
 
 ```groovy
     stage('Image') {
