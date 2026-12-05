@@ -1,17 +1,15 @@
-# DevOps - Mettre en oeuvre une usine logicielle Open Source (MG7080)
+# Conteneurisation et orchestration des applications modernes – La synthèse (MG918)
 
 > **Formatrice :** Rym Regaieg
 > **Application fil rouge :** *Padel365* (React + Nginx, Spring Boot 4 / Java 21, PostgreSQL 17)
+> **Format :** 2 jours (14 h), 70 % de pratique, sur AWS Academy
 
 ---
 
 ## Support en ligne
 
 Tout le contenu de la formation est publié sur le site :
-**<https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/>**
-
-* [Support de cours](https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/support-cours/)
-* Ateliers pratiques (énoncés pas à pas, réalisés sur AWS Academy depuis CloudShell et l'instance `bootstrap`)
+**<https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/>**
 
 ---
 
@@ -24,17 +22,19 @@ Tout le contenu de la formation est publié sur le site :
 
 ### Ateliers
 
-| # | Atelier |
-| :---: | :--- |
-| 00 | Préparer l'environnement : `bootstrap`, cluster et usine logicielle |
-| 01 | Workflow collaboratif avec Git |
-| 02 | Conteneuriser Padel365 avec Docker |
-| 03 | Orchestration de conteneurs avec Kubernetes et Helm |
-| 04 | Intégration continue avec Jenkins et Pipeline as Code |
-| 05 | Infrastructure as Code avec OpenTofu et Ansible |
-| 06 | Déploiement continu GitOps avec Argo CD |
-| 07 | DevSecOps : qualité et sécurité dans le pipeline |
-| 08 | Observabilité avec Prometheus et Grafana |
+| # | Jour | Atelier |
+| :---: | :---: | :--- |
+| 00 | 1 | Préparer l'environnement : `bootstrap`, cluster et usine (GitLab, registre, runner) |
+| 01 | 1 | 12 facteurs et élasticité (pets / cattle, services managés) |
+| 02 | 1 | Infrastructure as Code avec OpenTofu et Ansible, puis conteneur contre VM |
+| 03 | 1 | Images Docker : architecture, Dockerfile multi-stage, cache, registre |
+| 04 | 1 | Réseau, stockage et Docker Compose |
+| 05 | 1 | Intégration continue GitLab CI et registre d'images |
+| 06 | 2 | Kubernetes déploie, répare et met à l'échelle |
+| 07 | 2 | Exposer (Gateway API), configurer (ConfigMap, Secret) et isoler (NetworkPolicy) |
+| 08 | 2 | Composants complémentaires : Helm et sidecar |
+| 09 | 2 | CaaS et serverless de conteneurs avec Knative |
+| 10 | 2 | Étude de cas : choisir et justifier une architecture |
 
 ---
 

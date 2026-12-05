@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Pilote l'usine partagée (formateur) : usine-gitlab et usine-ci.
+# Pilote l'usine partagée (formateur, MG918) : usine-gitlab (GitLab + registre)
+# et usine-ci (GitLab Runner, qui exécute les pipelines GitLab CI de l'Atelier 05).
 # À lancer dans AWS CloudShell, dans le Learner Lab du FORMATEUR.
-#   bash usine.sh demarrer   démarre les 2 instances et attend les 4 services
+#   bash usine.sh demarrer   démarre les 2 instances et attend GitLab, le registre et le runner
 #   bash usine.sh arreter    arrête les 2 instances (données et adresses conservées)
 #   bash usine.sh etat       état des instances et des services
 # Les adresses IP sont fixes (Elastic IP) : elles survivent aux arrêts.
@@ -26,17 +27,21 @@ adresses() {
     echo "Adresses fixes introuvables : l'usine n'existe pas dans ce compte." >&2; exit 1
   fi
   g=${g//./-} c=${c//./-}
-  URLS=("https://gitlab.$g.sslip.io/users/sign_in" "https://registry.$g.sslip.io/v2/"
-        "https://jenkins.$c.sslip.io/login" "https://sonar.$c.sslip.io/api/system/status")
+  # Jenkins et SonarQube (formation MG7080) sont arrêtés pour MG918 : seuls GitLab et le registre sont attendus
+  URLS=("https://gitlab.$g.sslip.io/users/sign_in" "https://registry.$g.sslip.io/v2/")
 }
-services() { # renvoie 0 si les 4 services répondent
+services() { # renvoie 0 si GitLab et le registre répondent
   local u code ok=0
   for u in "${URLS[@]}"; do
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "$u" || true)
     echo "  $code  $u"
     if [ "$code" = 200 ] || [ "$code" = 401 ]; then ok=$((ok + 1)); fi
   done
-  [ "$ok" -eq 4 ]
+  [ "$ok" -eq "${#URLS[@]}" ]
+}
+
+runner() { # état du GitLab Runner, vu par l'API de GitLab (sans jeton : simple rappel)
+  echo "  Runner : vérifiez dans GitLab (Admin > CI/CD > Runners) que « usine-ci » est « Online »."
 }
 
 if ! aws sts get-caller-identity >/dev/null 2>&1; then
@@ -54,7 +59,7 @@ case "${1:-}" in
     aws ec2 wait instance-running --instance-ids $ids
     echo "Instances démarrées, attente des services…"
     for _ in $(seq 1 60); do
-      if resultat=$(services); then echo "$resultat"; echo "==> Usine prête."; exit 0; fi
+      if resultat=$(services); then echo "$resultat"; runner; echo "==> Usine prête."; exit 0; fi
       sleep 10
     done
     echo "$resultat"; echo "Un service ne répond pas : voir « Dépannage »." >&2; exit 1 ;;
@@ -67,6 +72,6 @@ case "${1:-}" in
   etat)
     aws ec2 describe-instances --filters "$FILTRE" "Name=instance-state-name,Values=pending,running,stopping,stopped" \
       --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,State.Name,PublicIpAddress]' --output text
-    if services; then echo "==> Usine prête."; else echo "==> Usine indisponible."; fi ;;
+    if services; then runner; echo "==> Usine prête."; else echo "==> Usine indisponible."; fi ;;
   *) echo "usage : bash usine.sh demarrer|arreter|etat" >&2; exit 2 ;;
 esac

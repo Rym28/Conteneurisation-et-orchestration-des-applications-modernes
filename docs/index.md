@@ -1,13 +1,13 @@
-# DevOps - Mettre en oeuvre une usine logicielle Open Source
+# Conteneurisation et orchestration des applications modernes
 
-Bienvenue sur le portail des ateliers pratiques de la formation ib Cegos **DevOps - Mettre en oeuvre une usine logicielle Open Source** (réf. MG7080, 2 jours).
-Un **projet fil rouge**, l'application **Padel365**, est industrialisé pas à pas, de Git à la supervision, avec une chaîne d'outils **100 % open source**.
+Bienvenue sur le portail des ateliers pratiques de la formation ib Cegos **Conteneurisation et orchestration des applications modernes – La synthèse** (réf. MG918, 2 jours, 70 % de pratique).
+Une même application fil rouge, **Padel365**, passe de la VM installée à la main au conteneur, à Kubernetes, puis au CaaS : à chaque étape, vous mesurez ce que la technologie apporte, et ce qu'elle coûte.
 
 ---
 
 ## Le fil rouge : Padel365
 
-Padel365 gère les joueurs, les matchs et le classement d'un club de padel. Elle est volontairement simple : on enseigne la chaîne DevOps, pas le code métier.
+Padel365 gère les joueurs, les matchs et le classement d'un club de padel. Elle est volontairement simple : on étudie l'architecture et l'hébergement, pas le code métier.
 
 ```text
 web (React + Nginx) ──/api──> api (Spring Boot, Java 21) ──> PostgreSQL 17
@@ -19,100 +19,36 @@ web (React + Nginx) ──/api──> api (Spring Boot, Java 21) ──> Postgre
 
 ## Le parcours
 
-Chaque atelier règle le problème laissé par le précédent.
-
 ```mermaid
 flowchart LR
-    A["00 · Environnement"] --> B["01 · Git"]
-    B --> C["02 · Docker"]
-    C --> D["03 · Kubernetes & Helm"]
-    D --> E["04 · Jenkins"]
-    E --> F["05 · OpenTofu & Ansible"]
-    F --> G["06 · Argo CD"]
-    G --> H["07 · DevSecOps"]
-    H --> I["08 · Observabilité"]
+    A["00 · Environnement"] --> B["01 · 12 facteurs<br/>élasticité"]
+    B --> C["02 · IaC<br/>VM vs conteneur"]
+    C --> D["03 · Images"]
+    D --> E["04 · Réseau<br/>Compose"]
+    E --> F["05 · CI<br/>registre"]
+    F --> G["06 · Kubernetes"]
+    G --> H["07 · Exposer<br/>isoler"]
+    H --> I["08 · Helm<br/>sidecar"]
+    I --> J["09 · CaaS<br/>Knative"]
+    J --> K["10 · Étude de cas"]
 ```
 
-<div class="grid cards" markdown>
+| Jour | Module du cours | Ateliers |
+| :--- | :--- | :--- |
+| Jour 1 · matin | 1 · Concepts introductifs | 00 Environnement · 01 12 facteurs et élasticité · 02 Infrastructure as Code, VM et conteneur |
+| Jour 1 · après-midi | 2 · Conteneurs | 03 Images Docker · 04 Réseau, stockage et Compose · 05 CI GitLab et registre |
+| Jour 2 · matin | 3 · Orchestration | 06 Kubernetes déploie et répare · 07 Exposer, configurer, isoler |
+| Jour 2 · après-midi | 3 · Composants complémentaires, 4 · Service de conteneurisation | 08 Helm et sidecar · 09 CaaS avec Knative · 10 Étude de cas |
 
--   :material-cloud-outline: __Atelier 00 : Préparer l'environnement__
-
-    ---
-
-    `bootstrap`, cluster kubeadm de 3 nœuds sur AWS Academy, et accès à l'usine partagée (GitLab, Jenkins, SonarQube).
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 00](labs/00-installation-cluster-cloudshell.md)
-
--   :material-source-branch: __Atelier 01 : Workflow collaboratif avec Git__
-
-    ---
-
-    Branche de fonctionnalité, commits, Merge Request et revue de code.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 01](labs/01-git-workflow-collaboratif.md)
-
--   :material-docker: __Atelier 02 : Conteneuriser Padel365 avec Docker__
-
-    ---
-
-    Dockerfile multi-stage, cache de construction, Docker Compose et volumes.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 02](labs/02-conteneurisation-docker.md)
-
--   :material-kubernetes: __Atelier 03 : Kubernetes et Helm__
-
-    ---
-
-    Chart Helm, valeurs par environnement, déploiement, auto-réparation et rollback.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 03](labs/03-kubernetes-helm.md)
-
--   :material-pipe: __Atelier 04 : Intégration continue avec Jenkins__
-
-    ---
-
-    Jenkinsfile déclaratif, déclenchement sur push, tests et publication de l'image.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 04](labs/04-integration-continue-jenkins.md)
-
--   :material-server: __Atelier 05 : OpenTofu et Ansible__
-
-    ---
-
-    Infrastructure déclarative, `plan` / `apply`, état, configuration idempotente.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 05](labs/05-iac-opentofu-ansible.md)
-
--   :material-sync: __Atelier 06 : GitOps avec Argo CD__
-
-    ---
-
-    Git source de vérité, synchronisation et réconciliation.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 06](labs/06-gitops-argocd.md)
-
--   :material-shield-check: __Atelier 07 : DevSecOps__
-
-    ---
-
-    SonarQube et Quality Gate, Trivy, SBOM, signature Cosign.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 07](labs/07-devsecops-sonarqube-trivy.md)
-
--   :material-chart-line: __Atelier 08 : Observabilité__
-
-    ---
-
-    Métriques Prometheus, tableau de bord Grafana, alerte.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 08](labs/08-observabilite-prometheus-grafana.md)
-
-</div>
+[:octicons-arrow-right-24: Voir le détail des ateliers](labs/index.md){ .md-button .md-button--primary }
 
 ---
 
-## Démarrage rapide
+## L'environnement
 
-Tout se passe dans le navigateur, sur AWS Academy : commencez par l'[Atelier 00](labs/00-installation-cluster-cloudshell.md).
+Tout se passe dans le navigateur, sur **AWS Academy** :
 
-Les modalités d'évaluation (tests de positionnement, QCM) sont décrites dans la page [Évaluation des acquis](evaluation.md).
+* **votre** poste de travail `bootstrap` et **votre** cluster Kubernetes de 3 nœuds, créés en une commande depuis AWS CloudShell ;
+* l'**usine partagée** du formateur : GitLab, son registre d'images et un GitLab Runner.
+
+Commencez par l'[Atelier 00](labs/00-installation-cluster-cloudshell.md).

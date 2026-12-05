@@ -1,17 +1,17 @@
-# Atelier 00 : Préparer l'environnement — `bootstrap`, cluster et usine logicielle
+# Atelier 00 : Préparer l'environnement — `bootstrap`, cluster Kubernetes et usine
 
 ### Objectifs Pédagogiques :
-* **Lancer** en une commande, depuis **AWS CloudShell**, le poste de travail **`bootstrap`**, un cluster **Kubeadm** de 3 nœuds et tous les outils de la formation.
-* **Se connecter** à l'usine logicielle partagée du formateur : GitLab, Jenkins, SonarQube.
+* **Lancer** en une commande, depuis **AWS CloudShell**, le poste de travail **`bootstrap`**, un cluster **Kubernetes** (kubeadm) de 3 nœuds et tous les outils de la formation.
+* **Se connecter** à l'usine partagée du formateur : GitLab, son registre d'images et son exécuteur de pipelines (GitLab Runner).
 * **Maîtriser** le coût de l'environnement : arrêt le soir, reprise le matin, suppression en fin de formation.
 
-> Programme MG7080 : préparation de l'environnement des ateliers 01 à 08
+> Programme MG918 : préparation de l'environnement des ateliers 01 à 10 (chapitres 1 à 4)
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Outils :** un navigateur. Rien ne s'installe sur votre poste.
-* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, puis les accès à l'**usine logicielle** qu'il a préparée pour toute la session : l'adresse de GitLab, Jenkins et SonarQube, votre identifiant et un mot de passe **par service**. Vous ne créez pas l'usine : vous n'avez à vous que `bootstrap` et votre cluster Kubernetes.
+* **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, puis votre identifiant et votre mot de passe **GitLab**, sur l'**usine** qu'il a préparée pour toute la session (GitLab, registre d'images, GitLab Runner). Vous ne créez pas l'usine : vous n'avez à vous que `bootstrap` et votre cluster Kubernetes.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** (le terminal de la console AWS) ou **Terminal `bootstrap`** (ouvert depuis CloudShell avec `ssh bootstrap`).
 
 </div>
@@ -20,12 +20,12 @@
 
 ## Contexte Métier
 
-L'équipe Padel365 (une API Spring Boot, un frontend React, une base PostgreSQL) veut industrialiser sa façon de livrer. Il lui faut d'abord un environnement identique pour tous, quel que soit le poste : même un PC d'entreprise verrouillé n'a besoin que d'un navigateur.
+Padel365 (un frontend React servi par Nginx, une API Java Spring Boot, une base PostgreSQL) tourne encore sur la VM de son fondateur. Pendant deux jours, vous allez la faire passer de cette VM aux conteneurs, puis à Kubernetes, puis à un service de conteneurs (CaaS). Il faut d'abord un environnement identique pour tous, quel que soit le poste : même un PC d'entreprise verrouillé n'a besoin que d'un navigateur.
 
 ```text
 Votre navigateur -> AWS CloudShell -> ssh bootstrap -> cluster kubeadm (k8s-control, k8s-worker-1, k8s-worker-2)
                                            |
-                                           +--> usine partagée du formateur (HTTPS) : GitLab + registre · Jenkins · SonarQube
+                                           +--> usine partagée du formateur (HTTPS) : GitLab + registre d'images + GitLab Runner
 ```
 
 <div class="admonition warning" markdown>
@@ -71,10 +71,10 @@ Votre navigateur -> AWS CloudShell -> ssh bootstrap -> cluster kubeadm (k8s-cont
 
 ```bash
 # Crée bootstrap, le cluster et installe tous les outils de la formation
-curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
 ```
 
-L'installation prend environ 15 minutes : le formateur commence le cours pendant ce temps. Elle est finie à la ligne :
+L'installation prend environ 15 minutes : le formateur commence le module 1 pendant ce temps. Elle est finie à la ligne :
 
 ```text
 ==> Environnement prêt. Journal complet : /var/log/bootstrap-ec2.log
@@ -101,57 +101,63 @@ L'installation prend environ 15 minutes : le formateur commence le cours pendant
 ssh bootstrap
 ```
 
-**À faire :** vérifiez le cluster et affichez les adresses de l'usine.
+**À faire :** vérifiez le cluster, les outils et les adresses de l'usine.
 
 **Terminal `bootstrap`**
 
 ```bash
 # Liste les 3 nœuds du cluster
 kubectl get nodes
-# Affiche les adresses des trois services de l'usine
-echo "GitLab    : $GITLAB_URL"
-echo "Jenkins   : $JENKINS_URL"
-echo "SonarQube : $SONAR_URL"
+# Affiche la version de chaque outil de la formation
+docker --version; helm version --short; tofu version | head -1; kn version | grep -o "knative-serving v[.0-9]*"
+# Affiche les adresses de GitLab et de son registre d'images
+echo "GitLab   : $GITLAB_URL"
+echo "Registre : $REGISTRE"
 ```
 
-Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`, puis trois adresses en `sslip.io`. Gardez-les : vous les ouvrez à l'étape 4.
+Résultat attendu : `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`, une version pour chaque outil, puis deux adresses en `sslip.io`. Gardez l'adresse de GitLab : vous l'ouvrez à l'étape 4.
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
-L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Les trois nœuds sont `Ready`. Vos adresses sont différentes : elles contiennent les adresses IP de l'usine de votre session.
+```text
+ubuntu@bootstrap:~$ kubectl get nodes
+NAME           STATUS   ROLES           AGE   VERSION
+k8s-control    Ready    control-plane   12m   v1.30.x
+k8s-worker-1   Ready    <none>          11m   v1.30.x
+k8s-worker-2   Ready    <none>          11m   v1.30.x
+Docker version 29.x
+v3.x
+OpenTofu v1.x
+knative-serving v0.43.0
+GitLab   : https://gitlab.3-228-190-10.sslip.io
+Registre : registry.3-228-190-10.sslip.io
+```
 
-![Terminal bootstrap : les trois nœuds Ready, puis les adresses GitLab, Jenkins et SonarQube en sslip.io](img/atelier00-verification-bootstrap.png)
+L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Vos adresses peuvent différer : elles contiennent les adresses IP de l'usine de votre session.
 
 </details>
-
-<div class="admonition question" markdown>
-<p class="admonition-title"><strong>À vous de répondre</strong></p>
-
-1. Votre invite de commande est maintenant `ubuntu@bootstrap:~$`. Sur quelle machine s'exécutent vos commandes ?
-2. Les adresses de l'usine sont des variables d'environnement. Pourquoi est-ce plus pratique que de les recopier dans chaque commande ?
-
-</div>
 
 <details class="tip" markdown>
 <summary><strong>Indice : un nœud n'est pas <code>Ready</code> ou les adresses sont vides</strong></summary>
 
 * **Nœud `NotReady`** : attendez une minute et relancez `kubectl get nodes`. Si cela dure : `cluster-create` (il reprend là où il s'est arrêté).
 * **`echo` n'affiche rien** : fermez le terminal (`exit`), puis rouvrez-le avec `ssh bootstrap`.
+* **`tofu` ou `kn` introuvable** : relancez l'installation des outils, `bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh`.
 
 </details>
 
 ### Étape 4 : Se connecter à l'usine
 
-L'usine (GitLab, Jenkins, SonarQube) est créée par le formateur et partagée par toute la session. Il vous remet, **en privé**, votre identifiant (le même partout) et un mot de passe **par service**. Les adresses sont celles affichées à l'étape 3.
+L'usine (GitLab, son registre d'images et le GitLab Runner qui exécute les pipelines) est créée par le formateur et partagée par toute la session. Il vous remet, **en privé**, votre identifiant et votre mot de passe GitLab. L'adresse est celle affichée à l'étape 3.
 
-**À faire :** dans le navigateur de **votre poste**, ouvrez un onglet par service et connectez-vous avec votre identifiant et le mot de passe de ce service.
+**À faire :** dans le navigateur de **votre poste**, ouvrez GitLab et connectez-vous avec votre identifiant et votre mot de passe.
 
 Vous êtes connecté quand votre avatar s'affiche dans GitLab et que le projet `padel365/padel365` s'ouvre.
 
 ![GitLab connecté : l'avatar en haut à droite et le projet padel365/padel365 ouvert, encadrés](img/atelier00-gitlab-connecte.png)
 
-**À faire :** créez votre jeton d'accès GitLab. Git, sur `bootstrap`, l'utilise à la place de votre mot de passe.
+**À faire :** créez votre jeton d'accès GitLab. Git, Docker et le cluster, sur `bootstrap`, l'utilisent à la place de votre mot de passe.
 
 1. GitLab → votre avatar → *Edit profile* → *Access* → *Personal access tokens* → *Generate token* → *Legacy token* ;
 2. nom `formation`, portées `read_repository`, `write_repository`, `read_registry` et `write_registry`, puis *Generate token* ;
@@ -178,7 +184,7 @@ Plus bas, les quatre portées cochées, puis le bouton *Generate token*.
 <summary><strong>Indice : vous ne parvenez pas à vous connecter</strong></summary>
 
 * **Page introuvable ou délai dépassé :** l'usine est arrêtée ; prévenez le formateur.
-* **Mot de passe refusé :** vous utilisez peut-être celui d'un autre service.
+* **Mot de passe refusé :** respectez les majuscules ; en cas de doute, demandez au formateur de le réinitialiser.
 * **Projet Padel365 absent (erreur 404) :** votre compte n'a pas été ajouté au projet ; prévenez le formateur.
 
 </details>
@@ -212,7 +218,7 @@ Le matin, ou quand la session du Learner Lab a expiré : **Start Lab** (voyant v
 
 ```bash
 # Redémarre bootstrap et le cluster, met à jour le dépôt de la formation
-curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
 ```
 
 C'est la commande de l'étape 2, sans rien changer. Résultat attendu : `==> Environnement prêt.` Vos objets des ateliers précédents sont toujours en place.
@@ -225,7 +231,7 @@ C'est la commande de l'étape 2, sans rien changer. Résultat attendu : `==> Env
 
 ```bash
 # Supprime le cluster, puis bootstrap, son adresse IP fixe et son groupe de sécurité
-curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash -s -- --destroy
+curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash -s -- --destroy
 ```
 
 Résultat attendu : `Destroy complete!` (le cluster), puis `bootstrap supprimée.` Si la commande échoue, relancez-la : elle reprend là où elle s'est arrêtée.
@@ -234,7 +240,7 @@ Résultat attendu : `Destroy complete!` (le cluster), puis `bootstrap supprimée
 
 ## Annexe : ouvrir une application du cluster dans votre navigateur
 
-Les ateliers 03, 06 et 08 vous y renvoient. Les NodePorts du cluster (`30000-32767`) sont ouverts sur Internet. Affichez les IP publiques des nœuds :
+Les ateliers 06 à 09 vous y renvoient. Les NodePorts du cluster (`30000-32767`) sont ouverts sur Internet. Affichez les IP publiques des nœuds :
 
 **À faire :** relevez les adresses publiques des nœuds.
 
@@ -288,11 +294,11 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.
 * **Une seule commande** crée l'environnement, le redémarre chaque matin et, avec `--destroy`, le supprime.
-* `bootstrap` porte **tous les outils** de la formation et le dépôt dans `~/formation` (raccourci `~/labs/`).
-* L'**usine partagée** du formateur (GitLab, Jenkins, SonarQube) sert à toute la session ; Git s'authentifie auprès de GitLab par **jeton d'accès**, jamais par mot de passe dans un fichier.
+* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, OpenTofu, Ansible, `kn`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
+* L'**usine partagée** du formateur (GitLab, registre d'images, GitLab Runner) sert à toute la session ; Git et Docker s'authentifient auprès de GitLab par **jeton d'accès**, jamais par mot de passe dans un fichier.
 * Les ressources AWS coûtent tant qu'elles tournent : **`cluster-stop --all`** chaque soir.
 
-L'environnement est prêt, mais l'équipe Padel365 travaille encore à l'ancienne : chacun pousse directement sur la branche principale, sans relecture, et personne ne sait quelle version tourne. L'Atelier 01 met en place un **workflow Git collaboratif**.
+L'environnement est prêt. Avant de conteneuriser quoi que ce soit, l'Atelier 01 vérifie si Padel365 **est prête** à l'être : l'application passe au crible des **12 facteurs**, puis vous comparez concrètement un conteneur à une VM.
 
 ---
 
@@ -300,9 +306,9 @@ L'environnement est prêt, mais l'équipe Padel365 travaille encore à l'ancienn
 
 - [ ] Dans CloudShell, la commande de l'étape 2 s'est terminée par `==> Environnement prêt.`
 - [ ] Dans le terminal `bootstrap`, `kubectl get nodes` affiche `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`.
-- [ ] Dans le terminal `bootstrap`, `echo $GITLAB_URL` affiche l'adresse de GitLab.
-- [ ] Vous vous connectez à GitLab, Jenkins et SonarQube, et votre jeton GitLab est créé et noté.
+- [ ] Dans le terminal `bootstrap`, `tofu`, `helm` et `kn` affichent leur version, et `echo $GITLAB_URL` affiche l'adresse de GitLab.
+- [ ] Vous vous connectez à GitLab, le projet `padel365/padel365` s'ouvre, et votre jeton GitLab est créé et noté.
 
 ---
 
-👉 Rendez-vous à l'[Atelier 01 : Workflow collaboratif avec Git](../01-Git-Workflow-Collaboratif/README.md).
+👉 Rendez-vous à l'[Atelier 01 : Padel365 au crible des 12 facteurs](../01-Douze-Facteurs-Elasticite/README.md).

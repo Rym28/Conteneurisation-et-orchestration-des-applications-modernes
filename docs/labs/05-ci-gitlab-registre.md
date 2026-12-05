@@ -1,0 +1,367 @@
+# Atelier 05 : La CI construit et publie l'image
+
+### Objectifs Pédagogiques :
+* **Comparer** deux définitions de pipeline (GitLab CI et Jenkins) et en **dégager** les concepts communs : déclencheur, étapes, exécuteur, secrets, artefacts.
+* **Écrire** un pipeline GitLab CI qui teste l'API, puis construit et publie son image **taguée par le commit**.
+* **Tracer** une image du registre jusqu'au commit qui l'a produite.
+* **Constater** qu'un test en échec **bloque** la publication de l'image.
+
+> Programme MG918 : chapitre 2 « Conteneurs » (intégration avec les outils de CI : GitLab CI, GitHub Actions, Jenkins ; registres ; agilité ; organisation des équipes de développement et d'infrastructure) · Objectifs « Évaluer les bénéfices et les impacts des architectures microservices » et « Situer les acteurs majeurs et les usages actuels »
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md), et l'usine du formateur : GitLab, son registre et un **GitLab Runner** partagé qui exécute les pipelines de toute la salle.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab.
+* **Branche de départ :** `main`. Vous créez votre branche `ci/<prenom>` : `main` est protégée, personne n'y pousse directement.
+* **Patience :** le runner est partagé ; si la salle pousse en même temps, votre pipeline peut attendre son tour (`pending`) une à deux minutes.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
+
+</div>
+
+---
+
+## Contexte Métier
+
+À l'Atelier 04, Padel365 se lance en une commande. Mais qui construit les images qui partent en recette ? Aujourd'hui, Léa, sur son poste, quand elle y pense, parfois sans lancer les tests. Personne ne sait de quel commit vient l'image qui tourne.
+
+L'équipe veut que **chaque commit** soit testé, puis transformé en une image **unique**, rangée dans le registre sous le nom de son commit. L'image devient l'artefact idéal : construite une fois, promue telle quelle de la recette à la production.
+
+```text
+git push ──► GitLab ──► pipeline ──► runner ── tests (Maven) ──► image api:<commit> ──► registre
+                         .gitlab-ci.yml       (usine-ci)          échec = pas d'image
+```
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Mode d'emploi</strong></p>
+
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
+* **C'est vous qui écrivez** le pipeline : un tableau dit ce qu'il faut obtenir, les **indices** (repliés) aident par paliers.
+* Remplacez `<prenom>` par votre identifiant GitLab, en minuscules.
+* Pour modifier un fichier sur `bootstrap` : `nano fichier`, `Ctrl+O`, `Entrée`, `Ctrl+X`.
+
+</div>
+
+---
+
+## Étape 0 : Préparer le terminal `bootstrap`
+
+**À faire :** ouvrez `bootstrap`, mettez Padel365 à jour et créez votre branche de travail à partir de `main`.
+
+**AWS CloudShell**
+
+```bash
+# Ouvre un terminal sur la machine bootstrap
+ssh bootstrap
+```
+
+**Terminal `bootstrap`**
+
+```bash
+# Clone Padel365 si besoin, puis met de côté d'éventuels restes d'un atelier précédent
+[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+cd ~/padel365 && git stash -u -q
+# Part de main à jour
+git fetch -q origin && git switch main && git pull -q
+# Crée votre branche de travail et s'y place
+git switch -c ci/<prenom>
+# Votre identité dans les commits
+git config user.name "<Prénom Nom>"; git config user.email "<prenom>@padel365.local"
+```
+
+---
+
+## Exercice 1 : Lire deux pipelines
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Jenkins, GitLab CI et GitHub Actions partagent les mêmes concepts : un **déclencheur**, des **étapes**, un **exécuteur** (agent, runner), des **secrets**, des **artefacts**.
+* Le pipeline est du **code**, versionné et relu avec l'application.
+
+</div>
+
+Le dépôt contient déjà le pipeline Jenkins de l'équipe (`Jenkinsfile`). Voici l'équivalent GitLab CI de ses deux premières étapes, tel que le montre le cours :
+
+```yaml
+build-image:                      # .gitlab-ci.yml
+  image: docker:27
+  services: [docker:27-dind]
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA api/
+    - docker push $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA
+```
+
+**À faire :** affichez les étapes du `Jenkinsfile` et la façon dont il nomme ses images.
+
+**Terminal `bootstrap`**
+
+```bash
+# Les étapes (stages) du pipeline Jenkins
+grep -n "stage('" Jenkinsfile
+# Comment Jenkins nomme les images : registre, chemin et tag
+grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile | head -8
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Remplissez le tableau : pour chaque concept, comment s'écrit-il dans le `Jenkinsfile`, et dans `.gitlab-ci.yml` ?
+
+    | Concept | Jenkins | GitLab CI |
+    | :--- | :--- | :--- |
+    | Fichier de définition | | |
+    | Une étape | | |
+    | Où s'exécute le travail | | |
+    | Identifiants du registre | | |
+    | Tag de l'image | | |
+
+2. Les deux nomment l'image d'après le **commit**. Quel avantage par rapport à un numéro de version saisi à la main, ou à `latest` ?
+3. Jenkins exige un registre externe ; GitLab et GitHub ont le leur. Qu'est-ce que cela change pour une petite équipe ? Pour une DSI qui veut un seul registre pour tous ?
+
+</div>
+
+---
+
+## Exercice 2 : Écrire le pipeline de Padel365
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un pipeline enchaîne des **stages** ; les jobs d'un stage ne démarrent que si le stage précédent a réussi.
+* GitLab fournit au job des **variables prédéfinies** (registre, identifiants temporaires, commit) : aucun secret n'est écrit dans le fichier.
+
+</div>
+
+### Étape 1 : Compléter `.gitlab-ci.yml`
+
+**À faire :** créez `.gitlab-ci.yml` à la racine du dépôt (`nano .gitlab-ci.yml`), collez-y le squelette ci-dessous, puis remplacez chaque `???`.
+
+```yaml
+# Pipeline Padel365 : tester l'API, puis construire et publier son image
+stages: [???, ???]
+
+variables:
+  IMAGE_API: $CI_REGISTRY_IMAGE/api
+  # Le registre GitLab refuse les attestations ajoutées par défaut par Docker récent
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+
+tests:
+  stage: ???
+  image: ???                          # Maven + JDK 21, comme l'étape « build » du Dockerfile
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
+  cache:                              # les bibliothèques Maven gardées d'un pipeline à l'autre
+    key: maven
+    paths: [.m2/]
+  script:
+    - cd api
+    - mvn -B -q ???                   # compile et lance les tests
+  artifacts:
+    when: always
+    reports:
+      junit: api/target/surefire-reports/TEST-*.xml
+
+image-api:
+  stage: ???
+  image: docker:27-cli
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build --label org.opencontainers.image.revision=$CI_COMMIT_SHA -t ???:??? api/
+    - docker push ???:???
+```
+
+| À compléter | Ce qu'il faut obtenir |
+| :--- | :--- |
+| `stages` | deux stages, dans l'ordre : `test`, puis `image` |
+| `tests` | dans le stage `test`, avec l'image `maven:3.9-eclipse-temurin-21` ; la phase Maven qui compile, teste et vérifie (celle du `Jenkinsfile`, étape « Tests ») |
+| `image-api` | dans le stage `image` ; l'image `$IMAGE_API` taguée par le **SHA court** du commit, construite puis poussée |
+
+<details class="tip" markdown>
+<summary><strong>Indice : la phase Maven</strong></summary>
+
+Dans le `Jenkinsfile`, l'étape « Tests » lance `mvn -B verify`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le SHA court du commit</strong></summary>
+
+Le cours l'utilise : une variable prédéfinie de GitLab, `CI_COMMIT_…`. Liste complète : *Predefined CI/CD variables* dans la documentation de GitLab. Le nom complet s'écrit `$IMAGE_API:$CI_COMMIT_…`, à l'identique dans `build` et dans `push`.
+
+</details>
+
+### Étape 2 : Pousser et suivre le pipeline
+
+**À faire :** vérifiez la syntaxe YAML, validez, puis poussez votre branche.
+
+**Terminal `bootstrap`**
+
+```bash
+# Vérifie que le fichier est du YAML valide (aucune sortie = valide)
+python3 -c "import yaml,sys; yaml.safe_load(open('.gitlab-ci.yml'))"
+# Enregistre le pipeline dans un commit
+git add .gitlab-ci.yml && git commit -m "ci: tester l'API et publier son image"
+# Pousse votre branche : GitLab déclenche le pipeline
+git push -u origin ci/<prenom>
+```
+
+**À faire :** dans GitLab, projet `padel365/padel365` → **Build** → **Pipelines**, filtrez sur votre branche et ouvrez votre pipeline. Suivez les deux jobs, puis ouvrez le journal de `image-api`.
+
+![Pipeline réussi sur la branche ci/lea : le stage test (job tests) puis le stage image (job image-api), tous deux verts](img/atelier05-gitlab-pipeline-vert.png)
+
+![Fin du journal du job image-api : couches déjà présentes dans le registre, digest de l'image taguée par le commit, Job succeeded](img/atelier05-gitlab-job-image.png)
+
+<details class="tip" markdown>
+<summary><strong>Indice : le pipeline échoue ou n'apparaît pas</strong></summary>
+
+* **Aucun pipeline** : le fichier ne s'appelle pas exactement `.gitlab-ci.yml`, ou n'est pas à la racine. `git show --stat HEAD`.
+* **`yaml invalid`** dans GitLab : une indentation est fausse ; **Build** → **Pipeline editor** montre la ligne en cause.
+* **`tests` échoue** sur `Unknown lifecycle phase` : la phase Maven est mal écrite.
+* **`image-api` : `invalid reference format`** : le nom d'image est incomplet (`$IMAGE_API:` sans tag, ou espace en trop).
+* **`pending` longtemps** : le runner partagé traite les pipelines de la salle ; patientez.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Combien de tests ont été exécutés ? Où GitLab les affiche-t-il (onglet **Tests** du pipeline) ?
+2. Dans le journal de `image-api`, quelles étapes de construction sont `CACHED` ? Pourquoi, alors que ce runner n'a jamais vu votre branche ?
+3. Vous n'avez écrit aucun mot de passe. Qui fournit `CI_REGISTRY_USER` et `CI_REGISTRY_PASSWORD`, et combien de temps ces identifiants sont-ils valables ?
+
+</div>
+
+---
+
+## Exercice 3 : Tracer l'image jusqu'au commit
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Chaque version qui tournera en production est **traçable** jusqu'à son commit, donc jusqu'à son code, sa revue et son pipeline.
+* Aucune commande n'a été tapée sur un serveur : l'image est un produit de la CI.
+
+</div>
+
+**À faire :** retrouvez votre image dans le registre, téléchargez-la sur `bootstrap` et lisez l'étiquette posée par la CI.
+
+**Terminal `bootstrap`**
+
+```bash
+# SHA court de votre dernier commit
+TAG=$(git rev-parse --short=8 HEAD); echo "$TAG"
+# Télécharge l'image construite par la CI (docker login $REGISTRE si on vous le demande)
+docker pull $REGISTRE/padel365/padel365/api:$TAG
+# L'étiquette OCI posée par la CI : le commit complet
+docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' $REGISTRE/padel365/padel365/api:$TAG
+# Le commit complet, côté Git
+git rev-parse HEAD
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice : <code>manifest unknown</code></strong></summary>
+
+GitLab tronque `CI_COMMIT_SHORT_SHA` à 8 caractères. Vérifiez le tag exact dans **Deploy** → **Container Registry** → `api`.
+
+</details>
+
+![Registre GitLab, dépôt api : le tag bfaca882 publié par la CI, à côté des versions 1.4.0 et 1.4.1](img/atelier05-gitlab-registre-sha.png)
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Les deux commits affichés sont-ils identiques ? En cas d'incident en production, comment remonteriez-vous de l'image au code ?
+2. Combien d'images `api` la salle a-t-elle publiées ? Que coûte un registre jamais purgé, et quelle règle mettriez-vous en place ?
+
+</div>
+
+---
+
+## Exercice 4 : Un test en échec bloque la livraison
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* L'intégration continue ne sert que si elle **arrête** ce qui est cassé : pas de test vert, pas d'image.
+
+</div>
+
+**À faire :** simulez une régression (un test attend désormais le mauvais vainqueur), poussez, et observez le pipeline.
+
+**Terminal `bootstrap`**
+
+```bash
+# Le test « victoire en deux sets » attend désormais l'équipe B : il échouera
+sed -i '0,/isEqualTo(Equipe.A)/s//isEqualTo(Equipe.B)/' api/src/test/java/fr/padel365/match/ScoreTest.java
+# Montre la modification
+git diff --stat
+# Valide et pousse la régression
+git commit -am "test: régression volontaire" && git push
+```
+
+
+![Pipeline en échec : onglet Tests, 13 tests dont 1 en échec dans le job tests](img/atelier05-gitlab-tests-rouge.png)
+**À faire :** quand le pipeline est rouge, annulez la régression par un nouveau commit et poussez-le.
+
+<details class="tip" markdown>
+<summary><strong>Indice : annuler un commit</strong></summary>
+
+`git revert HEAD --no-edit` crée un commit inverse du dernier, puis `git push`. L'historique garde la trace de l'erreur et de sa correction.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quel job a échoué ? Le job `image-api` a-t-il été exécuté ? Une image a-t-elle été publiée pour ce commit ?
+2. Où lisez-vous le nom du test en échec et la valeur attendue ?
+3. D'après la slide « Organiser les équipes dev et infra » : qui écrit et maintient ce `.gitlab-ci.yml` ? Qui fournit le runner, le registre et les règles de rétention ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin : scanner l'image dans le pipeline</strong></summary>
+
+Ajoutez un stage `scan` après `image`, avec un job qui analyse l'image publiée et échoue sur une vulnérabilité critique :
+
+```yaml
+scan-api:
+  stage: scan
+  image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
+  variables:
+    TRIVY_USERNAME: $CI_REGISTRY_USER
+    TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD
+  script:
+    - trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $IMAGE_API:$CI_COMMIT_SHORT_SHA
+```
+
+N'oubliez pas d'ajouter `scan` à la liste `stages`.
+
+</details>
+
+---
+
+## À retenir
+
+* Jenkins, GitLab CI et GitHub Actions partagent les mêmes concepts : déclencheur, étapes, exécuteur, secrets, artefacts. Le pipeline est du **code**, versionné avec l'application.
+* Le conteneur est l'**artefact idéal** du CI/CD : construit une fois par la CI, tagué par le **commit**, promu tel quel partout.
+* Les identifiants du registre sont fournis au job par la plateforme, temporaires : **aucun secret** dans le fichier.
+* Un test en échec **arrête** le pipeline : pas d'image, donc rien à déployer.
+* Le pipeline devient un **contrat** entre équipes : le produit écrit le pipeline et le Dockerfile, la plateforme fournit les runners, le registre et ses règles.
+
+Fin du jour 1 : Padel365 est conteneurisée et livrée par la CI. Samedi, elle passe à la télévision : dix fois plus de visiteurs, et un seul hôte Docker ne tiendra pas. L'Atelier 06 la déploie sur un **cluster Kubernetes**.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] Votre tableau Jenkins / GitLab CI est rempli pour les cinq concepts.
+- [ ] Le premier pipeline de `ci/<prenom>` est vert, avec ses tests dans l'onglet **Tests**.
+- [ ] L'image `api:<SHA court>` est dans le Container Registry, et son étiquette `org.opencontainers.image.revision` est égale à `git rev-parse HEAD`.
+- [ ] Le pipeline de la régression est rouge sur `tests`, sans exécution de `image-api` ; celui du `revert` est de nouveau vert.
+
+---
+
+👉 Rendez-vous à l'[Atelier 06 : Kubernetes déploie, répare et met à l'échelle](06-kubernetes-deployer-reparer.md).

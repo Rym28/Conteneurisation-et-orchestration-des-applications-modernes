@@ -1,8 +1,8 @@
 #!/bin/bash
 # ==============================================================================
-# Atelier 00 (MG7080) : LA commande de l'environnement, à lancer dans AWS CloudShell.
+# Atelier 00 (MG918) : LA commande de l'environnement, à lancer dans AWS CloudShell.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/launch-bootstrap.sh | bash
 #
 # Premier lancement : crée l'instance EC2 « bootstrap », qui installe ses outils,
 # crée le cluster kubeadm (3 nœuds) et ajoute l'outillage DevOps (outils-devops.sh).
@@ -30,7 +30,7 @@ NAME="bootstrap"
 SG_NAME="bootstrap-sg"
 PROJECT_TAG="Kubernetes-Bootstrap"
 PROFILE="LabInstanceProfile"
-REPO_URL="https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source.git"
+REPO_URL="https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes.git"
 INSTALL_SCRIPT="/home/ubuntu/formation/labs/00-Installation-Cluster-CloudShell/scripts/bootstrap-ec2.sh"
 CRED_FILE="${AWS_SHARED_CREDENTIALS_FILE:-${HOME}/.aws/credentials}"
 SSH_DIR="${HOME}/.ssh"

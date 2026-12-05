@@ -25,7 +25,7 @@ set -euo pipefail
 
 USER_NAME="ubuntu"
 USER_HOME="/home/${USER_NAME}"
-REPO_URL="https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source.git"
+REPO_URL="https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes.git"
 REPO_DIR="${USER_HOME}/formation"
 LAB_DIR="${REPO_DIR}/labs/00-Installation-Cluster-CloudShell"
 K8S_MINOR="v1.30"
@@ -209,7 +209,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-step 8 "Outillage DevOps : OpenTofu, Ansible, Trivy, Cosign, k6, CLI Argo CD"
+step 8 "Outillage de la formation : OpenTofu, Ansible, Trivy, CLI Knative (kn)"
 # ------------------------------------------------------------------------------
 su - "$USER_NAME" -c "bash ${LAB_DIR}/scripts/outils-devops.sh" \
   || echo "Outillage DevOps incomplet : relancez sur bootstrap « bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh »."

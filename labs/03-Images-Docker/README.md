@@ -1,0 +1,427 @@
+# Atelier 03 : Construire les images de Padel365
+
+### Objectifs Pédagogiques :
+* **Décrire** la chaîne d'exécution de Docker (client, démon `dockerd`, `containerd`, `runc`) en l'observant sur une machine réelle.
+* **Écrire** le Dockerfile **multi-stage** de l'API à partir d'un squelette, et **comparer** deux images en taille, en contenu et en utilisateur d'exécution.
+* **Exploiter** le cache de construction en ordonnant les instructions.
+* **Nommer** une image selon la convention registre / espace de noms / dépôt / tag, et la **publier** dans le registre privé de l'usine.
+
+> Programme MG918 : chapitre 2 « Conteneurs » (concepts et architecture de Docker ; automatisation avec Dockerfile ; registres) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Situer les acteurs majeurs et les usages actuels »
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+
+* **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). Docker est installé sur `bootstrap`.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (portées `read_registry` et `write_registry` comprises).
+* **Branche de départ :** `pratique-3.1-depart` : l'API n'y a pas encore de Dockerfile.
+* **Accès Internet :** la construction télécharge les bibliothèques Java (Maven) : comptez quelques minutes la première fois.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
+
+</div>
+
+---
+
+## Contexte Métier
+
+L'infrastructure se recrée depuis le code (Atelier 02). Mais l'application, elle, s'installe encore à la main : Java 21 chez Léa, Java 17 sur le serveur de recette, et un bug que personne ne reproduit. Chaque nouvel environnement demande deux heures d'installation.
+
+L'équipe décide de livrer Padel365 sous forme d'**images** : un modèle en lecture seule qui contient le code, ses dépendances et son environnement d'exécution. La même image servira du poste du développeur à la production.
+
+```text
+Dockerfile ──docker build──► image ──docker push──► registre de l'usine ──docker run / Kubernetes──► conteneurs
+(la recette)                (le modèle)            (stockage, distribution)                         (les instances)
+```
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Mode d'emploi</strong></p>
+
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
+* **C'est vous qui écrivez** le Dockerfile : un tableau vous dit ce qu'il faut obtenir, les encadrés **« Indice »** (repliés) vous aident par paliers. Cherchez d'abord.
+* Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
+
+</div>
+
+---
+
+## Étape 0 : Préparer le terminal `bootstrap`
+
+**À faire :** ouvrez `bootstrap`, placez-vous sur la branche de départ et constatez que l'API n'a pas encore de Dockerfile.
+
+**AWS CloudShell**
+
+```bash
+# Ouvre un terminal sur la machine bootstrap
+ssh bootstrap
+```
+
+**Terminal `bootstrap`**
+
+```bash
+# Clone Padel365, sauf si c'est déjà fait
+[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Se place dans le dépôt et met de côté d'éventuels restes d'un atelier précédent
+cd ~/padel365 && git stash -u -q
+# Récupère les branches à jour, puis bascule sur la branche de départ
+git fetch -q origin && git switch pratique-3.1-depart
+# Liste le dossier de l'API (fichiers cachés compris)
+ls -a api
+```
+
+Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le Dockerfile multi-stage reste à écrire.
+
+---
+
+## Exercice 1 : Ouvrir le capot de Docker
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* `docker` n'est qu'un **client** : il envoie des requêtes (API REST) au démon `dockerd`, qui délègue à `containerd`, qui lance chaque conteneur avec `runc`.
+* C'est `containerd` que Kubernetes utilise directement sur les nœuds du cluster : les **mêmes images** y fonctionnent, sans `dockerd`.
+
+</div>
+
+**À faire :** observez le client et le serveur, puis la chaîne de processus d'un conteneur en marche.
+
+**Terminal `bootstrap`**
+
+```bash
+# Le client et le serveur (démon) ont chacun leur version
+docker version --format 'Client {{.Client.Version}} / Serveur {{.Server.Version}} / containerd {{range .Server.Components}}{{if eq .Name "containerd"}}{{.Version}}{{end}}{{end}}'
+# Runtime bas niveau et pilote de stockage utilisés par le démon
+docker info --format 'Runtime : {{.DefaultRuntime}} · Stockage : {{.Driver}} · Cgroups : {{.CgroupVersion}}'
+# Lance un conteneur Nginx qui attend
+docker run -d --name capot nginx:1.27-alpine
+# La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)
+ps -ef --forest | grep -B1 -A2 "containerd-shim" | grep -v grep | head -8
+```
+
+**À faire :** redémarrez le démon Docker et vérifiez si le conteneur a survécu.
+
+**Terminal `bootstrap`**
+
+```bash
+# Redémarre le démon dockerd (pas containerd)
+sudo systemctl restart docker
+# Le conteneur tourne-t-il toujours ? (colonne STATUS)
+docker ps --filter name=capot
+# Nettoie
+docker rm -f capot
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quel est le processus **parent** de `nginx: master process` ? Quel composant de l'architecture de Docker est-ce ?
+2. Après le redémarrage de `dockerd`, le conteneur était-il encore `Up` ? Sinon, que faudrait-il (option `--restart`) ? Qu'en concluez-vous sur le rôle du *shim* et sur la séparation `dockerd` / `containerd` ?
+3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : lire l'arborescence</strong></summary>
+
+`ps -ef --forest` dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : cherchez `nginx: master process`.
+
+</details>
+
+---
+
+## Exercice 2 : Écrire le Dockerfile de l'API
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un Dockerfile **traduit** en instructions ce que l'équipe de développement fait pour construire, puis lancer l'application.
+* **Construire** et **exécuter** demandent des outils différents : le **multi-stage** construit dans une étape et ne livre que le résultat.
+
+</div>
+
+### Étape 1 : Comprendre l'application
+
+Pas besoin de savoir programmer en Java : voici ce qu'il faut savoir de l'API pour la mettre en conteneur.
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Fiche de l'application : API Padel365</strong></p>
+
+```text
+ CE QUE L'ÉQUIPE ÉCRIT          CE QUI LE FABRIQUE         CE QUI EST LIVRÉ          CE QUI LE FAIT TOURNER
+ code source (.java)  ───────►  Maven + JDK      ───────►  padel365-api.jar  ──────► JRE  (java -jar …)
+ + pom.xml                      télécharge les             un seul fichier           l'API écoute
+   (liste des bibliothèques)    bibliothèques, compile     qui contient tout         sur le port 8080
+```
+
+| Question | Réponse de l'équipe de développement |
+| :--- | :--- |
+| Pour **construire** | Java 21 (JDK) et Maven 3.9 : image `maven:3.9-eclipse-temurin-21` |
+| Commande de construction, dans le dossier `api` | `mvn -B -q package -DskipTests` |
+| Fichier produit | `target/padel365-api.jar` |
+| Pour **exécuter** | un JRE Java 21 suffit : image `eclipse-temurin:21-jre-alpine` |
+| Commande de lancement | `java -jar padel365-api.jar` |
+| Port d'écoute | `8080` |
+
+En une image : **Maven et le JDK sont la cuisine, le JAR est le plat, le JRE est le micro-ondes.** On ne livre au client que le plat et le micro-ondes.
+
+</div>
+
+### Étape 2 : Construire le contre-exemple en une seule étape
+
+L'équipe a déjà écrit `api/Dockerfile.simple`, en **une seule étape** : il construit et lance l'application dans la même image.
+
+**À faire :** affichez-le, puis lancez sa construction **en arrière-plan** : elle prend plusieurs minutes. Vous écrirez votre Dockerfile pendant ce temps.
+
+**Terminal `bootstrap`**
+
+```bash
+# Affiche le Dockerfile en une seule étape
+cat api/Dockerfile.simple
+# Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log
+#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)
+docker build -f api/Dockerfile.simple -t padel365/api:simple api > /tmp/simple.log 2>&1 &
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quelle différence entre `RUN` et `CMD` : quand chacune s'exécute-t-elle ?
+2. Quelles lignes de `Dockerfile.simple` ne servent qu'à **construire** ? Seront-elles utiles en production ?
+
+</div>
+
+### Étape 3 : Écrire le Dockerfile multi-stage
+
+**À faire :** créez `api/.dockerignore` (`nano api/.dockerignore`). Il exclut du contexte de construction : le dossier `target`, les métadonnées Git (`.git`), le fichier de secrets `.env` et tous les Dockerfile du dossier.
+
+<details class="tip" markdown>
+<summary><strong>Indice : les motifs</strong></summary>
+
+Un motif par ligne, comme dans un `.gitignore` : un nom (`.env`), un dossier, ou un joker `*` (`Dockerfile*`).
+
+</details>
+
+**À faire :** créez `api/Dockerfile` (`nano api/Dockerfile`), collez-y le squelette ci-dessous, puis remplacez chaque `???` et chaque ligne `# À ÉCRIRE` par **une instruction** Docker.
+
+```dockerfile
+# --- Étape 1 : construction (la cuisine : Maven + JDK) ---
+FROM ??? AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
+
+# --- Étape 2 : exécution (le plat : JRE + JAR, utilisateur non root) ---
+FROM ???
+WORKDIR /app
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# À ÉCRIRE : copier le JAR fabriqué par l'étape « build » dans l'image, sous le nom app.jar
+# À ÉCRIRE : faire tourner la suite sous l'utilisateur d'UID 10001
+# À ÉCRIRE : documenter le port d'écoute de l'application
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+```
+
+| À compléter | Ce qu'il faut obtenir |
+| :--- | :--- |
+| `FROM ???` de la construction | l'image « pour construire » de la fiche |
+| `FROM ???` de l'exécution | l'image « pour exécuter » de la fiche |
+| Copier le JAR | le fichier produit par l'étape `build`, qui travaille dans `/src` |
+| Changer d'utilisateur | l'UID créé par la ligne `addgroup … adduser` |
+| Documenter le port | le port d'écoute de la fiche |
+
+<details class="tip" markdown>
+<summary><strong>Indice : copier depuis une autre étape</strong></summary>
+
+`COPY --from=<nom de l'étape> <chemin dans l'étape> <nom dans l'image>`. Le nom de l'étape est celui écrit après `AS`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : changer d'utilisateur, documenter le port</strong></summary>
+
+`USER` suivi de l'UID (un nombre : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root) ; `EXPOSE` suivi du port, comme dans `Dockerfile.simple`.
+
+</details>
+
+### Étape 4 : Construire et comparer
+
+**À faire :** construisez votre Dockerfile sous le nom `padel365/api:dev`, au premier plan (commande de l'étape 2, sans `-f`, sans redirection ni `&`). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.
+
+**À faire :** attendez la fin de la construction en arrière-plan, puis comparez les deux images.
+
+**Terminal `bootstrap`**
+
+```bash
+# Attend la fin de la construction lancée à l'étape 2
+wait; tail -n 2 /tmp/simple.log
+# Liste les images du dépôt padel365/api, avec leur taille
+docker images padel365/api
+# Utilisateur de chaque image : on remplace la commande de démarrage par « id »
+docker run --rm --entrypoint id padel365/api:simple
+docker run --rm --entrypoint id padel365/api:dev
+# Les couches de l'image dev, avec la taille de chacune
+docker history padel365/api:dev
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+```text
+REPOSITORY     TAG      SIZE
+padel365/api   dev      ≈ 400MB
+padel365/api   simple   ≈ 1.1GB
+
+uid=0(root) gid=0(root) groups=0(root)
+uid=10001(app) gid=10001(app) groups=10001(app)
+```
+
+`docker history` ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur `app` et `app.jar`.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quel rapport de taille entre les deux images ? Qu'est-ce que le multi-stage a laissé dans la « cuisine » ?
+2. Sous quel utilisateur tourne chaque image ? Pourquoi est-ce important si l'application est compromise ?
+3. Une image trois fois plus petite : qu'est-ce que cela change pour le registre, pour le déploiement sur dix nœuds, pour la surface d'attaque ?
+
+</div>
+
+---
+
+## Exercice 3 : Le cache de construction
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Chaque instruction produit une **couche** ; Docker réutilise une couche (`CACHED`) tant que rien de ce qui la précède n'a changé.
+* L'**ordre** du Dockerfile décide de la vitesse des constructions suivantes : ce qui change rarement d'abord.
+
+</div>
+
+**À faire :** modifiez une ligne de code Java sans toucher au `pom.xml`, puis reconstruisez en affichant le détail des étapes.
+
+**Terminal `bootstrap`**
+
+```bash
+# Modifie un commentaire du code Java (le pom.xml ne change pas)
+sed -i 's|quelle version tourne|quelle version de Padel365 tourne|' api/src/main/java/fr/padel365/version/VersionController.java
+# Reconstruit en affichant chaque étape, et ne garde que les lignes utiles
+time docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E "CACHED|^#[0-9]+ \[build"
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+`WORKDIR /src`, `COPY pom.xml .` et `RUN mvn -B -q dependency:go-offline` sont `CACHED` ; `COPY src ./src` et `RUN mvn -B -q package` sont rejouées. La reconstruction prend une fraction du temps de la première.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Pourquoi `COPY src ./src` est-elle rejouée, et pas `dependency:go-offline` ?
+2. Si le Dockerfile copiait tout le dossier (`COPY . .`) **avant** de télécharger les bibliothèques, que se passerait-il à chaque modification de code ? Quel effet sur une chaîne CI qui construit cinquante fois par jour ?
+
+</div>
+
+---
+
+## Exercice 4 : Nommer et publier l'image
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Le nom complet d'une image dit **où** elle est rangée : `registre/espace-de-noms/dépôt:tag`. Sans registre, c'est Docker Hub qui est sous-entendu.
+* Un registre privé exige une **authentification** ; un tag est une étiquette **mobile**, un *digest* (`sha256:…`) est l'empreinte **immuable** du contenu.
+
+</div>
+
+### Étape 1 : Lire un nom d'image
+
+**À faire :** affichez le nom complet, tel que Docker le comprend, d'une image dont vous n'avez donné que le nom court.
+
+**Terminal `bootstrap`**
+
+```bash
+# Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1
+docker image inspect nginx:1.27-alpine --format '{{index .RepoDigests 0}}'
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans `docker.io/library/nginx@sha256:…`, quels sont le registre, l'espace de noms et le dépôt ? Pourquoi n'avez-vous rien écrit de tout cela ?
+2. Quelle différence entre `nginx:1.27-alpine` et `nginx@sha256:…` si l'éditeur republie un correctif sous le même tag ?
+
+</div>
+
+### Étape 2 : Publier dans le registre de l'usine
+
+**À faire :** connectez-vous au registre, donnez à votre image son nom dans le registre avec votre prénom comme tag, puis publiez-la.
+
+**Terminal `bootstrap`**
+
+```bash
+# Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)
+docker login $REGISTRE
+# Donne à l'image son nom dans le registre : <registre>/<groupe>/<projet>/<image>:<tag>
+docker tag padel365/api:dev $REGISTRE/padel365/padel365/api:<prenom>
+# Envoie l'image : seules les couches absentes du registre sont transférées
+docker push $REGISTRE/padel365/padel365/api:<prenom>
+```
+
+**À faire :** dans GitLab, ouvrez le projet `padel365/padel365` → **Deploy** → **Container Registry** → `api` et retrouvez votre tag.
+
+![Registre GitLab, dépôt api : le tag lea publié par une stagiaire, à côté des tags 1.4.0 et 1.4.1 et des tags de commit publiés par la CI](img/atelier03-gitlab-registre-tag.png)
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Plusieurs lignes de `docker push` affichent `Layer already exists`. Pourquoi ? Qu'est-ce que cela économise ?
+2. Pourquoi ne publie-t-on jamais une image de production sous le tag `latest` ?
+3. Docker a enregistré votre jeton dans `~/.docker/config.json` (`cat ~/.docker/config.json`). Est-il chiffré ? Quelle précaution en tirer sur un poste partagé ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin : analyser les vulnérabilités de l'image</strong></summary>
+
+Trivy, installé sur `bootstrap`, compare les paquets d'une image à une base de vulnérabilités connues (CVE).
+
+```bash
+# Vulnérabilités hautes et critiques de chaque image (la première exécution télécharge la base)
+trivy image --severity HIGH,CRITICAL --quiet padel365/api:simple | tail -5
+trivy image --severity HIGH,CRITICAL --quiet padel365/api:dev | tail -5
+```
+
+Comparez : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.
+
+</details>
+
+---
+
+## À retenir
+
+* `docker` est un client ; le démon `dockerd` délègue à **containerd**, qui lance chaque conteneur avec **runc** (standard **OCI**). Kubernetes parle directement à containerd : les mêmes images y tournent.
+* Un Dockerfile **multi-stage** construit dans une étape et ne livre que le résultat : une image trois fois plus petite, sans outils de construction, sous un utilisateur **non root**.
+* L'**ordre** des instructions fait le cache : les dépendances d'abord, le code ensuite.
+* Le nom d'une image dit où elle est rangée (`registre/espace/dépôt:tag`) ; un tag est mobile, un **digest** est immuable ; jamais de `latest` en production.
+* Un registre privé exige une authentification ; `docker push` ne transfère que les couches manquantes.
+
+L'API est maintenant une image. Mais Padel365, ce sont trois composants qui doivent se trouver, partager un réseau et garder leurs données : l'Atelier 04 les relie par un **réseau**, persiste la base dans un **volume**, puis décrit le tout avec **Docker Compose**.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] Vous savez nommer les composants de la chaîne `docker` → `dockerd` → `containerd` → `runc`, et dire lequel Kubernetes utilise.
+- [ ] `docker images padel365/api` montre l'image `dev` nettement plus petite que l'image `simple`.
+- [ ] `docker run --rm --entrypoint id padel365/api:dev` affiche `uid=10001(app)`.
+- [ ] La reconstruction après modification du seul code Java montre `dependency:go-offline` en `CACHED`.
+- [ ] Votre image `api:<prenom>` apparaît dans le Container Registry du projet `padel365/padel365`.
+
+---
+
+👉 Rendez-vous à l'[Atelier 04 : Réseau, stockage et Docker Compose](../04-Reseau-Stockage-Compose/README.md).

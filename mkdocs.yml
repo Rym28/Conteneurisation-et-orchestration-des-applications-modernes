@@ -1,10 +1,10 @@
-site_name: "DevOps - Mettre en oeuvre une usine logicielle Open Source (MG7080)"
-site_description: "Ateliers pratiques de la formation ib Cegos MG7080 : DevOps - Mettre en oeuvre une usine logicielle Open Source."
+site_name: "Conteneurisation et orchestration des applications modernes (MG918)"
+site_description: "Ateliers pratiques de la formation ib Cegos MG918 : Conteneurisation et orchestration des applications modernes, la synthèse."
 site_author: "Rym Regaieg"
 copyright: "Copyright &copy; 2026 Rym Regaieg"
-site_url: "https://rym28.github.io/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/"
-repo_url: "https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source"
-repo_name: "Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source"
+site_url: "https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/"
+repo_url: "https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes"
+repo_name: "Rym28/Conteneurisation-et-orchestration-des-applications-modernes"
 
 theme:
   name: material
@@ -87,6 +87,7 @@ exclude_docs: |
   labs/05-configuration-stockage-persistant.md
   labs/06-exploitation-observabilite-debugging.md
   labs/07-securite-quotas-isolement-reseau.md
+  support-cours.md
 
 nav:
   - Accueil: index.md
@@ -94,14 +95,15 @@ nav:
       - Vue d'Ensemble: labs/index.md
       - "Jour 1":
           - "Atelier 00 : Préparer l'environnement": labs/00-installation-cluster-cloudshell.md
-          - "Atelier 01 : Workflow collaboratif avec Git": labs/01-git-workflow-collaboratif.md
-          - "Atelier 02 : Conteneuriser Padel365 avec Docker": labs/02-conteneurisation-docker.md
-          - "Atelier 03 : Kubernetes et Helm": labs/03-kubernetes-helm.md
-          - "Atelier 04 : Intégration continue avec Jenkins": labs/04-integration-continue-jenkins.md
+          - "Atelier 01 : 12 facteurs et élasticité": labs/01-douze-facteurs-elasticite.md
+          - "Atelier 02 : Infrastructure as Code, VM et conteneur": labs/02-iac-opentofu-ansible.md
+          - "Atelier 03 : Images Docker": labs/03-images-docker.md
+          - "Atelier 04 : Réseau, stockage et Compose": labs/04-reseau-stockage-compose.md
+          - "Atelier 05 : CI GitLab et registre": labs/05-ci-gitlab-registre.md
       - "Jour 2":
-          - "Atelier 05 : Infrastructure as Code avec OpenTofu et Ansible": labs/05-iac-opentofu-ansible.md
-          - "Atelier 06 : Déploiement continu GitOps avec Argo CD": labs/06-gitops-argocd.md
-          - "Atelier 07 : DevSecOps, qualité et sécurité": labs/07-devsecops-sonarqube-trivy.md
-          - "Atelier 08 : Observabilité avec Prometheus et Grafana": labs/08-observabilite-prometheus-grafana.md
-  - Support de Cours: support-cours.md
+          - "Atelier 06 : Kubernetes déploie et répare": labs/06-kubernetes-deployer-reparer.md
+          - "Atelier 07 : Exposer, configurer, isoler": labs/07-exposer-configurer-isoler.md
+          - "Atelier 08 : Helm et sidecar": labs/08-helm-packager.md
+          - "Atelier 09 : CaaS avec Knative": labs/09-caas-knative.md
+          - "Atelier 10 : Étude de cas": labs/10-etude-de-cas-architecture.md
   - Évaluation des Acquis: evaluation.md

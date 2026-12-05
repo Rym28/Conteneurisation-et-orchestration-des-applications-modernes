@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atelier 00 — Compléter l'outillage DevOps de bootstrap (formation MG7080)
+# Atelier 00 — Compléter l'outillage de bootstrap (formation MG918)
 #
 # À lancer sur bootstrap, en utilisateur ubuntu (sudo sans mot de passe) :
-#   curl -fsSL https://raw.githubusercontent.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source/main/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh | bash
 #
-# Installe : OpenTofu, Ansible, jq, Trivy, Cosign, k6, CLI Argo CD
+# Installe : OpenTofu, Ansible, jq, Trivy, CLI Knative (kn)
 # (en plus de Docker, kubectl, Helm, Terraform et AWS CLI installés par le lanceur).
 # Remplace le dépôt ~/formation (formation Kubernetes) par celui de cette formation,
 # en conservant le cluster : l'ancien dépôt, qui contient l'état Terraform du cluster
@@ -17,12 +17,16 @@
 set -uo pipefail
 
 TRIVY_VERSION="0.76.2"
-COSIGN_VERSION="3.1.4"
-K6_VERSION="1.8.3"
-ARGOCD_VERSION="3.6.1"
+# Knative 1.16 : dernière version dont le minimum requis (Kubernetes 1.29) admet le cluster
+# kubeadm de la formation (Kubernetes 1.30). Même version pour le CLI et pour Knative Serving
+# (Atelier 09) : ne la monter qu'avec la version du cluster.
+KN_VERSION="1.16.0"
+# Le binaire officiel de kn 1.16 n'affiche pas son numéro de version (« Version: » vide) :
+# on le reconnaît à la version de l'API Serving qu'il embarque (knative-serving v0.43 = Knative 1.16).
+KN_MARQUEUR="knative-serving v0.43"
 
 # REPO_URL peut être surchargé (test, fork du dépôt) : REPO_URL=… bash outils-devops.sh
-REPO_URL="${REPO_URL:-https://github.com/Rym28/devops-mettre-en-oeuvre-une-usine-logicielle-open-source.git}"
+REPO_URL="${REPO_URL:-https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes.git}"
 ANCIEN_REPO_URL="https://github.com/Rym28/Formation-Kubernetes---Doussou.git"
 REPO_DIR="${HOME}/formation"
 CLUSTER_DIR="${HOME}/cluster-k8s"
@@ -55,7 +59,7 @@ trap 'rm -rf "$TMP"' EXIT
 export DEBIAN_FRONTEND=noninteractive
 
 # ------------------------------------------------------------------------------
-etape "1/7 Paquets Ubuntu : Ansible, jq, git, unzip"
+etape "1/5 Paquets Ubuntu : Ansible, jq, git, unzip"
 # ------------------------------------------------------------------------------
 if sudo DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible jq git unzip >/dev/null; then
   ok "$(ansible --version | head -1), $(jq --version)"
@@ -64,7 +68,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-etape "2/7 OpenTofu (dépôt APT officiel)"
+etape "2/5 OpenTofu (dépôt APT officiel)"
 # ------------------------------------------------------------------------------
 if command -v tofu >/dev/null; then
   ok "déjà installé : $(tofu version | head -1)"
@@ -78,7 +82,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-etape "3/7 Trivy ${TRIVY_VERSION}"
+etape "3/5 Trivy ${TRIVY_VERSION}"
 # ------------------------------------------------------------------------------
 if trivy --version 2>/dev/null | grep -q "Version: ${TRIVY_VERSION}$"; then
   ok "déjà installé"
@@ -90,43 +94,18 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-etape "4/7 Cosign ${COSIGN_VERSION}"
+etape "4/5 CLI Knative (kn) ${KN_VERSION}"
 # ------------------------------------------------------------------------------
-if cosign version 2>/dev/null | grep -q "v${COSIGN_VERSION}$"; then
+if kn version 2>/dev/null | grep -q "${KN_MARQUEUR}"; then
   ok "déjà installé"
-elif telecharger "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign_${COSIGN_VERSION}_amd64.deb" "$TMP/cosign.deb" \
-     && sudo DEBIAN_FRONTEND=noninteractive dpkg -i "$TMP/cosign.deb" >/dev/null; then
-  ok "$(cosign version 2>/dev/null | grep GitVersion)"
+elif telecharger "https://github.com/knative/client/releases/download/knative-v${KN_VERSION}/kn-linux-amd64" "$TMP/kn" \
+     && sudo install -m 0755 "$TMP/kn" /usr/local/bin/kn; then
+  ok "kn ${KN_VERSION} ($(kn version 2>/dev/null | grep -o "${KN_MARQUEUR}[.0-9]*"))"
 else
-  echec "Cosign" "installation Cosign"
+  echec "kn" "installation du CLI Knative"
 fi
 
-# ------------------------------------------------------------------------------
-etape "5/7 k6 ${K6_VERSION}"
-# ------------------------------------------------------------------------------
-if k6 version 2>/dev/null | grep -q "v${K6_VERSION}"; then
-  ok "déjà installé"
-elif telecharger "https://github.com/grafana/k6/releases/download/v${K6_VERSION}/k6-v${K6_VERSION}-linux-amd64.tar.gz" "$TMP/k6.tgz" \
-     && tar -xzf "$TMP/k6.tgz" -C "$TMP" \
-     && sudo install -m 0755 "$TMP/k6-v${K6_VERSION}-linux-amd64/k6" /usr/local/bin/k6; then
-  ok "$(k6 version | head -1)"
-else
-  echec "k6" "installation k6"
-fi
-
-# ------------------------------------------------------------------------------
-etape "6/7 CLI Argo CD ${ARGOCD_VERSION}"
-# ------------------------------------------------------------------------------
-if argocd version --client --short 2>/dev/null | grep -q "v${ARGOCD_VERSION}"; then
-  ok "déjà installé"
-elif telecharger "https://github.com/argoproj/argo-cd/releases/download/v${ARGOCD_VERSION}/argocd-linux-amd64" "$TMP/argocd" \
-     && sudo install -m 0755 "$TMP/argocd" /usr/local/bin/argocd; then
-  ok "$(argocd version --client --short 2>/dev/null)"
-else
-  echec "Argo CD" "installation du CLI Argo CD"
-fi
-
-# Docker sans sudo (Ateliers 02, 04, 08) : le lanceur ajoute déjà ubuntu au groupe docker ;
+# Docker sans sudo (Ateliers 01, 03, 04) : le lanceur ajoute déjà ubuntu au groupe docker ;
 # on le vérifie, au cas où.
 if command -v docker >/dev/null && ! id -nG "$USER" | grep -qw docker; then
   sudo usermod -aG docker "$USER" \
@@ -135,14 +114,14 @@ fi
 
 # Docker 29 ajoute à chaque image une attestation de provenance (index OCI) que le registre
 # GitLab de l'usine refuse au « docker push » (« blob unknown to registry », vu le 5 décembre 2026).
-# Les ateliers 02 et 07 publient depuis bootstrap : on désactive ces attestations par défaut.
+# Les ateliers 03 et 05 publient depuis bootstrap : on désactive ces attestations par défaut.
 if ! grep -q '^BUILDX_NO_DEFAULT_ATTESTATIONS=' /etc/environment 2>/dev/null; then
   echo 'BUILDX_NO_DEFAULT_ATTESTATIONS=1' | sudo tee -a /etc/environment >/dev/null
 fi
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1
 
 # ------------------------------------------------------------------------------
-etape "7/7 Dépôt de la formation dans ~/formation"
+etape "5/5 Dépôt de la formation dans ~/formation"
 # ------------------------------------------------------------------------------
 # Le cluster se crée DEPUIS l'ancien ~/formation (create-cluster.sh, Terraform) :
 # tant que cette création tourne, on ne touche pas au dépôt.
@@ -198,13 +177,11 @@ printf '    %-10s %s\n' \
   "ansible"  "$(version ansible ansible --version)" \
   "jq"       "$(version jq jq --version)" \
   "trivy"    "$(version trivy trivy --version)" \
-  "cosign"   "$(version cosign sh -c 'cosign version | grep GitVersion')" \
-  "k6"       "$(version k6 k6 version)" \
-  "argocd"   "$(version argocd argocd version --client --short)"
+  "kn"       "$(command -v kn >/dev/null && kn version 2>/dev/null | grep -o "knative-serving v[.0-9]*" || echo absent)"
 
 echo ""
 if [ "${#ECHECS[@]}" -eq 0 ]; then
-  echo "==> Outillage DevOps prêt."
+  echo "==> Outillage de la formation prêt."
 else
   echo "==> Terminé avec ${#ECHECS[@]} échec(s) : ${ECHECS[*]}. Relancez le script ; si l'échec persiste, prévenez le formateur."
   return 1
