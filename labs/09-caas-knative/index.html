@@ -1388,12 +1388,13 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Supprime le namespace de l'atelier (Knative reste installé)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-caas<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Atelier 08 non fait : recrée le fichier de valeurs utilisé à l'exercice 2</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'imagePullSecrets: [{ name: gitlab-registry }]</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">api:</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">  image: { repo: %s/padel365/padel365/api }</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">web:</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">  image: { repo: %s/padel365/padel365/web }</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s1">'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$REGISTRE</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$REGISTRE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>~/valeurs-formation.yaml
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>cat<span class="w"> </span>&gt;<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s">imagePullSecrets: [{ name: gitlab-registry }]</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s">api:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s">  image: { repo: $REGISTRE/padel365/padel365/api }</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s">web:</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s">  image: { repo: $REGISTRE/padel365/padel365/web }</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s">EOF</span>
 </span></code></pre></div>
 <p>Puis reprenez l'exercice 2 (ou l'exercice 1 si Knative n'est pas installé : <code>kubectl get ns knative-serving</code>).</p>
 </details>
@@ -1563,6 +1564,14 @@
 <li>Le CaaS convient aux services <strong>sans état</strong> et au trafic irrégulier ; la base de données va vers un service managé.</li>
 </ul>
 <p>Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS. L'Atelier 10 vous demande de <strong>choisir</strong> : pour trois applications réelles, quelle plateforme, et pourquoi ?</p>
+<details class="tip">
+<summary><strong>Pour aller plus loin : ateliers AWS Academy</strong></summary>
+<p>Votre formateur peut vous inscrire à un cours AWS Academy pour essayer un service de conteneurs managé par le fournisseur :</p>
+<ol>
+<li><strong>Migrating a Web Application to Docker Containers</strong> : conteneuriser une application existante (prolonge les Ateliers 03 et 04).</li>
+<li><em>(optionnel)</em> <strong>Running Containers on a Managed Service</strong> : faire tourner des conteneurs sur un service managé d'AWS (prolonge cet atelier).</li>
+</ol>
+</details>
 <hr />
 <h2 id="criteres-de-validation-checklist">Critères de Validation (Checklist)<a class="headerlink" href="#criteres-de-validation-checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">

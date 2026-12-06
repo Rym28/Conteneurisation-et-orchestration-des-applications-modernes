@@ -944,10 +944,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-plus-de-place" class="md-nav__link">
+  <a href="#etape-2-plus-de-place-demonstration-du-formateur" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Plus de place
+        Étape 2 : Plus de place (démonstration du formateur)
       
     </span>
   </a>
@@ -998,6 +998,45 @@
     <span class="md-ellipsis">
       
         Étape 3 : Une livraison défectueuse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercice-5-decouper-lapplication-ca-change-quoi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 5 : Découper l'application, ça change quoi ?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 5 : Découper l&#39;application, ça change quoi ?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-une-panne-isolee" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Une panne isolée
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-chaque-composant-a-son-rythme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Chaque composant à son rythme
       
     </span>
   </a>
@@ -1349,10 +1388,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-plus-de-place" class="md-nav__link">
+  <a href="#etape-2-plus-de-place-demonstration-du-formateur" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Plus de place
+        Étape 2 : Plus de place (démonstration du formateur)
       
     </span>
   </a>
@@ -1415,6 +1454,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exercice-5-decouper-lapplication-ca-change-quoi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice 5 : Découper l'application, ça change quoi ?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exercice 5 : Découper l&#39;application, ça change quoi ?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#etape-1-une-panne-isolee" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 1 : Une panne isolée
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-2-chaque-composant-a-son-rythme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 2 : Chaque composant à son rythme
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-retenir" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1463,9 +1541,10 @@
 <li><strong>Déployer</strong> Padel365 à partir de manifestes déclaratifs, et <strong>relier</strong> pods, Deployment et Service par leurs <strong>étiquettes</strong>.</li>
 <li><strong>Observer</strong> la réconciliation : un pod supprimé est recréé, une mise à l'échelle est tenue, un pod qui ne trouve pas de place reste en attente.</li>
 <li><strong>Livrer</strong> une nouvelle version sans coupure, <strong>subir</strong> une livraison défectueuse et <strong>revenir en arrière</strong> en une commande.</li>
+<li><strong>Évaluer</strong> ce qu'apporte et ce que coûte le découpage d'une application en services : panne isolée, livraison et mise à l'échelle indépendantes.</li>
 </ul>
 <blockquote>
-<p>Programme MG918 : chapitre 3 « Orchestration » (concepts et architecture de Kubernetes ; nodes, pods, labels ; mise à l'échelle) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Situer les acteurs majeurs et les usages actuels »</p>
+<p>Programme MG918 : chapitre 3 « Orchestration » (concepts et architecture de Kubernetes ; nodes, pods, labels ; mise à l'échelle) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation », « Évaluer les bénéfices et les impacts des architectures microservices » et « Situer les acteurs majeurs et les usages actuels »</p>
 </blockquote>
 <div class="admonition note">
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
@@ -1659,7 +1738,8 @@
 <li>Combien d'adresses le Service retient-il maintenant ? (Commande de l'exercice 2.)</li>
 </ol>
 </div>
-<h3 id="etape-2-plus-de-place">Étape 2 : Plus de place<a class="headerlink" href="#etape-2-plus-de-place" title="Permanent link">&para;</a></h3>
+<h3 id="etape-2-plus-de-place-demonstration-du-formateur">Étape 2 : Plus de place (démonstration du formateur)<a class="headerlink" href="#etape-2-plus-de-place-demonstration-du-formateur" title="Permanent link">&para;</a></h3>
+<p>Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-la.</p>
 <p><strong>À faire :</strong> demandez 20 répliques de l'API, comptez les pods en attente, puis lisez pourquoi l'un d'eux ne démarre pas.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Demande 20 répliques</span>
@@ -1741,10 +1821,93 @@
 <li>Avec Docker Compose (Atelier 04), que se serait-il passé pendant une mise à jour de l'API ?</li>
 </ol>
 </div>
-<p><strong>À faire :</strong> arrêtez la sonde (<code>Ctrl+C</code> dans le second terminal). Gardez le namespace <code>padel365</code> : l'Atelier 07 en repart.</p>
+<p><strong>À faire :</strong> arrêtez la sonde (<code>Ctrl+C</code> dans le second terminal).</p>
+<hr />
+<h2 id="exercice-5-decouper-lapplication-ca-change-quoi">Exercice 5 : Découper l'application, ça change quoi ?<a class="headerlink" href="#exercice-5-decouper-lapplication-ca-change-quoi" title="Permanent link">&para;</a></h2>
+<div class="admonition abstract">
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+<ul>
+<li>Des composants séparés <strong>tombent</strong>, <strong>montent en charge</strong> et <strong>se livrent</strong> chacun de leur côté : c'est le bénéfice d'une architecture en services.</li>
+<li>En échange, il y a plus d'objets à surveiller, des appels réseau entre services et des équipes à coordonner : c'est son coût.</li>
+</ul>
+</div>
+<h3 id="etape-1-une-panne-isolee">Étape 1 : Une panne isolée<a class="headerlink" href="#etape-1-une-panne-isolee" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez <strong>toute</strong> l'API (0 réplique), puis interrogez le frontend et l'API à travers lui. Ouvrez aussi <code>http://localhost:8080</code> si votre poste le permet, sinon fiez-vous aux codes HTTP.</p>
+<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Tunnel vers le frontend (laisser ouvert)</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span>padel365<span class="w"> </span>svc/padel365-web<span class="w"> </span><span class="m">8080</span>:80
+</span></code></pre></div>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Arrête toutes les répliques de l'API</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Le frontend répond-il encore ? Et l'API, à travers lui ?</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>sleep<span class="w"> </span><span class="m">10</span><span class="p">;</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"frontend : %{http_code}\n"</span><span class="w"> </span>localhost:8080/
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"API      : %{http_code}\n"</span><span class="w"> </span>localhost:8080/api/version
+</span></code></pre></div>
+<p><img alt="Pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »" src="../img/atelier06-panne-api.png" /></p>
+<h3 id="etape-2-chaque-composant-a-son-rythme">Étape 2 : Chaque composant à son rythme<a class="headerlink" href="#etape-2-chaque-composant-a-son-rythme" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> relancez l'API avec <strong>3</strong> répliques en gardant <strong>1</strong> frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># L'API seule monte à 3 répliques</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Image et répliques de chaque composant</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image,REPLIQUES:.spec.replicas
+</span></code></pre></div>
+<p><strong>À faire :</strong> en binôme, complétez le tableau en comparant avec la VM du fondateur (Atelier 01), où tout tournait dans un seul bloc.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Un seul bloc (VM du fondateur)</th>
+<th style="text-align: left;">Trois composants (Kubernetes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">L'API tombe : que voit le joueur ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Livrer une nouvelle API : que faut-il redémarrer ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Le samedi soir, que multiplie-t-on ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Combien de pipelines, d'images, de tableaux de bord ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Combien d'appels réseau pour afficher le classement ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Combien d'équipes peuvent livrer sans se coordonner ?</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?</li>
+<li>L'API tourne en 1.4.1 et le frontend en 1.4.0 : est-ce un problème ? Quelle règle faut-il respecter entre services qui évoluent séparément ?</li>
+<li>Loi de Conway : « une organisation produit des architectures qui copient ses circuits de communication ». Pour une équipe de 5 personnes, découper Padel365 en dix microservices serait-il un bon choix ? Pourquoi ?</li>
+</ol>
+</div>
+<p><strong>À faire :</strong> arrêtez le tunnel (<code>Ctrl+C</code>). Gardez le namespace <code>padel365</code> : l'Atelier 07 en repart.</p>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Découper</strong> en services isole les pannes et permet de livrer et de dimensionner chaque composant séparément ; le prix : plus d'objets, d'appels réseau et de coordination entre équipes.</li>
 <li>Le <strong>plan de contrôle</strong> (API Server, etcd, scheduler, controller-manager) stocke l'état voulu et le fait respecter ; chaque nœud exécute ses pods par le <strong>kubelet</strong> et <strong>containerd</strong>.</li>
 <li>On <strong>déclare</strong> un état (<code>kubectl apply</code>) ; les contrôleurs le maintiennent : un pod supprimé est recréé, une mise à l'échelle est tenue.</li>
 <li>Les <strong>étiquettes</strong> relient tout : le Deployment, le ReplicaSet et le Service retrouvent leurs pods par sélecteur, jamais par adresse IP.</li>
@@ -1758,8 +1921,9 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous savez situer sur <code>k8s-control</code> les pods <code>kube-apiserver</code>, <code>etcd</code>, <code>kube-scheduler</code> et <code>kube-controller-manager</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>kubectl get pods -n padel365</code> a montré <code>padel365-api</code>, <code>padel365-web</code> et <code>padel365-db-0</code> en <code>Running</code> et <code>1/1</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>curl -s localhost:8080/api/version</code> (avec le tunnel) a renvoyé la version de l'API.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; à 20 répliques, certains restaient <code>Pending</code> (<code>Insufficient cpu</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; vous savez pourquoi un pod reste <code>Pending</code> (<code>Insufficient cpu</code>).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> La sonde n'a affiché que des <code>200</code> pendant la livraison 1.4.1 ; après la livraison défectueuse, <code>rollout undo</code> a rétabli l'image <code>1.4.1</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> API à 0 réplique : le frontend répondait <code>200</code> et <code>/api</code> <code>502</code> ; le tableau « un bloc / trois composants » est rempli.</li>
 </ul>
 <hr />
 <p>👉 Rendez-vous à l'<a href="../07-exposer-configurer-isoler/">Atelier 07 : Exposer, configurer et isoler Padel365</a>.</p>
