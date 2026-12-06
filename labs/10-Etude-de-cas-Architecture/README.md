@@ -106,7 +106,18 @@ Une bonne décision d'architecture :
 
 </div>
 
-**À faire :** retenez **deux** options parmi le spectre du module 4 (VM + Docker, Kubernetes auto-géré, Kubernetes managé EKS / AKS / GKE, Kubernetes on-premise OpenShift / Rancher / VKS, CaaS Cloud Run / Container Apps / ECS Fargate, Knative on-premise, serverless de fonctions), puis notez-les de 1 (mauvais) à 3 (bon) sur chaque critère.
+**À faire :** remplissez d'abord la **carte des acteurs** : pour chaque catégorie, l'offre qui conviendrait à votre cas, et celle que vous écartez avec une raison.
+
+| Catégorie | Exemples du marché | Retenue pour votre cas | Écartée, et pourquoi |
+| :--- | :--- | :--- | :--- |
+| Kubernetes managé | Amazon EKS, Azure AKS, Google GKE | | |
+| CaaS cloud | Cloud Run, Azure Container Apps, AWS ECS sur Fargate | | |
+| Kubernetes on-premise | Red Hat OpenShift, SUSE Rancher, VMware VKS | | |
+| CaaS on-premise | Knative, OpenFaaS | | |
+| Serverless de fonctions | AWS Lambda, Azure Functions, Cloud Run functions | | |
+| CI et registre | GitLab CI, GitHub Actions, Jenkins ; Harbor, ECR | | |
+
+**À faire :** retenez ensuite **deux** options parmi le spectre du module 4 (VM + Docker, Kubernetes auto-géré, Kubernetes managé EKS / AKS / GKE, Kubernetes on-premise OpenShift / Rancher / VKS, CaaS Cloud Run / Container Apps / ECS Fargate, Knative on-premise, serverless de fonctions), puis notez-les de 1 (mauvais) à 3 (bon) sur chaque critère.
 
 | Critère | Option 1 : … | Option 2 : … |
 | :--- | :---: | :---: |
@@ -117,6 +128,7 @@ Une bonne décision d'architecture :
 | Portabilité, dépendance au fournisseur | | |
 | Délai de mise en production | | |
 | Coût total : infrastructure + licences + temps humain | | |
+| Impact sur l'organisation : équipes, compétences, astreintes | | |
 | **Total** | | |
 
 <details class="tip" markdown>

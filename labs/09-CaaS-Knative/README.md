@@ -67,12 +67,13 @@ cd ~/padel365 && git stash -u -q; git switch -q main && git pull -q
 # Supprime le namespace de l'atelier (Knative reste installé)
 kubectl delete namespace padel365-caas --wait=true
 # Atelier 08 non fait : recrée le fichier de valeurs utilisé à l'exercice 2
-[ -f ~/valeurs-formation.yaml ] || printf 'imagePullSecrets: [{ name: gitlab-registry }]
+[ -f ~/valeurs-formation.yaml ] || cat > ~/valeurs-formation.yaml <<EOF
+imagePullSecrets: [{ name: gitlab-registry }]
 api:
-  image: { repo: %s/padel365/padel365/api }
+  image: { repo: $REGISTRE/padel365/padel365/api }
 web:
-  image: { repo: %s/padel365/padel365/web }
-' "$REGISTRE" "$REGISTRE" > ~/valeurs-formation.yaml
+  image: { repo: $REGISTRE/padel365/padel365/web }
+EOF
 ```
 
 Puis reprenez l'exercice 2 (ou l'exercice 1 si Knative n'est pas installé : `kubectl get ns knative-serving`).
@@ -304,6 +305,16 @@ kubectl config set-context --current --namespace=default
 * Le CaaS convient aux services **sans état** et au trafic irrégulier ; la base de données va vers un service managé.
 
 Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS. L'Atelier 10 vous demande de **choisir** : pour trois applications réelles, quelle plateforme, et pourquoi ?
+
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin : ateliers AWS Academy</strong></summary>
+
+Votre formateur peut vous inscrire à un cours AWS Academy pour essayer un service de conteneurs managé par le fournisseur :
+
+1. **Migrating a Web Application to Docker Containers** : conteneuriser une application existante (prolonge les Ateliers 03 et 04).
+2. *(optionnel)* **Running Containers on a Managed Service** : faire tourner des conteneurs sur un service managé d'AWS (prolonge cet atelier).
+
+</details>
 
 ---
 

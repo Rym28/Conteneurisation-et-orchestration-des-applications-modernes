@@ -125,6 +125,17 @@ flowchart LR
 
 ---
 
+## Pour aller plus loin : ateliers AWS Academy
+
+Votre formateur peut vous inscrire à un cours AWS Academy pour prolonger les ateliers sur les services de conteneurs d'AWS :
+
+| Proposition | Atelier AWS Academy | Lien avec la formation |
+| :---: | :--- | :--- |
+| **1** | **Migrating a Web Application to Docker Containers** | Prolonge les Ateliers 03 et 04 : conteneuriser une application existante. |
+| **2** *(optionnel)* | **Running Containers on a Managed Service** | Prolonge l'Atelier 09 : un service de conteneurs managé dans le cloud. |
+
+---
+
 ## Prérequis techniques
 
 Un navigateur suffit : tout se passe sur AWS Academy. Commencez par l'[Atelier 00](00-installation-cluster-cloudshell.md).

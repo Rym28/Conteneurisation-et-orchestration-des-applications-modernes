@@ -5,8 +5,9 @@
 * **Déployer** Padel365 à partir de manifestes déclaratifs, et **relier** pods, Deployment et Service par leurs **étiquettes**.
 * **Observer** la réconciliation : un pod supprimé est recréé, une mise à l'échelle est tenue, un pod qui ne trouve pas de place reste en attente.
 * **Livrer** une nouvelle version sans coupure, **subir** une livraison défectueuse et **revenir en arrière** en une commande.
+* **Évaluer** ce qu'apporte et ce que coûte le découpage d'une application en services : panne isolée, livraison et mise à l'échelle indépendantes.
 
-> Programme MG918 : chapitre 3 « Orchestration » (concepts et architecture de Kubernetes ; nodes, pods, labels ; mise à l'échelle) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Situer les acteurs majeurs et les usages actuels »
+> Programme MG918 : chapitre 3 « Orchestration » (concepts et architecture de Kubernetes ; nodes, pods, labels ; mise à l'échelle) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation », « Évaluer les bénéfices et les impacts des architectures microservices » et « Situer les acteurs majeurs et les usages actuels »
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
@@ -278,7 +279,9 @@ kubectl get deploy padel365-api; kubectl get rs -l app=padel365-api
 
 </div>
 
-### Étape 2 : Plus de place
+### Étape 2 : Plus de place (démonstration du formateur)
+
+Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-la.
 
 **À faire :** demandez 20 répliques de l'API, comptez les pods en attente, puis lisez pourquoi l'un d'eux ne démarre pas.
 
@@ -394,12 +397,84 @@ sleep 15; kubectl get pods -l app=padel365-api
 
 </div>
 
-**À faire :** arrêtez la sonde (`Ctrl+C` dans le second terminal). Gardez le namespace `padel365` : l'Atelier 07 en repart.
+**À faire :** arrêtez la sonde (`Ctrl+C` dans le second terminal).
+
+---
+
+## Exercice 5 : Découper l'application, ça change quoi ?
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Des composants séparés **tombent**, **montent en charge** et **se livrent** chacun de leur côté : c'est le bénéfice d'une architecture en services.
+* En échange, il y a plus d'objets à surveiller, des appels réseau entre services et des équipes à coordonner : c'est son coût.
+
+</div>
+
+### Étape 1 : Une panne isolée
+
+**À faire :** dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez **toute** l'API (0 réplique), puis interrogez le frontend et l'API à travers lui. Ouvrez aussi `http://localhost:8080` si votre poste le permet, sinon fiez-vous aux codes HTTP.
+
+**Terminal `bootstrap`** (second terminal)
+
+```bash
+# Tunnel vers le frontend (laisser ouvert)
+kubectl port-forward -n padel365 svc/padel365-web 8080:80
+```
+
+**Terminal `bootstrap`**
+
+```bash
+# Arrête toutes les répliques de l'API
+kubectl scale deploy/padel365-api --replicas=0
+# Le frontend répond-il encore ? Et l'API, à travers lui ?
+sleep 10; curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
+curl -s -o /dev/null -w "API      : %{http_code}\n" localhost:8080/api/version
+```
+
+![Pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
+
+### Étape 2 : Chaque composant à son rythme
+
+**À faire :** relancez l'API avec **3** répliques en gardant **1** frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.
+
+**Terminal `bootstrap`**
+
+```bash
+# L'API seule monte à 3 répliques
+kubectl scale deploy/padel365-api --replicas=3 && kubectl rollout status deploy/padel365-api
+# Image et répliques de chaque composant
+kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,REPLIQUES:.spec.replicas
+```
+
+**À faire :** en binôme, complétez le tableau en comparant avec la VM du fondateur (Atelier 01), où tout tournait dans un seul bloc.
+
+| Question | Un seul bloc (VM du fondateur) | Trois composants (Kubernetes) |
+| :--- | :--- | :--- |
+| L'API tombe : que voit le joueur ? | | |
+| Livrer une nouvelle API : que faut-il redémarrer ? | | |
+| Le samedi soir, que multiplie-t-on ? | | |
+| Combien de pipelines, d'images, de tableaux de bord ? | | |
+| Combien d'appels réseau pour afficher le classement ? | | |
+| Combien d'équipes peuvent livrer sans se coordonner ? | | |
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?
+2. L'API tourne en 1.4.1 et le frontend en 1.4.0 : est-ce un problème ? Quelle règle faut-il respecter entre services qui évoluent séparément ?
+3. Loi de Conway : « une organisation produit des architectures qui copient ses circuits de communication ». Pour une équipe de 5 personnes, découper Padel365 en dix microservices serait-il un bon choix ? Pourquoi ?
+
+</div>
+
+**À faire :** arrêtez le tunnel (`Ctrl+C`). Gardez le namespace `padel365` : l'Atelier 07 en repart.
+
 
 ---
 
 ## À retenir
 
+* **Découper** en services isole les pannes et permet de livrer et de dimensionner chaque composant séparément ; le prix : plus d'objets, d'appels réseau et de coordination entre équipes.
 * Le **plan de contrôle** (API Server, etcd, scheduler, controller-manager) stocke l'état voulu et le fait respecter ; chaque nœud exécute ses pods par le **kubelet** et **containerd**.
 * On **déclare** un état (`kubectl apply`) ; les contrôleurs le maintiennent : un pod supprimé est recréé, une mise à l'échelle est tenue.
 * Les **étiquettes** relient tout : le Deployment, le ReplicaSet et le Service retrouvent leurs pods par sélecteur, jamais par adresse IP.
@@ -415,8 +490,9 @@ Padel365 se répare et monte en charge. Mais elle n'est joignable que par un tun
 - [ ] Vous savez situer sur `k8s-control` les pods `kube-apiserver`, `etcd`, `kube-scheduler` et `kube-controller-manager`.
 - [ ] `kubectl get pods -n padel365` a montré `padel365-api`, `padel365-web` et `padel365-db-0` en `Running` et `1/1`.
 - [ ] `curl -s localhost:8080/api/version` (avec le tunnel) a renvoyé la version de l'API.
-- [ ] Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; à 20 répliques, certains restaient `Pending` (`Insufficient cpu`).
+- [ ] Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; vous savez pourquoi un pod reste `Pending` (`Insufficient cpu`).
 - [ ] La sonde n'a affiché que des `200` pendant la livraison 1.4.1 ; après la livraison défectueuse, `rollout undo` a rétabli l'image `1.4.1`.
+- [ ] API à 0 réplique : le frontend répondait `200` et `/api` `502` ; le tableau « un bloc / trois composants » est rempli.
 
 ---
 
