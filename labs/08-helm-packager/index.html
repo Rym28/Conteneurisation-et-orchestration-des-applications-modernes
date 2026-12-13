@@ -1412,7 +1412,7 @@
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 <ul>
 <li>Les encadrés rouges <strong>« À vous de répondre »</strong> contiennent les questions : notez vos réponses.</li>
-<li>Les fichiers à compléter contiennent des <code>???</code> : remplacez-les avec <code>nano</code>.</li>
+<li>Les fichiers à compléter contiennent des <code>???</code> : remplacez-les avec <code>micro</code> (<code>Ctrl+S</code> pour enregistrer, <code>Ctrl+Q</code> pour quitter).</li>
 <li><code>helm &lt;commande&gt; --help</code> donne toujours des exemples.</li>
 </ul>
 </div>
@@ -1495,7 +1495,7 @@
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="s">  image: { repo: $REGISTRE/padel365/padel365/??? }</span>
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s">  service: { type: ???, nodePort: ??? }</span>
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s">EOF</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>nano<span class="w"> </span>~/valeurs-formation.yaml
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>micro<span class="w"> </span>~/valeurs-formation.yaml
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Contrôle : le rendu doit réussir et citer votre registre</span>
 </span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>helm<span class="w"> </span>template<span class="w"> </span>essai<span class="w"> </span>charts/padel365<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"image:|nodePort:|gitlab"</span>
 </span></code></pre></div>

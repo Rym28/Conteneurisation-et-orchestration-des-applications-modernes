@@ -1434,7 +1434,7 @@
 <p class="admonition-title"><strong>Avant de commencer</strong></p>
 <ul>
 <li>Remplacez partout <code>&lt;prenom&gt;</code> par votre prénom, en minuscules et sans accent (exemple : <code>lea</code>).</li>
-<li>Dans CloudShell, collez avec <code>Ctrl+Maj+V</code> ; dans <code>nano</code>, <code>Ctrl+O</code> puis <code>Entrée</code> enregistre, <code>Ctrl+X</code> quitte.</li>
+<li>Dans CloudShell, collez avec <code>Ctrl+Maj+V</code> ; dans <code>micro</code>, <code>Ctrl+S</code> enregistre, <code>Ctrl+Q</code> quitte.</li>
 </ul>
 </div>
 <div class="admonition info">
@@ -1524,7 +1524,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Votre clé publique, nommée d'après votre prénom (jamais de clé privée ici)</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cp<span class="w"> </span>~/.ssh/padel365.pub<span class="w"> </span>cles/&lt;prenom&gt;.pub
 </span></code></pre></div>
-<p><strong>À faire :</strong> ouvrez <code>socle.yml</code> (<code>nano socle.yml</code>) et complétez les cinq <code>???</code>. Le reste est écrit : lisez-le.</p>
+<p><strong>À faire :</strong> ouvrez <code>socle.yml</code> (<code>micro socle.yml</code>) et complétez les cinq <code>???</code>. Le reste est écrit : lisez-le.</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Socle des machines Padel365</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span><span class="w">                       </span><span class="c1"># le groupe de l'inventaire</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                     </span><span class="c1"># avec les droits administrateur (sudo)</span>

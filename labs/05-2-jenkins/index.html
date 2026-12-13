@@ -1745,7 +1745,7 @@
 <li>Les encadrés rouges <strong>« À vous de répondre »</strong> contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.</li>
 <li><strong>Tout le code est donné.</strong> Recopiez chaque bloc à l'endroit indiqué, puis lisez le tableau qui l'explique.</li>
 <li>Remplacez partout <code>&lt;prenom&gt;</code> par votre prénom en minuscules, sans accent (exemple : <code>lea</code>).</li>
-<li>Pour modifier un fichier sur <code>bootstrap</code> : <code>nano fichier</code>, puis <code>Ctrl+O</code> et <code>Entrée</code> pour enregistrer, <code>Ctrl+X</code> pour quitter. Dans CloudShell, collez avec <code>Ctrl+Maj+V</code>.</li>
+<li>Pour modifier un fichier sur <code>bootstrap</code> : <code>micro fichier</code>, puis <code>Ctrl+S</code> pour enregistrer, <code>Ctrl+Q</code> pour quitter. Dans CloudShell, collez avec <code>Ctrl+Maj+V</code>.</li>
 </ul>
 </div>
 <hr />
@@ -1872,7 +1872,7 @@
 <p><strong>À faire :</strong> créez le fichier <code>Jenkinsfile</code> à la racine du dépôt et recopiez-y le pipeline ci-dessous.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Crée et ouvre le fichier Jenkinsfile</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nano<span class="w"> </span>Jenkinsfile
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>micro<span class="w"> </span>Jenkinsfile
 </span></code></pre></div>
 <div class="language-groovy highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">pipeline</span><span class="w"> </span><span class="o">{</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="n">agent</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="s1">'docker'</span><span class="w"> </span><span class="o">}</span>
