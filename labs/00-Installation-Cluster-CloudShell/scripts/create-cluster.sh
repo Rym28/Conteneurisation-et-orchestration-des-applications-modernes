@@ -112,8 +112,24 @@ if [ -n "${stopped//[[:space:]]/}" ]; then
   aws ec2 wait instance-running --instance-ids $stopped
 fi
 
+# Elastic IP : AWS en autorise 5 par région. Une tentative précédente interrompue
+# peut laisser une adresse k8s-control-eip non associée : on la libère.
+for alloc in $(aws ec2 describe-addresses --filters "Name=tag:Name,Values=k8s-control-eip" \
+    --query 'Addresses[?AssociationId==null].AllocationId' --output text); do
+  echo "   Libération d'une Elastic IP orpheline du cluster : ${alloc}"
+  aws ec2 release-address --allocation-id "$alloc" >/dev/null || true
+done
+if ! terraform -chdir="$TF_DIR" state list 2>/dev/null | grep -q '^aws_eip\.control_plane_eip$'; then
+  nb_eip="$(aws ec2 describe-addresses --query 'length(Addresses)' --output text)"
+  if [ "${nb_eip:-0}" -ge 5 ]; then
+    aws ec2 describe-addresses --output table \
+      --query 'Addresses[].[PublicIp,AllocationId,AssociationId||`LIBRE`,Tags[?Key==`Name`]|[0].Value]'
+    die "Plus d'Elastic IP disponible (${nb_eip}/5 utilisées, liste ci-dessus). Libérez celles marquées LIBRE avec : aws ec2 release-address --allocation-id eipalloc-..., puis relancez ce script."
+  fi
+fi
+
 terraform -chdir="$TF_DIR" apply -auto-approve -input=false \
-  || die "terraform apply a échoué (voir les indices de l'Atelier 01, exercice 2, étape 5)."
+  || die "terraform apply a échoué (relancez ce script : il reprend là où il s'est arrêté ; sinon, appelez le formateur)."
 
 CTRL_IP="$(terraform -chdir="$TF_DIR" output -raw control_plane_public_ip)"
 W1_IP="$(terraform -chdir="$TF_DIR" output -raw worker_1_public_ip)"
