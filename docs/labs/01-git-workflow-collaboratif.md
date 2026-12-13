@@ -117,6 +117,8 @@ Au premier `git clone` (étape 2), Git demande encore l'identifiant et le jeton,
 ```bash
 # Revient dans votre dossier personnel
 cd ~
+# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
+git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
 # Copie tout le dépôt (fichiers, historique, branches) dans le dossier padel365, s'il n'est pas déjà là
 [ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git"
 # Entre dans le dépôt cloné
@@ -124,6 +126,22 @@ cd padel365
 # Met de côté d'éventuelles modifications locales et revient sur main, à jour
 git stash -u -q; git switch main && git pull -q
 ```
+
+<details class="warning" markdown>
+<summary><strong>Le clone échoue : <code>certificate subject name (...) does not match target host name</code></strong></summary>
+
+`$GITLAB_URL` contient une ancienne adresse de l'usine : votre `bootstrap` n'a pas récupéré la dernière version de `usine.env`. Mettez à jour le dépôt de la formation, rechargez les adresses, vérifiez, puis relancez le bloc de clone.
+
+**Terminal `bootstrap`**
+
+```bash
+# Met à jour le dépôt de la formation et recharge les adresses de l'usine
+git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
+# Doit afficher l'adresse donnée dans l'onglet « Usine : adresses et comptes » du site
+echo $GITLAB_URL
+```
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>Le clone échoue sur une erreur de certificat</strong></summary>

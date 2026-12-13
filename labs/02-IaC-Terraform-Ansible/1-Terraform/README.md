@@ -62,6 +62,8 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
+# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
+git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
 # Clone Padel365, sauf si c'est déjà fait (identifiant GitLab, puis jeton comme mot de passe)
 [ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
 # Se place dans le dépôt

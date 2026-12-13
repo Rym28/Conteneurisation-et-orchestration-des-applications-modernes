@@ -64,6 +64,8 @@ ssh bootstrap
 ```bash
 # Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)
 kubectl get nodes
+# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
+git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
 # Clone Padel365 si besoin, met de côté les restes, revient sur main à jour
 [ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
 cd ~/padel365 && git stash -u -q; git switch main && git pull -q
