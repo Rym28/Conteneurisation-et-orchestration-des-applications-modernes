@@ -226,7 +226,7 @@ git status
 
 </details>
 
-**À faire :** ouvrez `VersionController.java`, la classe Java qui donnera la version de l'application. Repérez la ligne qui commence par `// TODO` : c'est là que vous écrirez votre code à l'exercice 2. Ne modifiez rien pour l'instant et quittez avec `Ctrl+X`.
+**À faire :** ouvrez `VersionController.java`, la classe Java qui donnera la version de l'application. Repérez la ligne qui commence par `// TODO` : c'est là que vous écrirez votre code à l'exercice 2. Ne modifiez rien pour l'instant et quittez avec `Ctrl+Q`.
 
 **Terminal `bootstrap`**
 
