@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/evaluation/">
       
       
-        <link rel="prev" href="../labs/10-etude-de-cas-architecture/">
+        <link rel="prev" href="../labs/09-caas-knative/">
       
       
       
@@ -449,6 +449,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -529,14 +533,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../labs/01-douze-facteurs-elasticite/" class="md-nav__link">
+      <a href="../labs/01-git-workflow-collaboratif/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 01 : 12 facteurs et élasticité
+    Atelier 01 : Workflow collaboratif avec Git
   
 
     
@@ -557,14 +561,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../labs/02-iac-opentofu-ansible/" class="md-nav__link">
+      <a href="../labs/02-1-terraform/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 02 : Infrastructure as Code, VM et conteneur
+    Atelier 02, partie 1 : Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../labs/02-2-ansible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02, partie 2 : Ansible
   
 
     
@@ -641,14 +673,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../labs/05-ci-gitlab-registre/" class="md-nav__link">
+      <a href="../labs/05-1-gitlab-ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 05 : CI GitLab et registre
+    Atelier 05, partie 1 : CI avec GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../labs/05-2-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05, partie 2 : CI avec Jenkins (facultative)
   
 
     
@@ -678,8 +738,6 @@
   
     
     
-      
-        
       
         
       
@@ -833,34 +891,6 @@
     
   
     Atelier 09 : CaaS avec Knative
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../labs/10-etude-de-cas-architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Atelier 10 : Étude de cas
   
 
     
@@ -1054,7 +1084,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Fin du Jour 2</td>
-<td style="text-align: left;">Restitution de l'étude de cas (Atelier 10), puis QCM ci-dessous et évaluation à chaud</td>
+<td style="text-align: left;">QCM ci-dessous et évaluation à chaud</td>
 <td style="text-align: left;">20 min</td>
 </tr>
 </tbody>
@@ -1073,7 +1103,7 @@
     a) elle est compressée · b) l'image finale ne contient que ce qui sert à l'exécution · c) elle n'a pas de couches · d) elle est construite par la CI</li>
 <li>Pourquoi taguer une image par le commit plutôt que par <code>latest</code> ?
     a) c'est plus court · b) pour savoir exactement quel code tourne et pouvoir revenir en arrière · c) le registre l'exige · d) pour accélérer le téléchargement</li>
-<li>Que fait <code>tofu plan</code> ?
+<li>Que fait <code>terraform plan</code> ?
     a) crée l'infrastructure · b) montre ce qui serait créé, modifié ou détruit, sans rien changer · c) détruit l'infrastructure · d) configure les serveurs</li>
 <li>Quel composant de Kubernetes choisit le nœud d'un nouveau pod ?
     a) kubelet · b) kube-proxy · c) scheduler · d) etcd</li>

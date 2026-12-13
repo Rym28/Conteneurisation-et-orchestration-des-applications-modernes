@@ -456,6 +456,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -539,14 +543,14 @@
   
   
     <li class="md-nav__item">
-      <a href="01-douze-facteurs-elasticite/" class="md-nav__link">
+      <a href="01-git-workflow-collaboratif/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 01 : 12 facteurs et élasticité
+    Atelier 01 : Workflow collaboratif avec Git
   
 
     
@@ -567,14 +571,42 @@
   
   
     <li class="md-nav__item">
-      <a href="02-iac-opentofu-ansible/" class="md-nav__link">
+      <a href="02-1-terraform/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 02 : Infrastructure as Code, VM et conteneur
+    Atelier 02, partie 1 : Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="02-2-ansible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02, partie 2 : Ansible
   
 
     
@@ -651,14 +683,42 @@
   
   
     <li class="md-nav__item">
-      <a href="05-ci-gitlab-registre/" class="md-nav__link">
+      <a href="05-1-gitlab-ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 05 : CI GitLab et registre
+    Atelier 05, partie 1 : CI avec GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="05-2-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05, partie 2 : CI avec Jenkins (facultative)
   
 
     
@@ -688,8 +748,6 @@
   
     
     
-      
-        
       
         
       
@@ -846,34 +904,6 @@
     
   
     Atelier 09 : CaaS avec Knative
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="10-etude-de-cas-architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Atelier 10 : Étude de cas
   
 
     
@@ -1066,7 +1096,7 @@
 <h1 id="vue-densemble-des-travaux-pratiques">Vue d'Ensemble des Travaux Pratiques<a class="headerlink" href="#vue-densemble-des-travaux-pratiques" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p class="admonition-title"><strong>Un parcours construit sur le programme officiel</strong></p>
-<p>Les onze ateliers suivent, dans l'ordre, les <strong>4 chapitres</strong> du programme MG918 et servent ses <strong>3 objectifs</strong>. L'application fil rouge <strong>Padel365</strong> passe de la VM installée à la main au conteneur, à Kubernetes, puis au CaaS : chaque atelier règle le problème laissé par le précédent. Ils occupent 70 % des deux jours de formation.</p>
+<p>Les dix ateliers suivent, dans l'ordre, les <strong>4 chapitres</strong> du programme MG918 et servent ses <strong>3 objectifs</strong>. L'application fil rouge <strong>Padel365</strong> passe de la VM installée à la main au conteneur, à Kubernetes, puis au CaaS : chaque atelier règle le problème laissé par le précédent. Ils occupent 70 % des deux jours de formation.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title"><strong>Des ateliers qui se reprennent</strong></p>
@@ -1086,40 +1116,40 @@
 <tr>
 <td style="text-align: center;"><strong>O1</strong></td>
 <td style="text-align: left;"><strong>Comprendre</strong> les principes fondamentaux de la conteneurisation et le modèle Container as a Service (CaaS)</td>
-<td style="text-align: left;">01, 02, 03, 04, 06, 09</td>
+<td style="text-align: left;">02, 03, 04, 06, 09</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>O2</strong></td>
 <td style="text-align: left;"><strong>Évaluer</strong> les bénéfices et les impacts des architectures microservices, sur le plan technique et organisationnel</td>
-<td style="text-align: left;">01, 05, 08, 10</td>
+<td style="text-align: left;">01, 02, 05, 08, 10</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>O3</strong></td>
 <td style="text-align: left;"><strong>Situer</strong> les acteurs majeurs et les usages actuels : Docker, Kubernetes, offres cloud et on-premise, serverless</td>
-<td style="text-align: left;">03, 05, 06, 07, 08, 09, 10</td>
+<td style="text-align: left;">03, 05, 06, 07, 08, 09</td>
 </tr>
 </tbody>
 </table>
-<p>Objectif final : <strong>savoir choisir et justifier une architecture à base de conteneurs</strong>, ce que demande l'Atelier 10.</p>
+<p>Objectif final : <strong>savoir choisir et justifier une architecture à base de conteneurs</strong>.</p>
 <hr />
 <h2 id="le-fil-conducteur">Le fil conducteur<a class="headerlink" href="#le-fil-conducteur" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     subgraph C1["Chapitre 1 · Concepts introductifs"]
-        A01["01 · 12 facteurs&lt;br/&gt;et élasticité"] --&gt; A02["02 · IaC,&lt;br/&gt;VM contre conteneur"]
+        AG["01 · Git,&lt;br/&gt;Merge Request"] --&gt; A01["02 · IaC,&lt;br/&gt;Terraform et Ansible"]
     end
     subgraph C2["Chapitre 2 · Conteneurs"]
-        A03["03 · Images&lt;br/&gt;Docker"] --&gt; A04["04 · Réseau, stockage,&lt;br/&gt;Compose"] --&gt; A05["05 · CI et&lt;br/&gt;registre"]
+        A02["03 · Images&lt;br/&gt;Docker"] --&gt; A03["04 · Réseau, stockage,&lt;br/&gt;Compose"] --&gt; A04["05 · CI et&lt;br/&gt;registre"]
     end
     subgraph C3["Chapitre 3 · Orchestration"]
-        A06["06 · Kubernetes&lt;br/&gt;déploie, répare"] --&gt; A07["07 · Exposer, configurer,&lt;br/&gt;isoler"] --&gt; A08["08 · Helm&lt;br/&gt;et sidecar"]
+        A05["06 · Kubernetes&lt;br/&gt;déploie, répare"] --&gt; A06["07 · Exposer, configurer,&lt;br/&gt;isoler"] --&gt; A07["08 · Helm&lt;br/&gt;et sidecar"]
     end
     subgraph C4["Chapitre 4 · Service de conteneurisation"]
-        A09["09 · CaaS&lt;br/&gt;Knative"] --&gt; A10["10 · Étude de cas"]
+        A08["09 · CaaS&lt;br/&gt;Knative"]
     end
-    A00["00 · Environnement"] --&gt; A01
-    A02 --&gt; A03
-    A05 --&gt; A06
-    A08 --&gt; A09</code></pre>
+    A00["00 · Environnement"] --&gt; AG
+    A01 --&gt; A02
+    A04 --&gt; A05
+    A07 --&gt; A08</code></pre>
 <table>
 <thead>
 <tr>
@@ -1138,9 +1168,9 @@
 </tr>
 <tr>
 <td style="text-align: center;"><strong>01</strong></td>
-<td style="text-align: left;">L'application est-elle prête pour le cloud ?</td>
-<td style="text-align: left;">Audit des 12 facteurs ; <em>pets</em> ou <em>cattle</em>, services managés</td>
-<td style="text-align: left;">Les serveurs eux-mêmes sont installés à la main</td>
+<td style="text-align: left;">Chacun modifie le code dans son coin</td>
+<td style="text-align: left;">Branche par évolution, commit, <em>Merge Request</em> relue par un collègue</td>
+<td style="text-align: left;">Les serveurs sont encore installés à la main</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>02</strong></td>
@@ -1190,12 +1220,6 @@
 <td style="text-align: left;">CaaS avec Knative : une commande, scale-to-zero, révisions</td>
 <td style="text-align: left;">Quelle plateforme choisir, pour quel cas ?</td>
 </tr>
-<tr>
-<td style="text-align: center;"><strong>10</strong></td>
-<td style="text-align: left;">Le comité d'architecture</td>
-<td style="text-align: left;">Étude de cas, grille de choix, décision écrite (ADR)</td>
-<td style="text-align: left;">–</td>
-</tr>
 </tbody>
 </table>
 <hr />
@@ -1213,31 +1237,31 @@
 <tr>
 <td style="text-align: left;"><strong>1 · Concepts introductifs</strong></td>
 <td style="text-align: left;">Besoins métiers : agilité, déploiement rapide, portabilité, mise à l'échelle, reproductibilité</td>
-<td style="text-align: center;">01</td>
+<td style="text-align: center;">activité du module 1, 02</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Applications en 12 facteurs ; applications cloud natives</td>
-<td style="text-align: center;">01</td>
+<td style="text-align: center;">activité du module 1 (en salle), reprise à l'Atelier 07</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">CI/CD</td>
-<td style="text-align: center;">05</td>
+<td style="text-align: center;">01, 05</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">SaaS, PaaS, IaaS ; stockage, bases de données, files d'attente</td>
-<td style="text-align: center;">01</td>
+<td style="text-align: center;">activité du module 1 (en salle)</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Architecture élastique : « pets » et « cattle »</td>
-<td style="text-align: center;">01, 02</td>
+<td style="text-align: center;">activité du module 1, 02</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
@@ -1249,7 +1273,7 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Conteneurs vs machines virtuelles</td>
-<td style="text-align: center;">02</td>
+<td style="text-align: center;">– (apport du module 1)</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
@@ -1273,7 +1297,7 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Intégration avec la CI (GitLab CI, GitHub Actions, Jenkins) et les registres</td>
-<td style="text-align: center;">03, 05</td>
+<td style="text-align: center;">03, 05 (partie 2 facultative : Jenkins)</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
@@ -1285,7 +1309,7 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Organisation des équipes de développement et d'infrastructure</td>
-<td style="text-align: center;">05</td>
+<td style="text-align: center;">01, 05</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
@@ -1327,13 +1351,13 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Offres Kubernetes on-premise (VMware, Rancher, OpenShift)</td>
-<td style="text-align: center;">10</td>
+<td style="text-align: center;">– (apport du module 4)</td>
 <td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Évolution vers le serverless</td>
-<td style="text-align: center;">09, 10</td>
+<td style="text-align: center;">09</td>
 <td style="text-align: center;">✓</td>
 </tr>
 </tbody>
@@ -1362,14 +1386,14 @@
 <td style="text-align: left;">AWS CloudShell, <code>bootstrap</code>, cluster kubeadm de 3 nœuds, usine partagée (GitLab, registre, runner), jeton GitLab</td>
 </tr>
 <tr>
-<td style="text-align: center;"><strong><a href="01-douze-facteurs-elasticite/">01</a></strong></td>
-<td style="text-align: left;"><strong>12 facteurs et élasticité</strong></td>
-<td style="text-align: left;">Audit 12 facteurs, application sans état, « pets » et « cattle », IaaS / PaaS / CaaS / SaaS, services managés</td>
+<td style="text-align: center;"><strong><a href="01-git-workflow-collaboratif/">01</a></strong></td>
+<td style="text-align: left;"><strong>Workflow collaboratif avec Git</strong></td>
+<td style="text-align: left;"><code>clone</code>, branche de fonctionnalité, <code>commit</code>, <code>push</code>, Merge Request, revue de code, branche de départ <code>pratique-2.1-depart</code></td>
 </tr>
 <tr>
-<td style="text-align: center;"><strong><a href="02-iac-opentofu-ansible/">02</a></strong></td>
-<td style="text-align: left;"><strong>Infrastructure as Code, puis conteneur contre VM</strong></td>
-<td style="text-align: left;">OpenTofu (<code>plan</code>, <code>apply</code>, état chiffré, dérive, <code>destroy</code>), Ansible idempotent ; noyau partagé, namespaces, cgroups</td>
+<td style="text-align: center;"><strong>02</strong></td>
+<td style="text-align: left;"><strong>Infrastructure as Code avec Terraform et Ansible</strong></td>
+<td style="text-align: left;"><a href="02-1-terraform/">Partie 1</a> : Terraform (compléter le code, <code>plan</code>, <code>apply</code>, état, dérive) · <a href="02-2-ansible/">Partie 2</a> : Ansible idempotent, <code>destroy</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong><a href="03-images-docker/">03</a></strong></td>
@@ -1382,9 +1406,9 @@
 <td style="text-align: left;">Réseau bridge et DNS, volumes, Docker Compose, limites d'un hôte unique</td>
 </tr>
 <tr>
-<td style="text-align: center;"><strong><a href="05-ci-gitlab-registre/">05</a></strong></td>
-<td style="text-align: left;"><strong>CI GitLab et registre</strong></td>
-<td style="text-align: left;"><code>.gitlab-ci.yml</code>, stages, runner, variables prédéfinies, image taguée par commit, régression bloquée</td>
+<td style="text-align: center;"><strong>05</strong></td>
+<td style="text-align: left;"><strong>Intégration continue : GitLab CI, puis Jenkins</strong></td>
+<td style="text-align: left;"><a href="05-1-gitlab-ci/">Partie 1</a> : <code>.gitlab-ci.yml</code>, stages, runner, variables prédéfinies, image taguée par commit, régression bloquée · <a href="05-2-jenkins/">Partie 2, facultative</a> : <code>Jenkinsfile</code> déclaratif, job multibranche, webhook GitLab, <code>withCredentials</code>, comparaison avec GitLab CI</td>
 </tr>
 </tbody>
 </table>
@@ -1417,11 +1441,6 @@
 <td style="text-align: center;"><strong><a href="09-caas-knative/">09</a></strong></td>
 <td style="text-align: left;"><strong>CaaS avec Knative</strong></td>
 <td style="text-align: left;">Service Knative, révisions, scale-to-zero, démarrage à froid, trafic 90/10</td>
-</tr>
-<tr>
-<td style="text-align: center;"><strong><a href="10-etude-de-cas-architecture/">10</a></strong></td>
-<td style="text-align: left;"><strong>Étude de cas</strong></td>
-<td style="text-align: left;">Grille de choix, microservices, legacy, décision d'architecture (ADR) en merge request</td>
 </tr>
 </tbody>
 </table>

@@ -529,6 +529,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -609,14 +613,14 @@
   
   
     <li class="md-nav__item">
-      <a href="labs/01-douze-facteurs-elasticite/" class="md-nav__link">
+      <a href="labs/01-git-workflow-collaboratif/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 01 : 12 facteurs et élasticité
+    Atelier 01 : Workflow collaboratif avec Git
   
 
     
@@ -637,14 +641,42 @@
   
   
     <li class="md-nav__item">
-      <a href="labs/02-iac-opentofu-ansible/" class="md-nav__link">
+      <a href="labs/02-1-terraform/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 02 : Infrastructure as Code, VM et conteneur
+    Atelier 02, partie 1 : Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="labs/02-2-ansible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02, partie 2 : Ansible
   
 
     
@@ -721,14 +753,42 @@
   
   
     <li class="md-nav__item">
-      <a href="labs/05-ci-gitlab-registre/" class="md-nav__link">
+      <a href="labs/05-1-gitlab-ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 05 : CI GitLab et registre
+    Atelier 05, partie 1 : CI avec GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="labs/05-2-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05, partie 2 : CI avec Jenkins (facultative)
   
 
     
@@ -758,8 +818,6 @@
   
     
     
-      
-        
       
         
       
@@ -926,34 +984,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="labs/10-etude-de-cas-architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Atelier 10 : Étude de cas
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1087,16 +1117,15 @@ Une même application fil rouge, <strong>Padel365</strong>, passe de la VM insta
 <hr />
 <h2 id="le-parcours">Le parcours<a class="headerlink" href="#le-parcours" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-    A["00 · Environnement"] --&gt; B["01 · 12 facteurs&lt;br/&gt;élasticité"]
-    B --&gt; C["02 · IaC&lt;br/&gt;VM vs conteneur"]
+    A["00 · Environnement"] --&gt; B["01 · Git&lt;br/&gt;Merge Request"]
+    B --&gt; C["02 · IaC&lt;br/&gt;Terraform, Ansible"]
     C --&gt; D["03 · Images"]
     D --&gt; E["04 · Réseau&lt;br/&gt;Compose"]
     E --&gt; F["05 · CI&lt;br/&gt;registre"]
     F --&gt; G["06 · Kubernetes"]
     G --&gt; H["07 · Exposer&lt;br/&gt;isoler"]
     H --&gt; I["08 · Helm&lt;br/&gt;sidecar"]
-    I --&gt; J["09 · CaaS&lt;br/&gt;Knative"]
-    J --&gt; K["10 · Étude de cas"]</code></pre>
+    I --&gt; J["09 · CaaS&lt;br/&gt;Knative"]</code></pre>
 <table>
 <thead>
 <tr>
@@ -1109,7 +1138,7 @@ Une même application fil rouge, <strong>Padel365</strong>, passe de la VM insta
 <tr>
 <td style="text-align: left;">Jour 1 · matin</td>
 <td style="text-align: left;">1 · Concepts introductifs</td>
-<td style="text-align: left;">00 Environnement · 01 12 facteurs et élasticité · 02 Infrastructure as Code, VM et conteneur</td>
+<td style="text-align: left;">00 Environnement · activité 12 facteurs (en salle) · 01 Workflow Git · 02 Infrastructure as Code (Terraform, Ansible)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Jour 1 · après-midi</td>
@@ -1124,7 +1153,7 @@ Une même application fil rouge, <strong>Padel365</strong>, passe de la VM insta
 <tr>
 <td style="text-align: left;">Jour 2 · après-midi</td>
 <td style="text-align: left;">3 · Composants complémentaires, 4 · Service de conteneurisation</td>
-<td style="text-align: left;">08 Helm et sidecar · 09 CaaS avec Knative · 10 Étude de cas</td>
+<td style="text-align: left;">08 Helm et sidecar · 09 CaaS avec Knative</td>
 </tr>
 </tbody>
 </table>

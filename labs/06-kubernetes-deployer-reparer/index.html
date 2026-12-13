@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/labs/06-kubernetes-deployer-reparer/">
       
       
-        <link rel="prev" href="../05-ci-gitlab-registre/">
+        <link rel="prev" href="../05-2-jenkins/">
       
       
         <link rel="next" href="../07-exposer-configurer-isoler/">
@@ -456,6 +456,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -539,14 +543,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../01-douze-facteurs-elasticite/" class="md-nav__link">
+      <a href="../01-git-workflow-collaboratif/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 01 : 12 facteurs et élasticité
+    Atelier 01 : Workflow collaboratif avec Git
   
 
     
@@ -567,14 +571,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../02-iac-opentofu-ansible/" class="md-nav__link">
+      <a href="../02-1-terraform/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 02 : Infrastructure as Code, VM et conteneur
+    Atelier 02, partie 1 : Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-2-ansible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02, partie 2 : Ansible
   
 
     
@@ -651,14 +683,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../05-ci-gitlab-registre/" class="md-nav__link">
+      <a href="../05-1-gitlab-ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 05 : CI GitLab et registre
+    Atelier 05, partie 1 : CI avec GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-2-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05, partie 2 : CI avec Jenkins (facultative)
   
 
     
@@ -690,8 +750,6 @@
   
     
     
-      
-        
       
         
       
@@ -1163,34 +1221,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../10-etude-de-cas-architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Atelier 10 : Étude de cas
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1554,6 +1584,7 @@
 <li><strong>Images :</strong> <code>api</code> et <code>web</code> en versions <code>1.4.0</code> et <code>1.4.1</code>, publiées par le formateur dans le registre de l'usine.</li>
 <li><strong>Branche :</strong> <code>main</code>, dossier <code>k8s/</code> (manifestes écrits « à la main »).</li>
 <li>Vous aurez besoin de <strong>deux</strong> terminaux <code>bootstrap</code> (deux onglets CloudShell, <code>ssh bootstrap</code> dans chacun).</li>
+<li>Le libellé en gras au-dessus de chaque bloc indique le terminal et le <strong>dossier</strong> où vous placer : c'est celui qu'affiche l'invite (par exemple <code>ubuntu@bootstrap:~/padel365$</code>) ; un nouveau terminal s'ouvre dans <code>~</code>.</li>
 </ul>
 </div>
 <hr />
@@ -1577,11 +1608,11 @@
 <hr />
 <h2 id="etape-0-preparer-le-terminal-bootstrap">Étape 0 : Préparer le terminal <code>bootstrap</code><a class="headerlink" href="#etape-0-preparer-le-terminal-bootstrap" title="Permanent link">&para;</a></h2>
 <p><strong>À faire :</strong> ouvrez <code>bootstrap</code>, vérifiez le cluster et mettez Padel365 à jour sur <code>main</code>.</p>
-<p><strong>AWS CloudShell</strong></p>
+<p><strong>AWS CloudShell, dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Ouvre un terminal sur la machine bootstrap</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>bootstrap
 </span></code></pre></div>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Clone Padel365 si besoin, met de côté les restes, revient sur main à jour</span>
@@ -1590,7 +1621,7 @@
 </span></code></pre></div>
 <details class="warning">
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Supprime le namespace de l'atelier et tout ce qu'il contient</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
@@ -1606,7 +1637,7 @@
 </ul>
 </div>
 <p><strong>À faire :</strong> affichez les nœuds en détail, puis les pods du système.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Nœuds : rôle, version, adresse interne, moteur de conteneurs</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Les pods du système et le nœud où ils tournent</span>
@@ -1636,7 +1667,7 @@
 </div>
 <h3 id="etape-1-lire-les-manifestes">Étape 1 : Lire les manifestes<a class="headerlink" href="#etape-1-lire-les-manifestes" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lisez le manifeste de l'API, puis listez les objets de Padel365.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Le Deployment et le Service de l'API</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>k8s/api.yaml
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Les types d'objets de tous les manifestes</span>
@@ -1646,13 +1677,12 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Quelle étiquette porte le modèle de pod de l'API ? Quel champ du Service la cible ? Et quel champ du Deployment ?</li>
-<li>À quoi servent <code>readinessProbe</code> et <code>livenessProbe</code> ? Que fait Kubernetes d'un pod qui n'est pas « prêt » ?</li>
-<li>Pourquoi la base est-elle un <strong>StatefulSet</strong> et pas un Deployment ?</li>
+<li>À quoi sert la <code>readinessProbe</code> ? Que fait Kubernetes d'un pod qui n'est pas « prêt » ?</li>
 </ol>
 </div>
 <h3 id="etape-2-preparer-le-namespace">Étape 2 : Préparer le namespace<a class="headerlink" href="#etape-2-preparer-le-namespace" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le namespace <code>padel365</code>, faites-en le namespace par défaut de <code>kubectl</code>, puis donnez au cluster l'accès au registre privé.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Crée le namespace et en fait le namespace par défaut de kubectl</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>padel365
@@ -1666,7 +1696,7 @@
 <h3 id="etape-3-appliquer-et-suivre">Étape 3 : Appliquer et suivre<a class="headerlink" href="#etape-3-appliquer-et-suivre" title="Permanent link">&para;</a></h3>
 <p>Les manifestes citent un registre d'exemple, <code>registry.usine.local</code>. On le remplace à la volée par celui de l'usine, sans modifier les fichiers.</p>
 <p><strong>À faire :</strong> appliquez les manifestes, puis suivez le démarrage des pods et leur répartition sur les nœuds.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Sépare les fichiers (---), remplace le registre d'exemple par celui de l'usine, puis envoie les manifestes au cluster</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sed<span class="w"> </span>-s<span class="w"> </span>-e<span class="w"> </span><span class="s2">"1i ---"</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"s#registry.usine.local#</span><span class="nv">$REGISTRE</span><span class="s2">#"</span><span class="w"> </span>k8s/*.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>-
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Suit les pods en continu, avec leur nœud (Ctrl+C quand tout est Running et 1/1)</span>
@@ -1682,7 +1712,7 @@
 </details>
 <h3 id="etape-4-etiquettes-et-service">Étape 4 : Étiquettes et Service<a class="headerlink" href="#etape-4-etiquettes-et-service" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> affichez les étiquettes des pods, filtrez par étiquette, puis affichez les adresses que le Service de l'API a retenues.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Toutes les étiquettes de chaque pod</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Seulement les pods portant l'étiquette app=padel365-api, avec leur adresse IP</span>
@@ -1691,11 +1721,11 @@
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>endpoints<span class="w"> </span>padel365-api
 </span></code></pre></div>
 <p><strong>À faire :</strong> dans le <strong>second</strong> terminal, ouvrez un tunnel vers le Service du frontend et interrogez l'API à travers lui.</p>
-<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Tunnel du port 8080 de bootstrap vers le Service du frontend (laisser ouvert)</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span>padel365<span class="w"> </span>svc/padel365-web<span class="w"> </span><span class="m">8080</span>:80
 </span></code></pre></div>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Version et début du classement, à travers le frontend puis l'API</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8080/api/version<span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8080/api/classement<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">200</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
@@ -1718,11 +1748,11 @@
 </div>
 <h3 id="etape-1-supprimer-multiplier">Étape 1 : Supprimer, multiplier<a class="headerlink" href="#etape-1-supprimer-multiplier" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans le second terminal, arrêtez le tunnel (<code>Ctrl+C</code>) et surveillez les pods de l'API. Dans le premier, passez l'API à 3 répliques, puis supprimez <strong>tous</strong> ses pods d'un coup.</p>
-<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Suit les pods de l'API et leur nœud (laisser ouvert)</span>
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>--watch
 </span></code></pre></div>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Demande 3 répliques de l'API</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Supprime tous les pods de l'API, sans attendre la fin de leur arrêt</span>
@@ -1741,7 +1771,7 @@
 <h3 id="etape-2-plus-de-place-demonstration-du-formateur">Étape 2 : Plus de place (démonstration du formateur)<a class="headerlink" href="#etape-2-plus-de-place-demonstration-du-formateur" title="Permanent link">&para;</a></h3>
 <p>Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-la.</p>
 <p><strong>À faire :</strong> demandez 20 répliques de l'API, comptez les pods en attente, puis lisez pourquoi l'un d'eux ne démarre pas.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Demande 20 répliques</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">20</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Compte les pods de l'API en attente de placement</span>
@@ -1750,20 +1780,22 @@
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>kubectl<span class="w"> </span>describe<span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>--field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending<span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-4
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Ce qui est déjà réservé sur un nœud de travail</span>
 </span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>k8s-worker-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A8<span class="w"> </span><span class="s2">"Allocated resources"</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Ce qui empêche les pods applicatifs d'aller sur k8s-control</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>k8s-control<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Taints
 </span></code></pre></div>
-<p><strong>À faire :</strong> revenez à 2 répliques.</p>
-<details class="tip">
-<summary><strong>Indice : revenir à 2</strong></summary>
-<p>La commande de l'étape 1, avec une autre valeur.</p>
-</details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Quelle ressource manque (<code>Insufficient cpu</code> ou <code>memory</code>) ? Combien de processeur une réplique de l'API <strong>réserve</strong>-t-elle (<code>k8s/api.yaml</code>) ?</li>
 <li>Les pods <code>Pending</code> consomment-ils quelque chose ? Que faudrait-il pour qu'ils démarrent ?</li>
-<li>Pourquoi <code>k8s-control</code> ne reçoit-il aucun pod de l'API ? (<code>kubectl describe node k8s-control | grep Taints</code>)</li>
+<li>Pourquoi <code>k8s-control</code> ne reçoit-il aucun pod de l'API ?</li>
 </ol>
 </div>
+<p><strong>À faire :</strong> revenez à 2 répliques.</p>
+<details class="tip">
+<summary><strong>Indice : revenir à 2</strong></summary>
+<p>Reprenez la première commande de cette étape, <code>kubectl scale</code>, en remplaçant <code>20</code> par <code>2</code>.</p>
+</details>
 <hr />
 <h2 id="exercice-4-livrer-sans-coupure-puis-revenir-en-arriere">Exercice 4 : Livrer sans coupure, puis revenir en arrière<a class="headerlink" href="#exercice-4-livrer-sans-coupure-puis-revenir-en-arriere" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1775,7 +1807,7 @@
 </div>
 <h3 id="etape-1-une-sonde-qui-appelle-lapi-sans-arret">Étape 1 : Une sonde qui appelle l'API sans arrêt<a class="headerlink" href="#etape-1-une-sonde-qui-appelle-lapi-sans-arret" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans le second terminal, arrêtez le suivi (<code>Ctrl+C</code>) et lancez une sonde : un pod qui appelle l'API par son Service deux fois par seconde et affiche le code HTTP.</p>
-<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Pod jetable qui interroge le Service de l'API en boucle (Ctrl+C pour l'arrêter et le supprimer)</span>
 </span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>sonde<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>curlimages/curl:8.11.1<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'</span>
@@ -1783,7 +1815,7 @@
 <p>Une suite de <code>200</code> s'affiche : l'API répond.</p>
 <h3 id="etape-2-livrer-la-version-141">Étape 2 : Livrer la version 1.4.1<a class="headerlink" href="#etape-2-livrer-la-version-141" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans le premier terminal, changez l'image de l'API pour la version <code>1.4.1</code>, suivez le déploiement, puis affichez l'historique.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Change l'image du conteneur « api » du Deployment</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>image<span class="w"> </span>deploy/padel365-api<span class="w"> </span><span class="nv">api</span><span class="o">=</span><span class="nv">$REGISTRE</span>/padel365/padel365/api:1.4.1
 </span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Note la raison du changement dans l'historique</span>
@@ -1799,11 +1831,12 @@
 <ol>
 <li>La sonde a-t-elle affiché autre chose que <code>200</code> pendant la livraison ?</li>
 <li>Combien de ReplicaSets existent maintenant ? Combien de pods chacun pilote-t-il ? Pourquoi garder l'ancien ?</li>
+<li>Avec Docker Compose (Atelier 04), que se serait-il passé pendant cette mise à jour de l'API ?</li>
 </ol>
 </div>
 <h3 id="etape-3-une-livraison-defectueuse">Étape 3 : Une livraison défectueuse<a class="headerlink" href="#etape-3-une-livraison-defectueuse" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> livrez une image qui n'existe pas (tag <code>1.4.2-introuvable</code>), observez les pods et la sonde, puis revenez à la révision précédente.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Livre une image introuvable dans le registre</span>
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>image<span class="w"> </span>deploy/padel365-api<span class="w"> </span><span class="nv">api</span><span class="o">=</span><span class="nv">$REGISTRE</span>/padel365/padel365/api:1.4.2-introuvable
 </span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Les pods de l'API : anciens et nouveau</span>
@@ -1818,7 +1851,6 @@
 <ol>
 <li>Quel statut prend le nouveau pod ? Les anciens pods tournent-ils encore ? La sonde affiche-t-elle des erreurs ?</li>
 <li>Combien de temps a pris le retour arrière ? Comparez avec le retour arrière d'une application installée à la main sur une VM.</li>
-<li>Avec Docker Compose (Atelier 04), que se serait-il passé pendant une mise à jour de l'API ?</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> arrêtez la sonde (<code>Ctrl+C</code> dans le second terminal).</p>
@@ -1832,69 +1864,29 @@
 </ul>
 </div>
 <h3 id="etape-1-une-panne-isolee">Étape 1 : Une panne isolée<a class="headerlink" href="#etape-1-une-panne-isolee" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez <strong>toute</strong> l'API (0 réplique), puis interrogez le frontend et l'API à travers lui. Ouvrez aussi <code>http://localhost:8080</code> si votre poste le permet, sinon fiez-vous aux codes HTTP.</p>
-<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<p><strong>À faire :</strong> dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez <strong>toute</strong> l'API (0 réplique), puis interrogez le frontend et l'API à travers lui.</p>
+<p>Le tunnel ouvre le port <code>8080</code> <strong>sur <code>bootstrap</code></strong>, pas sur votre poste : <code>http://localhost:8080</code> ne s'ouvre pas dans votre navigateur. Vérifiez avec <code>curl</code> et les codes HTTP.</p>
+<p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Tunnel vers le frontend (laisser ouvert)</span>
 </span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span>padel365<span class="w"> </span>svc/padel365-web<span class="w"> </span><span class="m">8080</span>:80
 </span></code></pre></div>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Arrête toutes les répliques de l'API</span>
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Le frontend répond-il encore ? Et l'API, à travers lui ?</span>
 </span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>sleep<span class="w"> </span><span class="m">10</span><span class="p">;</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"frontend : %{http_code}\n"</span><span class="w"> </span>localhost:8080/
 </span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"API      : %{http_code}\n"</span><span class="w"> </span>localhost:8080/api/version
 </span></code></pre></div>
-<p><img alt="Pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »" src="../img/atelier06-panne-api.png" /></p>
+<p>Résultat attendu : <code>frontend : 200</code> et <code>API      : 502</code>. Dans un navigateur, la page ressemblerait à ceci (pour l'ouvrir vraiment, voir le NodePort de l'Atelier 07) :</p>
+<p><img alt="Ce que montrerait un navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »" src="../img/atelier06-panne-api.png" /></p>
 <h3 id="etape-2-chaque-composant-a-son-rythme">Étape 2 : Chaque composant à son rythme<a class="headerlink" href="#etape-2-chaque-composant-a-son-rythme" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> relancez l'API avec <strong>3</strong> répliques en gardant <strong>1</strong> frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># L'API seule monte à 3 répliques</span>
 </span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
 </span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Image et répliques de chaque composant</span>
 </span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image,REPLIQUES:.spec.replicas
 </span></code></pre></div>
-<p><strong>À faire :</strong> en binôme, complétez le tableau en comparant avec la VM du fondateur (Atelier 01), où tout tournait dans un seul bloc.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Question</th>
-<th style="text-align: left;">Un seul bloc (VM du fondateur)</th>
-<th style="text-align: left;">Trois composants (Kubernetes)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">L'API tombe : que voit le joueur ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td style="text-align: left;">Livrer une nouvelle API : que faut-il redémarrer ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td style="text-align: left;">Le samedi soir, que multiplie-t-on ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td style="text-align: left;">Combien de pipelines, d'images, de tableaux de bord ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td style="text-align: left;">Combien d'appels réseau pour afficher le classement ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td style="text-align: left;">Combien d'équipes peuvent livrer sans se coordonner ?</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-</tbody>
-</table>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
@@ -1923,7 +1915,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>curl -s localhost:8080/api/version</code> (avec le tunnel) a renvoyé la version de l'API.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; vous savez pourquoi un pod reste <code>Pending</code> (<code>Insufficient cpu</code>).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> La sonde n'a affiché que des <code>200</code> pendant la livraison 1.4.1 ; après la livraison défectueuse, <code>rollout undo</code> a rétabli l'image <code>1.4.1</code>.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> API à 0 réplique : le frontend répondait <code>200</code> et <code>/api</code> <code>502</code> ; le tableau « un bloc / trois composants » est rempli.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> API à 0 réplique : le frontend répondait <code>200</code> et <code>/api</code> <code>502</code>.</li>
 </ul>
 <hr />
 <p>👉 Rendez-vous à l'<a href="../07-exposer-configurer-isoler/">Atelier 07 : Exposer, configurer et isoler Padel365</a>.</p>

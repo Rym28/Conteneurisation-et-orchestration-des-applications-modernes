@@ -18,7 +18,7 @@
         <link rel="prev" href="../08-helm-packager/">
       
       
-        <link rel="next" href="../10-etude-de-cas-architecture/">
+        <link rel="next" href="../../evaluation/">
       
       
         
@@ -456,6 +456,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -539,14 +543,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../01-douze-facteurs-elasticite/" class="md-nav__link">
+      <a href="../01-git-workflow-collaboratif/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 01 : 12 facteurs et élasticité
+    Atelier 01 : Workflow collaboratif avec Git
   
 
     
@@ -567,14 +571,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../02-iac-opentofu-ansible/" class="md-nav__link">
+      <a href="../02-1-terraform/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 02 : Infrastructure as Code, VM et conteneur
+    Atelier 02, partie 1 : Terraform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-2-ansible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 02, partie 2 : Ansible
   
 
     
@@ -651,14 +683,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../05-ci-gitlab-registre/" class="md-nav__link">
+      <a href="../05-1-gitlab-ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 05 : CI GitLab et registre
+    Atelier 05, partie 1 : CI avec GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-2-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 05, partie 2 : CI avec Jenkins (facultative)
   
 
     
@@ -690,8 +750,6 @@
   
     
     
-      
-        
       
         
       
@@ -1063,34 +1121,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../10-etude-de-cas-architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Atelier 10 : Étude de cas
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1352,6 +1382,7 @@
 <li><strong>Atelier 08 terminé :</strong> fichier <code>~/valeurs-formation.yaml</code>, namespaces <code>padel365-dev</code> et <code>padel365-prod</code> supprimés.</li>
 <li><strong>Navigateur :</strong> le NodePort <code>31080</code> du cluster (ou <a href="../00-installation-cluster-cloudshell/#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur">l'Annexe de l'Atelier 00</a>).</li>
 <li>Deux terminaux <code>bootstrap</code>.</li>
+<li>Le libellé en gras au-dessus de chaque bloc indique le terminal et le <strong>dossier</strong> où vous placer : c'est celui qu'affiche l'invite (par exemple <code>ubuntu@bootstrap:~/padel365$</code>) ; un nouveau terminal s'ouvre dans <code>~</code>.</li>
 </ul>
 </div>
 <hr />
@@ -1375,7 +1406,7 @@
 </div>
 <hr />
 <h2 id="etape-0-preparer-le-terminal-bootstrap">Étape 0 : Préparer le terminal <code>bootstrap</code><a class="headerlink" href="#etape-0-preparer-le-terminal-bootstrap" title="Permanent link">&para;</a></h2>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Version de la CLI Knative</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>kn<span class="w"> </span>version
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Adresse publique de k8s-control (comme à l'Atelier 07)</span>
@@ -1384,7 +1415,7 @@
 </span></code></pre></div>
 <details class="warning">
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Supprime le namespace de l'atelier (Knative reste installé)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-caas<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Atelier 08 non fait : recrée le fichier de valeurs utilisé à l'exercice 2</span>
@@ -1407,7 +1438,7 @@
 </ul>
 </div>
 <p><strong>À faire :</strong> installez Knative Serving et sa couche réseau Kourier, exposez Kourier sur le NodePort <code>31080</code>, puis donnez à Knative le domaine <code>&lt;IP&gt;.sslip.io</code>.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Définitions (CRD) et cœur de Knative Serving</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://github.com/knative/serving/releases/download/knative-v1.16.0/serving-crds.yaml
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://github.com/knative/serving/releases/download/knative-v1.16.0/serving-core.yaml
@@ -1439,7 +1470,7 @@
 </div>
 <h3 id="etape-1-la-base-et-lapi-avec-le-chart">Étape 1 : La base et l'API, avec le chart<a class="headerlink" href="#etape-1-la-base-et-lapi-avec-le-chart" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le namespace <code>padel365-caas</code> et son secret de registre, puis installez le chart <strong>sans</strong> frontend (0 réplique web) : la base et l'API restent des objets Kubernetes classiques.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Namespace par défaut de l'atelier, accès au registre</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-caas
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>padel365-caas
@@ -1450,7 +1481,7 @@
 </span></code></pre></div>
 <h3 id="etape-2-le-frontend-en-knative">Étape 2 : Le frontend en Knative<a class="headerlink" href="#etape-2-le-frontend-en-knative" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> déployez le frontend comme service Knative <code>web</code>, puis ouvrez l'URL affichée dans votre navigateur, <strong>en ajoutant <code>:31080</code></strong>.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Image, port du conteneur, adresse de l'API, secret de registre, nom de la révision</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>kn<span class="w"> </span>service<span class="w"> </span>create<span class="w"> </span>web<span class="w"> </span>--image<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/web:1.4.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">API_URL</span><span class="o">=</span>http://padel365-api<span class="w"> </span>--pull-secret<span class="w"> </span>gitlab-registry<span class="w"> </span>--revision-name<span class="w"> </span>v1
@@ -1485,12 +1516,12 @@
 </ul>
 </div>
 <p><strong>À faire :</strong> dans le second terminal, surveillez les pods. N'envoyez plus aucune requête et attendez qu'il n'y ait plus aucun pod <code>web</code>.</p>
-<p><strong>Terminal <code>bootstrap</code></strong> (second terminal)</p>
+<p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Pods du namespace en continu (laisser ouvert)</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>padel365-caas<span class="w"> </span>--watch
 </span></code></pre></div>
 <p><strong>À faire :</strong> une fois les pods <code>web</code> disparus, mesurez la première requête, puis la suivante.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># URL du service Knative</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">URL_WEB</span><span class="o">=</span><span class="k">$(</span>kn<span class="w"> </span>service<span class="w"> </span>describe<span class="w"> </span>web<span class="w"> </span>-o<span class="w"> </span>url<span class="k">)</span>:31080<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$URL_WEB</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Première requête (démarrage à froid), puis seconde (pod chaud)</span>
@@ -1516,7 +1547,7 @@
 </div>
 <h3 id="etape-1-lapi-en-knative">Étape 1 : L'API en Knative<a class="headerlink" href="#etape-1-lapi-en-knative" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> déployez l'API comme service Knative <code>api</code>, branchée sur la base du chart, avec le commit <code>rev1</code>, et mesurez son temps de démarrage.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># API Knative : base du chart, mot de passe lu dans le Secret padel365-db, un pod toujours chaud</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">time</span><span class="w"> </span>kn<span class="w"> </span>service<span class="w"> </span>create<span class="w"> </span>api<span class="w"> </span>--image<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:1.4.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span><span class="w"> </span>--pull-secret<span class="w"> </span>gitlab-registry<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">SPRING_DATASOURCE_URL</span><span class="o">=</span>jdbc:postgresql://padel365-db:5432/padel365<span class="w"> </span>--env<span class="w"> </span><span class="nv">SPRING_DATASOURCE_USERNAME</span><span class="o">=</span>postgres<span class="w"> </span><span class="se">\</span>
@@ -1527,7 +1558,7 @@
 </span></code></pre></div>
 <h3 id="etape-2-90-10">Étape 2 : 90 % / 10 %<a class="headerlink" href="#etape-2-90-10" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez la révision <code>rev2</code> (seul le commit change), en ne lui envoyant que 10 % du trafic, puis envoyez 40 requêtes et comptez les réponses de chaque révision.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Nouvelle révision ; la route garde 90 % sur rev1, 10 % sur la dernière révision</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>kn<span class="w"> </span>service<span class="w"> </span>update<span class="w"> </span>api<span class="w"> </span>--env<span class="w"> </span><span class="nv">GIT_COMMIT</span><span class="o">=</span>rev2<span class="w"> </span>--revision-name<span class="w"> </span>rev2<span class="w"> </span>--traffic<span class="w"> </span>api-rev1<span class="o">=</span><span class="m">90</span><span class="w"> </span>--traffic<span class="w"> </span>@latest<span class="o">=</span><span class="m">10</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>kn<span class="w"> </span>revision<span class="w"> </span>list
@@ -1549,7 +1580,7 @@
 </ol>
 </div>
 <p><strong>À faire :</strong> libérez le cluster : supprimez le namespace <code>padel365-caas</code>.</p>
-<p><strong>Terminal <code>bootstrap</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Supprime les services Knative, la release Helm et la base de l'atelier</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-caas
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>default
@@ -1563,7 +1594,7 @@
 <li>Les <strong>révisions</strong> rendent la livraison progressive (90/10) et le retour arrière immédiats, sans outil supplémentaire.</li>
 <li>Le CaaS convient aux services <strong>sans état</strong> et au trafic irrégulier ; la base de données va vers un service managé.</li>
 </ul>
-<p>Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS. L'Atelier 10 vous demande de <strong>choisir</strong> : pour trois applications réelles, quelle plateforme, et pourquoi ?</p>
+<p>Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS.</p>
 <details class="tip">
 <summary><strong>Pour aller plus loin : ateliers AWS Academy</strong></summary>
 <p>Votre formateur peut vous inscrire à un cours AWS Academy pour essayer un service de conteneurs managé par le fournisseur :</p>
@@ -1582,7 +1613,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Le namespace <code>padel365-caas</code> est supprimé.</li>
 </ul>
 <hr />
-<p>👉 Rendez-vous à l'<a href="../10-etude-de-cas-architecture/">Atelier 10 : Étude de cas, choisir l'architecture</a>.</p>
+<p>🏁 C'est le dernier atelier du parcours.</p>
 
 
 
