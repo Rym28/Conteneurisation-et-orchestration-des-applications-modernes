@@ -117,14 +117,10 @@ Au premier `git clone` (étape 2), Git demande encore l'identifiant et le jeton,
 ```bash
 # Revient dans votre dossier personnel
 cd ~
-# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
-git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
-# Copie tout le dépôt (fichiers, historique, branches) dans le dossier padel365, s'il n'est pas déjà là
-[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git"
+# Copie tout le dépôt (fichiers, historique, branches) dans le dossier padel365
+git clone "$GITLAB_URL/padel365/padel365.git"
 # Entre dans le dépôt cloné
 cd padel365
-# Met de côté d'éventuelles modifications locales et revient sur main, à jour
-git stash -u -q; git switch main && git pull -q
 ```
 
 <details class="warning" markdown>
@@ -135,8 +131,10 @@ git stash -u -q; git switch main && git pull -q
 **Terminal `bootstrap`**
 
 ```bash
-# Met à jour le dépôt de la formation et recharge les adresses de l'usine
-git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
+# Met à jour le dépôt de la formation (il contient usine.env, les adresses de l'usine)
+git -C ~/formation pull
+# Recharge les adresses dans ce terminal
+source ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
 # Doit afficher l'adresse donnée dans l'onglet « Usine : adresses et comptes » du site
 echo $GITLAB_URL
 ```

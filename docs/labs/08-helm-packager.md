@@ -54,8 +54,12 @@ charts/padel365/                     helm install / upgrade
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Dépôt à jour sur main
-cd ~/padel365 && git stash -u -q; git switch main && git pull -q
+# Se place dans le dépôt Padel365
+cd ~/padel365
+# Revient sur main
+git switch main
+# Met main à jour
+git pull
 # Le cluster est libre : aucun namespace padel365*
 kubectl get namespaces
 ```

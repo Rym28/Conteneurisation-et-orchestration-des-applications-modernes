@@ -55,8 +55,15 @@ Knative Service ──► Configuration ──► Révision web-v1 (immuable) �
 # Version de la CLI Knative
 kn version
 # Adresse publique de k8s-control (comme à l'Atelier 07)
-IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1); echo $IP_CTRL
-cd ~/padel365 && git stash -u -q; git switch -q main && git pull -q
+IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
+# Affiche cette adresse
+echo $IP_CTRL
+# Se place dans le dépôt Padel365
+cd ~/padel365
+# Revient sur main
+git switch main
+# Met main à jour
+git pull
 ```
 
 <details class="warning" markdown>

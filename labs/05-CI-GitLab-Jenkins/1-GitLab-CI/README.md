@@ -58,17 +58,20 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
-git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
-# Clone Padel365 si besoin, puis met de côté d'éventuels restes d'un atelier précédent
-[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-cd ~/padel365 && git stash -u -q
-# Part de main à jour
-git fetch -q origin && git switch main && git pull -q
+# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Se place dans le dépôt
+cd ~/padel365
+# Revient sur main
+git switch main
+# Met main à jour
+git pull
 # Crée votre branche de travail et s'y place
 git switch -c ci/<prenom>
-# Votre identité dans les commits
-git config user.name "<Prénom Nom>"; git config user.email "<prenom>@padel365.local"
+# Votre nom dans les commits
+git config user.name "<Prénom Nom>"
+# Votre adresse dans les commits
+git config user.email "<prenom>@padel365.local"
 ```
 
 ---

@@ -62,14 +62,12 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
-git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
-# Clone Padel365, sauf si c'est déjà fait (identifiant GitLab, puis jeton comme mot de passe)
-[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
 # Se place dans le dépôt
 cd ~/padel365
-# Met de côté d'éventuels restes d'un atelier précédent, puis récupère les branches à jour
-git stash -u -q; git fetch -q origin
+# Récupère les branches à jour
+git fetch origin
 # Se place sur la branche de départ de l'atelier
 git switch pratique-iac-depart
 # Les deux dossiers de l'atelier

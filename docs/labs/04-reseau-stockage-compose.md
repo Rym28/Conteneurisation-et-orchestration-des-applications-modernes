@@ -55,13 +55,14 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Met à jour le dépôt de la formation et recharge les adresses de l'usine (usine.env)
-git -C ~/formation pull -q; . ~/formation/labs/00-Installation-Cluster-CloudShell/usine.env
-# Clone Padel365 si besoin, puis met de côté d'éventuels restes d'un atelier précédent
-[ -d ~/padel365 ] || git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-cd ~/padel365 && git stash -u -q
+# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
+git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
+# Se place dans le dépôt
+cd ~/padel365
+# Récupère les branches à jour
+git fetch origin
 # Branche de départ : compose.yaml ne décrit que la base
-git fetch -q origin && git switch pratique-3.1-depart
+git switch pratique-3.1-depart
 # Reprend le Dockerfile corrigé de l'API depuis main
 git checkout origin/main -- api/Dockerfile api/.dockerignore
 # Se connecte au registre (identifiant GitLab, puis jeton), puis télécharge l'image de l'API 1.4.0
