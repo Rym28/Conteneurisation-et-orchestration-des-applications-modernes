@@ -778,6 +778,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#annexe-la-commande-atelier-pour-commencer-nimporte-quel-atelier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe : la commande atelier, pour commencer n'importe quel atelier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-retenir" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1413,6 +1424,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#annexe-la-commande-atelier-pour-commencer-nimporte-quel-atelier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe : la commande atelier, pour commencer n'importe quel atelier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-retenir" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1713,6 +1735,17 @@
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>bash<span class="w"> </span>~/formation/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh
 </span></code></pre></div>
 <p>Puis, dans <code>micro</code>, supprimez le texte mal collé (<code>Ctrl+A</code> puis <code>Suppr</code>) et collez-le de nouveau.</p>
+<hr />
+<h2 id="annexe-la-commande-atelier-pour-commencer-nimporte-quel-atelier">Annexe : la commande <code>atelier</code>, pour commencer n'importe quel atelier<a class="headerlink" href="#annexe-la-commande-atelier-pour-commencer-nimporte-quel-atelier" title="Permanent link">&para;</a></h2>
+<p>Chaque atelier commence par une seule commande, <code>atelier &lt;numéro&gt;</code> (par exemple <code>atelier 07</code>), tapée dans le terminal <code>bootstrap</code>. Elle prépare tout ce que l'atelier suppose déjà en place : Padel365 cloné et à jour, sur la bonne branche, et, si besoin, les machines de l'Atelier 02 ou l'application déployée dans le cluster. Vous pouvez donc faire les ateliers <strong>dans n'importe quel ordre</strong>, ou en reprendre un après une absence.</p>
+<p>Vos modifications en cours ne sont jamais perdues : la commande les range (<code>git stash list</code> pour les voir, <code>git stash pop</code> pour les reprendre).</p>
+<p><strong>Si <code>atelier</code> est introuvable (<code>command not found</code>)</strong>, votre environnement a été créé avant cette commande :</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Met à jour la copie du dépôt de la formation</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>-C<span class="w"> </span>~/formation<span class="w"> </span>pull
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Recharge la configuration du terminal</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nb">source</span><span class="w"> </span>~/.bashrc
+</span></code></pre></div>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
 <ul>

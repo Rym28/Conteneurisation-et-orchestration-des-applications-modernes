@@ -1661,15 +1661,20 @@
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>git<span class="w"> </span>clone<span class="w"> </span><span class="s2">"</span><span class="nv">$GITLAB_URL</span><span class="s2">/padel365/padel365.git"</span><span class="w"> </span>~/padel365
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Se place dans le dépôt</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>~/padel365
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Revient sur main</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>git<span class="w"> </span>switch<span class="w"> </span>main
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Met main à jour</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>git<span class="w"> </span>pull
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Prépare le terminal pour cet atelier (Padel365 à jour sur main, cluster libre)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>atelier<span class="w"> </span><span class="m">06</span>
 </span></code></pre></div>
+<details class="info">
+<summary><strong>Que fait la commande <code>atelier 06</code> ?</strong></summary>
+<p>Elle rend l'atelier <strong>indépendant des précédents</strong> : vous pouvez le commencer même si vous n'avez pas fait les autres.</p>
+<ol>
+<li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
+<li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver).</li>
+<li>Elle place le dépôt sur la branche de départ <code>main</code>, à jour.</li>
+<li>Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces <code>padel365</code>, <code>padel365-dev</code>, <code>padel365-prod</code>) : vous partez d'un cluster libre.</li>
+</ol>
+<p>Elle vous laisse dans <code>~/padel365</code>. Pour repartir de zéro, relancez-la.</p>
+</details>
 <details class="warning">
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
@@ -1745,13 +1750,17 @@
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>serviceaccount<span class="w"> </span>default<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"imagePullSecrets": [{"name": "gitlab-registry"}]}'</span>
 </span></code></pre></div>
 <h3 id="etape-3-appliquer-et-suivre">Étape 3 : Appliquer et suivre<a class="headerlink" href="#etape-3-appliquer-et-suivre" title="Permanent link">&para;</a></h3>
-<p>Les manifestes citent un registre d'exemple, <code>registry.usine.local</code>. On le remplace à la volée par celui de l'usine, sans modifier les fichiers.</p>
+<p>Les manifestes citent un registre d'exemple, <code>registry.usine.local</code>. Remplacez-le par celui de l'usine dans les trois fichiers (<code>atelier</code> rangera ces modifications au prochain atelier).</p>
 <p><strong>À faire :</strong> appliquez les manifestes, puis suivez le démarrage des pods et leur répartition sur les nœuds.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Sépare les fichiers (---), remplace le registre d'exemple par celui de l'usine, puis envoie les manifestes au cluster</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sed<span class="w"> </span>-s<span class="w"> </span>-e<span class="w"> </span><span class="s2">"1i ---"</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"s#registry.usine.local#</span><span class="nv">$REGISTRE</span><span class="s2">#"</span><span class="w"> </span>k8s/*.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>-
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Suit les pods en continu, avec leur nœud (Ctrl+C quand tout est Running et 1/1)</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>--watch
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Remplace, dans les trois manifestes, le registre d'exemple par celui de l'usine</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s#registry.usine.local#</span><span class="nv">$REGISTRE</span><span class="s2">#"</span><span class="w"> </span>k8s/*.yaml
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Vérifie les images obtenues</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>grep<span class="w"> </span>image:<span class="w"> </span>k8s/*.yaml
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Envoie tous les manifestes du dossier au cluster</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>k8s/
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Suit les pods en continu, avec leur nœud (Ctrl+C quand tout est Running et 1/1)</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>--watch
 </span></code></pre></div>
 <p>L'API attend la base : elle peut redémarrer une ou deux fois (<code>RESTARTS</code>) avant d'être prête, en une à deux minutes.</p>
 <details class="tip">
@@ -1829,10 +1838,10 @@
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">20</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Attend 10 secondes</span>
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>sleep<span class="w"> </span><span class="m">10</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Compte les pods de l'API en attente de placement</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>--field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending<span class="w"> </span>--no-headers<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Raison de l'attente du premier pod Pending (fin de la sortie : Events)</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>kubectl<span class="w"> </span>describe<span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>--field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending<span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-4
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Les pods de l'API en attente de placement (STATUS Pending) : comptez-les</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Raison de l'attente : remplacez &lt;pod&gt; par le nom d'un pod Pending, puis lisez la fin (Events)</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;
 </span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Ce qui est déjà réservé sur un nœud de travail</span>
 </span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>k8s-worker-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A8<span class="w"> </span><span class="s2">"Allocated resources"</span>
 </span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="c1"># Ce qui empêche les pods applicatifs d'aller sur k8s-control</span>
@@ -1901,7 +1910,7 @@
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : revenir en arrière</strong></summary>
-<p><code>kubectl rollout --help</code> : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec <code>kubectl rollout status</code> et l'image des pods : <code>kubectl get pods -l app=padel365-api -o jsonpath='{.items[*].spec.containers[0].image}'</code>.</p>
+<p><code>kubectl rollout --help</code> : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec <code>kubectl rollout status</code> et l'image du Deployment : <code>kubectl describe deploy padel365-api | grep Image</code>.</p>
 </details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>

@@ -1394,7 +1394,7 @@
 <li><strong>Environnement :</strong> <code>bootstrap</code> et le cluster de l'<a href="../00-installation-cluster-cloudshell/">Atelier 00</a>.</li>
 <li><strong>Branche :</strong> <code>main</code>, dossier <code>charts/padel365</code>.</li>
 <li><strong>Votre jeton GitLab</strong> (portée <code>read_registry</code>), comme à l'Atelier 06.</li>
-<li>Le namespace <code>padel365</code> de l'Atelier 07 a été supprimé : vous repartez d'un cluster libre.</li>
+<li><strong>Ateliers 06 et 07 :</strong> pas obligatoires. <code>atelier 08</code> libère le cluster (étape 0) : vous partez d'un cluster libre.</li>
 <li>Le libellé en gras au-dessus de chaque bloc indique le terminal et le <strong>dossier</strong> où vous placer : c'est celui qu'affiche l'invite (par exemple <code>ubuntu@bootstrap:~/padel365$</code>) ; un nouveau terminal s'ouvre dans <code>~</code>.</li>
 </ul>
 </div>
@@ -1418,26 +1418,24 @@
 </div>
 <hr />
 <h2 id="etape-0-preparer-le-terminal-bootstrap">Étape 0 : Préparer le terminal <code>bootstrap</code><a class="headerlink" href="#etape-0-preparer-le-terminal-bootstrap" title="Permanent link">&para;</a></h2>
-<p><strong>À faire :</strong> mettez Padel365 à jour sur <code>main</code> et placez-vous dans le dossier du chart.</p>
+<p><strong>À faire :</strong> préparez l'atelier : Padel365 à jour sur <code>main</code>, et un cluster libre.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Se place dans le dépôt Padel365</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Revient sur main</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>git<span class="w"> </span>switch<span class="w"> </span>main
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Met main à jour</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>git<span class="w"> </span>pull
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Le cluster est libre : aucun namespace padel365*</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>kubectl<span class="w"> </span>get<span class="w"> </span>namespaces
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Prépare le terminal pour cet atelier (Padel365 à jour sur main, cluster libre)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>atelier<span class="w"> </span><span class="m">08</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Le cluster est libre : aucun namespace padel365*</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>namespaces
 </span></code></pre></div>
-<details class="warning">
-<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Désinstalle la release de dev (une erreur « not found » est sans importance)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Désinstalle la release de prod</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-dev<span class="w"> </span>padel365-prod<span class="w"> </span>--ignore-not-found<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
-</span></code></pre></div>
+<details class="info">
+<summary><strong>Que fait la commande <code>atelier 08</code> ?</strong></summary>
+<p>Elle rend l'atelier <strong>indépendant des précédents</strong> : vous pouvez le commencer même si vous n'avez pas fait les autres.</p>
+<ol>
+<li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
+<li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver).</li>
+<li>Elle place le dépôt sur la branche de départ <code>main</code>, à jour.</li>
+<li>Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (releases Helm et namespaces <code>padel365</code>, <code>padel365-dev</code>, <code>padel365-prod</code>) : vous partez d'un cluster libre.</li>
+<li>Elle calcule votre nom de domaine <code>padel365.&lt;ip-de-k8s-control&gt;.sslip.io</code> et le range dans la variable <code>HOTE</code>.</li>
+</ol>
+<p>Elle vous laisse dans <code>~/padel365</code>. Pour repartir de zéro, relancez-la.</p>
 </details>
 <hr />
 <h2 id="exercice-1-anatomie-dun-chart">Exercice 1 : Anatomie d'un chart<a class="headerlink" href="#exercice-1-anatomie-dun-chart" title="Permanent link">&para;</a></h2>
@@ -1450,21 +1448,21 @@
 </div>
 <p><strong>À faire :</strong> affichez le chart, ses valeurs par défaut et le gabarit des Services.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Fichiers du chart</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>find<span class="w"> </span>charts/padel365<span class="w"> </span>-type<span class="w"> </span>f
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Identité du chart : version du chart et version de l'application</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cat<span class="w"> </span>charts/padel365/Chart.yaml
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Valeurs par défaut (sans les commentaires)</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^\s*#'</span><span class="w"> </span>charts/padel365/values.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^$'</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Gabarit des Services : repérez les {{ }}</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>cat<span class="w"> </span>charts/padel365/templates/services.yaml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Fichiers du chart</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>find<span class="w"> </span>charts/padel365<span class="w"> </span>-type<span class="w"> </span>f
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Identité du chart : version du chart et version de l'application</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cat<span class="w"> </span>charts/padel365/Chart.yaml
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Valeurs par défaut</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>cat<span class="w"> </span>charts/padel365/values.yaml
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Gabarit des Services : repérez les {{ }}</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>cat<span class="w"> </span>charts/padel365/templates/services.yaml
 </span></code></pre></div>
 <p><strong>À faire :</strong> rendez le chart avec un NodePort pour le frontend, et regardez le Service obtenu.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Rendu local avec deux valeurs changées en ligne de commande ; seul le Service web est affiché</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>helm<span class="w"> </span>template<span class="w"> </span>essai<span class="w"> </span>charts/padel365<span class="w"> </span>--set<span class="w"> </span>web.service.type<span class="o">=</span>NodePort<span class="w"> </span>--set<span class="w"> </span>web.service.nodePort<span class="o">=</span><span class="m">30365</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B4<span class="w"> </span>-A14<span class="w"> </span><span class="s2">"name: padel365-web</span>$<span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Vérifie la syntaxe du chart et les bonnes pratiques</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>helm<span class="w"> </span>lint<span class="w"> </span>charts/padel365
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Rendu local avec deux valeurs changées en ligne de commande ; --show-only : seulement le gabarit des Services</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>helm<span class="w"> </span>template<span class="w"> </span>essai<span class="w"> </span>charts/padel365<span class="w"> </span>--set<span class="w"> </span>web.service.type<span class="o">=</span>NodePort<span class="w"> </span>--set<span class="w"> </span>web.service.nodePort<span class="o">=</span><span class="m">30365</span><span class="w"> </span>--show-only<span class="w"> </span>templates/services.yaml
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Vérifie la syntaxe du chart et les bonnes pratiques</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>helm<span class="w"> </span>lint<span class="w"> </span>charts/padel365
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1483,43 +1481,36 @@
 </ul>
 </div>
 <h3 id="etape-1-votre-fichier-de-valeurs">Étape 1 : Votre fichier de valeurs<a class="headerlink" href="#etape-1-votre-fichier-de-valeurs" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> créez <code>~/valeurs-formation.yaml</code> et remplacez les <code>???</code> : le secret d'accès au registre de l'Atelier 06, les dépôts d'images de l'usine, un Service web de type NodePort sur le port <code>30365</code>.</p>
+<p><strong>À faire :</strong> copiez le squelette <code>valeurs-formation.yaml</code> dans votre dossier personnel et remplacez les <code>???</code> : le nom du secret d'accès au registre (<code>gitlab-registry</code>), l'adresse du registre (<code>echo $REGISTRE</code>) et les dépôts d'images (<code>api</code>, <code>web</code>), un Service web de type NodePort sur le port <code>30365</code>.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Squelette ; $REGISTRE est remplacé par l'adresse du registre à la création</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="s"># Valeurs communes à tous les environnements de la formation</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="s">imagePullSecrets: [{ name: ??? }]</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s">api:</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="s">  image: { repo: $REGISTRE/padel365/padel365/??? }</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="s">web:</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="s">  image: { repo: $REGISTRE/padel365/padel365/??? }</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s">  service: { type: ???, nodePort: ??? }</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s">EOF</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>micro<span class="w"> </span>~/valeurs-formation.yaml
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Contrôle : le rendu doit réussir et citer votre registre</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>helm<span class="w"> </span>template<span class="w"> </span>essai<span class="w"> </span>charts/padel365<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"image:|nodePort:|gitlab"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># L'adresse du registre, à recopier dans le fichier</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$REGISTRE</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Copie le squelette dans votre dossier personnel</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>cp<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/valeurs-formation.yaml<span class="w"> </span>~
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Complète les ???</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>micro<span class="w"> </span>~/valeurs-formation.yaml
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Contrôle : le rendu doit réussir et les images doivent venir de votre registre</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>helm<span class="w"> </span>template<span class="w"> </span>essai<span class="w"> </span>charts/padel365<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>image:
 </span></code></pre></div>
 <h3 id="etape-2-installer">Étape 2 : Installer<a class="headerlink" href="#etape-2-installer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le namespace <code>padel365-dev</code> et son secret de registre, puis installez la release <code>padel365</code>.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Namespace et accès au registre privé</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-dev
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s2">"Jeton GitLab : "</span><span class="w"> </span>JETON
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Installe la release « padel365 » et attend que tout soit prêt</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>5m
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Releases du namespace, puis objets créés</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>helm<span class="w"> </span>list<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>kubectl<span class="w"> </span>get<span class="w"> </span>all<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Ce que Helm a enregistré dans le namespace</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Namespace et accès au registre privé</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-dev
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s2">"Jeton GitLab : "</span><span class="w"> </span>JETON
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Installe la release « padel365 » et attend que tout soit prêt</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>5m
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Releases du namespace, puis objets créés</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>helm<span class="w"> </span>list<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>kubectl<span class="w"> </span>get<span class="w"> </span>all<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Ce que Helm a enregistré dans le namespace</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>padel365-dev
 </span></code></pre></div>
 <p><strong>À faire :</strong> affichez l'adresse de Padel365, puis ouvrez-la dans votre navigateur.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Adresse publique de k8s-control, lue dans la configuration de kubectl (comme à l'Atelier 07)</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">IP_CTRL</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>config<span class="w"> </span>view<span class="w"> </span>--minify<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.clusters[0].cluster.server}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d/<span class="w"> </span>-f3<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1<span class="k">)</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># L'adresse à ouvrir dans votre navigateur</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"http://</span><span class="nv">$IP_CTRL</span><span class="s2">:30365"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># L'adresse à ouvrir dans votre navigateur ($HOTE désigne k8s-control, préparé par « atelier 08 »)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">echo</span><span class="w"> </span>http://<span class="nv">$HOTE</span>:30365
 </span></code></pre></div>
 <p><img alt="Padel365 installée par Helm dans padel365-dev, ouverte sur le NodePort 30365" src="../img/atelier08-navigateur-dev.png" /></p>
 <details class="tip">
@@ -1547,14 +1538,14 @@
 </div>
 <p><strong>À faire :</strong> passez l'API en version <code>1.4.1</code> et à 2 répliques, consultez l'historique et les valeurs de la release, puis revenez à la révision 1.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Mise à jour : mêmes valeurs, plus deux surcharges</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--set<span class="w"> </span>api.image.tag<span class="o">=</span><span class="m">1</span>.4.1<span class="w"> </span>--set<span class="w"> </span>api.replicas<span class="o">=</span><span class="m">2</span><span class="w"> </span>--wait
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Historique des révisions</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>helm<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Valeurs fournies à la révision en cours</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>helm<span class="w"> </span>get<span class="w"> </span>values<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Image et nombre de répliques de l'API</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>padel365-api<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-o<span class="w"> </span>wide
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Mise à jour : mêmes valeurs, plus deux surcharges</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--set<span class="w"> </span>api.image.tag<span class="o">=</span><span class="m">1</span>.4.1<span class="w"> </span>--set<span class="w"> </span>api.replicas<span class="o">=</span><span class="m">2</span><span class="w"> </span>--wait
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Historique des révisions</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>helm<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Valeurs fournies à la révision en cours</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>helm<span class="w"> </span>get<span class="w"> </span>values<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Image et nombre de répliques de l'API</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>padel365-api<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-o<span class="w"> </span>wide
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : revenir à la révision 1</strong></summary>
@@ -1578,20 +1569,23 @@
 </div>
 <p><strong>À faire :</strong> lisez les surcharges de production, créez le namespace <code>padel365-prod</code>, son secret de registre et le Secret de la base, puis installez en empilant vos valeurs et celles de production.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Ce que la production change</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cat<span class="w"> </span>charts/padel365/values-prod.yaml
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Namespace, accès au registre, mot de passe de la base (hors de Git)</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-prod
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>padel365-db-prod<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">18</span><span class="k">)</span><span class="s2">"</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Installation : vos valeurs, puis celles de prod, puis les adaptations au cluster de formation</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>-f<span class="w"> </span>charts/padel365/values-prod.yaml<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span>--set<span class="w"> </span>web.service.nodePort<span class="o">=</span><span class="m">30366</span><span class="w"> </span>--set<span class="w"> </span>ingress.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span>--set<span class="w"> </span>api.metrics.serviceMonitor.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--set<span class="w"> </span>api.metrics.prometheusRule.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>6m
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Les Deployments de dev</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Les Deployments de prod : comparez</span>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-prod
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Ce que la production change</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cat<span class="w"> </span>charts/padel365/values-prod.yaml
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Namespace, accès au registre, mot de passe de la base (hors de Git)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-prod
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Tire un mot de passe au hasard</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">18</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Le range dans un Secret (remplacez &lt;mot-de-passe&gt; par celui affiché)</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>padel365-db-prod<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span>&lt;mot-de-passe&gt;
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Installation : vos valeurs, puis celles de prod, puis les adaptations au cluster de formation</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>-f<span class="w"> </span>charts/padel365/values-prod.yaml<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--set<span class="w"> </span>web.service.nodePort<span class="o">=</span><span class="m">30366</span><span class="w"> </span>--set<span class="w"> </span>ingress.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--set<span class="w"> </span>api.metrics.serviceMonitor.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--set<span class="w"> </span>api.metrics.prometheusRule.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>6m
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Les Deployments de dev</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Les Deployments de prod : comparez</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-prod
 </span></code></pre></div>
 <p>Les deux <code>--set api.metrics…</code> désactivent la supervision : le cluster de formation n'a pas Prometheus.</p>
 <div class="admonition question">
@@ -1614,15 +1608,15 @@
 </div>
 <p><strong>À faire :</strong> dans <code>padel365-dev</code>, ajoutez au pod web un conteneur <code>sonde</code> qui interroge <code>localhost:8080/healthz</code> toutes les 5 secondes, puis lisez ses journaux.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Ajoute un second conteneur à la liste des conteneurs du pod web</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>deploy<span class="w"> </span>padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--type<span class="o">=</span>json<span class="w"> </span>-p<span class="w"> </span><span class="s1">'[{"op": "add", "path": "/spec/template/spec/containers/-", "value": {</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="s1">  "name": "sonde", "image": "curlimages/curl:8.11.1", "securityContext": {"runAsUser": 65534},</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="s1">  "command": ["sh", "-c", "while true; do curl -s -o /dev/null -w \"healthz %{http_code}\\n\" localhost:8080/healthz; sleep 5; done"]}}]'</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># READY affiche maintenant 2/2</span>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-web
-</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Journaux du conteneur sonde (-c choisit le conteneur)</span>
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-c<span class="w"> </span>sonde<span class="w"> </span>--tail<span class="o">=</span><span class="m">5</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Le conteneur à ajouter : lisez-le</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cat<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/sonde.yaml
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Ajoute ce second conteneur au pod web</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>deploy<span class="w"> </span>padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--patch-file<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/sonde.yaml
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># READY affiche maintenant 2/2</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-web
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Journaux du conteneur sonde (-c choisit le conteneur)</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-c<span class="w"> </span>sonde<span class="w"> </span>--tail<span class="o">=</span><span class="m">5</span>
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1633,12 +1627,12 @@
 </div>
 <p><strong>À faire :</strong> ce sidecar a été ajouté à la main, hors du chart. Mettez à jour la release (frontend en 1.4.1), puis regardez si le sidecar existe toujours, et si Helm le connaît.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Mise à jour de la release : seul le tag du frontend change</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--set<span class="w"> </span>web.image.tag<span class="o">=</span><span class="m">1</span>.4.1<span class="w"> </span>--wait
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Conteneurs du pod web, vus par le cluster</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.template.spec.containers[*].name}'</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Conteneur « sonde » dans ce que Helm a déployé : 0 = Helm ne le connaît pas</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>helm<span class="w"> </span>get<span class="w"> </span>manifest<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"name: sonde"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Mise à jour de la release : seul le tag du frontend change</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>--set<span class="w"> </span>web.image.tag<span class="o">=</span><span class="m">1</span>.4.1<span class="w"> </span>--wait
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Le pod web, vu par le cluster : READY 2/2 = deux conteneurs, dont la sonde</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Ce que Helm a déployé : aucune ligne = Helm ne connaît pas la sonde</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>helm<span class="w"> </span>get<span class="w"> </span>manifest<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>sonde
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1649,12 +1643,12 @@
 </div>
 <p><strong>À faire :</strong> libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Désinstalle la release de prod</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Désinstalle la release de dev</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Supprime ensuite les namespaces (et leurs volumes)</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-prod<span class="w"> </span>padel365-dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Désinstalle la release de prod</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Désinstalle la release de dev</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Supprime ensuite les namespaces (et leurs volumes)</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365-prod<span class="w"> </span>padel365-dev
 </span></code></pre></div>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>

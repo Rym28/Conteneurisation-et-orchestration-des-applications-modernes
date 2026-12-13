@@ -1498,18 +1498,22 @@
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>bootstrap
 </span></code></pre></div>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span><span class="s2">"</span><span class="nv">$GITLAB_URL</span><span class="s2">/padel365/padel365.git"</span><span class="w"> </span>~/padel365
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Se place dans le dépôt</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/padel365
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Récupère les branches à jour</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>git<span class="w"> </span>fetch<span class="w"> </span>origin
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Bascule sur la branche de départ de l'atelier</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>git<span class="w"> </span>switch<span class="w"> </span>pratique-3.1-depart
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Liste le dossier de l'API (fichiers cachés compris)</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ls<span class="w"> </span>-a<span class="w"> </span>api
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Prépare le terminal pour cet atelier (Padel365 à jour, sur la branche de départ)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>atelier<span class="w"> </span><span class="m">03</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Liste le dossier de l'API (fichiers cachés compris)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ls<span class="w"> </span>-a<span class="w"> </span>api
 </span></code></pre></div>
 <p>Le dossier <code>api</code> ne contient que <code>Dockerfile.simple</code>, <code>pom.xml</code> et <code>src</code> : le Dockerfile multi-stage reste à écrire.</p>
+<details class="info">
+<summary><strong>Que fait la commande <code>atelier 03</code> ?</strong></summary>
+<p>Elle rend l'atelier <strong>indépendant des précédents</strong> : vous pouvez le commencer même si vous n'avez pas fait les autres.</p>
+<ol>
+<li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
+<li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver).</li>
+<li>Elle place le dépôt sur la branche de départ <code>pratique-3.1-depart</code>, à jour.</li>
+</ol>
+<p>Elle vous laisse dans <code>~/padel365</code>. Pour repartir de zéro, relancez-la.</p>
+</details>
 <hr />
 <h2 id="exercice-1-ouvrir-le-capot-de-docker">Exercice 1 : Ouvrir le capot de Docker<a class="headerlink" href="#exercice-1-ouvrir-le-capot-de-docker" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1528,7 +1532,7 @@
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Lance un conteneur Nginx qui attend</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>capot<span class="w"> </span>nginx:1.27-alpine
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ps<span class="w"> </span>-ef<span class="w"> </span>--forest<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B1<span class="w"> </span>-A2<span class="w"> </span><span class="s2">"containerd-shim"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>grep<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-8
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ps<span class="w"> </span>-ef<span class="w"> </span>--forest<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span>containerd-shim
 </span></code></pre></div>
 <p><strong>À faire :</strong> redémarrez le démon Docker et vérifiez si le conteneur tourne encore.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
@@ -1624,10 +1628,10 @@
 </ol>
 </div>
 <h3 id="etape-3-ecrire-le-dockerfile-multi-stage">Étape 3 : Écrire le Dockerfile multi-stage<a class="headerlink" href="#etape-3-ecrire-le-dockerfile-multi-stage" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> créez <code>api/.dockerignore</code> (<code>micro api/.dockerignore</code>). Il exclut du contexte de construction : le dossier <code>target</code>, les métadonnées Git (<code>.git</code>), le fichier de secrets <code>.env</code> et tous les Dockerfile du dossier.</p>
+<p><strong>À faire :</strong> ouvrez <code>api/.dockerignore</code>, fourni avec la branche (<code>micro api/.dockerignore</code>, puis <code>Ctrl+Q</code>). Retrouvez les lignes qui excluent du contexte de construction : le dossier <code>target</code>, les métadonnées Git (<code>.git</code>), le fichier de secrets <code>.env</code>, et tous les Dockerfile du dossier.</p>
 <details class="tip">
 <summary><strong>Indice : les motifs</strong></summary>
-<p>Un motif par ligne, comme dans un <code>.gitignore</code> : un nom (<code>.env</code>), un dossier, ou un joker <code>*</code> (<code>Dockerfile*</code>).</p>
+<p>Un motif par ligne, comme dans un <code>.gitignore</code> : un nom (<code>.env</code>), un dossier, ou un joker <code>*</code> (<code>Dockerfile*</code>). Les lignes <code>.idea</code>, <code>*.iml</code> et <code>.vscode</code> écartent les fichiers des éditeurs.</p>
 </details>
 <p><strong>À faire :</strong> créez <code>api/Dockerfile</code> (<code>micro api/Dockerfile</code>), collez-y le squelette ci-dessous, puis remplacez chaque <code>???</code> et chaque ligne <code># À ÉCRIRE</code> par <strong>une instruction</strong> Docker.</p>
 <div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># --- Étape 1 : construction (la cuisine : Maven + JDK) ---</span>
@@ -1732,10 +1736,10 @@
 </div>
 <p><strong>À faire :</strong> modifiez une ligne de code Java sans toucher au <code>pom.xml</code>, puis reconstruisez en affichant le détail des étapes.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Modifie un commentaire du code Java (le pom.xml ne change pas)</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s|quelle version tourne|quelle version de Padel365 tourne|'</span><span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit en affichant chaque étape, et ne garde que les lignes utiles</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>--progress<span class="o">=</span>plain<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"CACHED|^#[0-9]+ \[build"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1793,11 +1797,11 @@
 <details class="tip">
 <summary><strong>Pour aller plus loin : analyser les vulnérabilités de l'image</strong></summary>
 <p>Trivy, installé sur <code>bootstrap</code>, compare les paquets d'une image à une base de vulnérabilités connues (CVE).</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Vulnérabilités hautes et critiques de chaque image (la première exécution télécharge la base)</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>padel365/api:simple<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
-<p>Comparez : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.</p>
+<p>Comparez la colonne <code>Vulnerabilities</code> : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.</p>
 </details>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>

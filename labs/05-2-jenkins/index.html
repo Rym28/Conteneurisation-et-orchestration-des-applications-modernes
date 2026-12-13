@@ -1722,7 +1722,7 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 <ul>
 <li><strong>Quand ?</strong> Atelier facultatif : pour les groupes en avance ou après la formation, <strong>seulement si le formateur a annoncé que Jenkins est en service</strong> sur l'usine : pour MG918, il est arrêté par défaut.</li>
-<li><strong>Prérequis :</strong> la <a href="../05-1-gitlab-ci/">partie 1</a> : vous y avez écrit le même pipeline pour GitLab CI.</li>
+<li><strong>Conseillé, pas obligatoire :</strong> la <a href="../05-1-gitlab-ci/">partie 1</a>, où l'on écrit le même pipeline pour GitLab CI.</li>
 <li><strong>Environnement :</strong> celui de l'<a href="../00-installation-cluster-cloudshell/">Atelier 00</a> : AWS CloudShell, puis <code>ssh bootstrap</code>. Vous modifiez le code dans le <strong>Terminal <code>bootstrap</code></strong> et suivez le pipeline dans votre <strong>navigateur</strong>.</li>
 <li><strong>Fournis par le formateur :</strong> votre identifiant et votre mot de passe Jenkins (adresse : <code>echo $JENKINS_URL</code>), votre identifiant GitLab.</li>
 <li><strong>Créé à l'Atelier 00 :</strong> votre jeton d'accès GitLab (exercice 1, étape 4).</li>
@@ -1845,20 +1845,26 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Ouvre un terminal sur bootstrap</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>bootstrap
 </span></code></pre></div>
-<p><strong>À faire :</strong> clonez Padel365, placez-vous sur la branche de départ, puis créez votre branche personnelle.</p>
+<p><strong>À faire :</strong> préparez l'atelier, puis créez votre branche personnelle.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Clone le dépôt de l'usine dans ~/padel365-ci</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span><span class="s2">"</span><span class="nv">$GITLAB_URL</span><span class="s2">/padel365/padel365.git"</span><span class="w"> </span>~/padel365-ci
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Se place dans le dépôt</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/padel365-ci
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Bascule sur la branche de départ de l'atelier</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>git<span class="w"> </span>switch<span class="w"> </span>pratique-5.1-depart
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Crée votre branche personnelle et s'y place</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/ci-&lt;prenom&gt;
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Liste les fichiers : aucun Jenkinsfile</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ls
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Prépare le terminal pour cet atelier (Padel365 à jour, sur la branche de départ)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>atelier<span class="w"> </span><span class="m">05</span>-2
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Crée votre branche personnelle et s'y place</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/ci-&lt;prenom&gt;
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Liste les fichiers : aucun Jenkinsfile</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ls
 </span></code></pre></div>
 <p>Git ne demande plus rien si vous avez enregistré vos identifiants (Atelier 01) ; sinon, saisissez votre identifiant GitLab, puis votre <strong>jeton d'accès</strong> comme mot de passe. Le dépôt n'a pas de <code>Jenkinsfile</code> : c'est vous qui allez l'écrire.</p>
+<details class="info">
+<summary><strong>Que fait la commande <code>atelier 05-2</code> ?</strong></summary>
+<p>Elle rend l'atelier <strong>indépendant des précédents</strong> : vous pouvez le commencer même si vous n'avez pas fait les autres.</p>
+<ol>
+<li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
+<li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver).</li>
+<li>Elle place le dépôt sur la branche de départ <code>pratique-5.1-depart</code>, à jour.</li>
+</ol>
+<p>Elle vous laisse dans <code>~/padel365</code>. Pour repartir de zéro, relancez-la.</p>
+</details>
 <hr />
 <h2 id="exercice-1-un-premier-pipeline">Exercice 1 : Un premier pipeline<a class="headerlink" href="#exercice-1-un-premier-pipeline" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1870,7 +1876,7 @@
 </div>
 <h3 id="etape-1-ecrire-le-pipeline-minimal">Étape 1 : Écrire le pipeline minimal<a class="headerlink" href="#etape-1-ecrire-le-pipeline-minimal" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le fichier <code>Jenkinsfile</code> à la racine du dépôt et recopiez-y le pipeline ci-dessous.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Crée et ouvre le fichier Jenkinsfile</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>micro<span class="w"> </span>Jenkinsfile
 </span></code></pre></div>
@@ -1915,7 +1921,7 @@
 </table>
 <h3 id="etape-2-pousser-et-observer">Étape 2 : Pousser et observer<a class="headerlink" href="#etape-2-pousser-et-observer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> commitez le <code>Jenkinsfile</code> et poussez votre branche sur GitLab.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Ajoute le Jenkinsfile à la zone de préparation</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>git<span class="w"> </span>add<span class="w"> </span>Jenkinsfile
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Crée le commit</span>
@@ -2048,7 +2054,7 @@
 </table>
 <p><strong>En résumé :</strong> <code>Build</code> vérifie que l'API compile, <code>Tests</code> vérifie qu'elle fonctionne, et Jenkins garde le résultat des tests, qu'ils passent ou non.</p>
 <p><strong>À faire :</strong> commitez et poussez le <code>Jenkinsfile</code> enrichi.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Commite le fichier modifié</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"ci: build et tests"</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Pousse : le webhook relance le pipeline</span>
@@ -2166,7 +2172,7 @@
 <p>Le mot de passe du registre n'est jamais écrit dans le <code>Jenkinsfile</code> : il reste dans Jenkins, qui le remplace par <code>****</code> dans le journal.</p>
 <p><strong>Où est rangé le credential <code>registry</code> ?</strong> Dans Jenkins, créé par le formateur : voir « Avant de commencer », points 1 et 2.</p>
 <p><strong>À faire :</strong> commitez et poussez le pipeline complet.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Commite le Jenkinsfile complet</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"ci: image et publication"</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Pousse : le pipeline construit et publie l'image</span>
@@ -2182,7 +2188,7 @@
 <li>Dans le <code>Jenkinsfile</code>, la même adresse s'appelle <code>$REGISTRY_HOST</code> : c'est Jenkins qui la fournit (« Avant de commencer », point 8). Votre terminal ne connaît pas les variables de Jenkins, et Jenkins ne connaît pas celles de votre terminal : chacun a la sienne, avec la même valeur.</li>
 </ul>
 </div>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365-ci</code></strong></p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab + jeton)</span>
 </span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
 </span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Télécharge votre image depuis le registre</span>
