@@ -11,7 +11,7 @@
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Quand ?** Atelier facultatif : pour les groupes en avance ou après la formation, **seulement si le formateur a annoncé que Jenkins est en service** sur l'usine : pour MG918, il est arrêté par défaut.
-* **Prérequis :** la [partie 1](../1-GitLab-CI/README.md) : vous y avez écrit le même pipeline pour GitLab CI.
+* **Conseillé, pas obligatoire :** la [partie 1](../1-GitLab-CI/README.md), où l'on écrit le même pipeline pour GitLab CI.
 * **Environnement :** celui de l'[Atelier 00](../../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
 * **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant GitLab.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (exercice 1, étape 4).
@@ -150,17 +150,13 @@ Voici comment le formateur a créé le webhook, étape par étape :
 ssh bootstrap
 ```
 
-**À faire :** clonez Padel365, placez-vous sur la branche de départ, puis créez votre branche personnelle.
+**À faire :** préparez l'atelier, puis créez votre branche personnelle.
 
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Clone le dépôt de l'usine dans ~/padel365-ci
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365-ci
-# Se place dans le dépôt
-cd ~/padel365-ci
-# Bascule sur la branche de départ de l'atelier
-git switch pratique-5.1-depart
+# Prépare le terminal pour cet atelier (Padel365 à jour, sur la branche de départ)
+atelier 05-2
 # Crée votre branche personnelle et s'y place
 git switch -c feature/ci-<prenom>
 # Liste les fichiers : aucun Jenkinsfile
@@ -168,6 +164,19 @@ ls
 ```
 
 Git ne demande plus rien si vous avez enregistré vos identifiants (Atelier 01) ; sinon, saisissez votre identifiant GitLab, puis votre **jeton d'accès** comme mot de passe. Le dépôt n'a pas de `Jenkinsfile` : c'est vous qui allez l'écrire.
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 05-2</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `pratique-5.1-depart`, à jour.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 ---
 
@@ -185,7 +194,7 @@ Git ne demande plus rien si vous avez enregistré vos identifiants (Atelier 01) 
 
 **À faire :** créez le fichier `Jenkinsfile` à la racine du dépôt et recopiez-y le pipeline ci-dessous.
 
-**Terminal `bootstrap`, dossier `~/padel365-ci`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Crée et ouvre le fichier Jenkinsfile
@@ -218,7 +227,7 @@ pipeline {
 
 **À faire :** commitez le `Jenkinsfile` et poussez votre branche sur GitLab.
 
-**Terminal `bootstrap`, dossier `~/padel365-ci`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Ajoute le Jenkinsfile à la zone de préparation
@@ -338,7 +347,7 @@ Votre rôle de DevOps n'est pas d'écrire ces tests : c'est de les **faire tourn
 
 **À faire :** commitez et poussez le `Jenkinsfile` enrichi.
 
-**Terminal `bootstrap`, dossier `~/padel365-ci`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Commite le fichier modifié
@@ -457,7 +466,7 @@ Le mot de passe du registre n'est jamais écrit dans le `Jenkinsfile` : il reste
 
 **À faire :** commitez et poussez le pipeline complet.
 
-**Terminal `bootstrap`, dossier `~/padel365-ci`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Commite le Jenkinsfile complet
@@ -480,7 +489,7 @@ Vous changez de machine : jusqu'ici, c'est **Jenkins** qui travaillait ; mainten
 
 </div>
 
-**Terminal `bootstrap`, dossier `~/padel365-ci`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Se connecte au registre de l'usine (identifiant GitLab + jeton)

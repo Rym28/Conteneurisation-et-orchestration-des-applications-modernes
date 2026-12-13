@@ -1,0 +1,7 @@
+# Atelier 07 : passe le Service padel365-web en NodePort, port 30088 ouvert sur tous les nœuds
+# kubectl patch svc padel365-web --patch-file ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
+spec:
+  type: NodePort
+  ports:
+    - port: 80              # le port du Service (inchangé)
+      nodePort: 30088       # le port ouvert sur chaque nœud

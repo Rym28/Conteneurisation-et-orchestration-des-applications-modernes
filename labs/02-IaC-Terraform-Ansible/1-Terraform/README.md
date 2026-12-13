@@ -62,17 +62,24 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-# Se place dans le dépôt
-cd ~/padel365
-# Récupère les branches à jour
-git fetch origin
-# Se place sur la branche de départ de l'atelier
-git switch pratique-iac-depart
+# Prépare le terminal pour cet atelier (Padel365 à jour, sur la branche de départ)
+atelier 02-1
 # Les deux dossiers de l'atelier
 ls terraform ansible
 ```
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 02-1</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `pratique-iac-depart`, à jour.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
@@ -82,12 +89,14 @@ Vérifiez d'abord qu'aucune machine d'un essai précédent ne tourne encore.
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Machines Padel365 encore présentes (aucune ligne = aucune)
-aws ec2 describe-instances --filters Name=tag:projet,Values=padel365 Name=instance-state-name,Values=running,stopped --query "Reservations[].Instances[].Tags[?Key=='Name']|[].Value" --output text
+# Se place dans le dossier Terraform
+cd ~/padel365/terraform
+# Ce que Terraform a créé et gère encore (aucune ligne = aucune machine)
+terraform state list
 ```
 
-* **Des machines apparaissent :** détruisez-les d'abord (dernier exercice de la [partie 2](../2-Ansible/README.md)).
-* **Aucune machine :** effacez l'état, sa sauvegarde et le plan de l'essai précédent, puis reprenez l'exercice 1 :
+* **Des lignes apparaissent :** détruisez-les d'abord (dernier exercice de la [partie 2](../2-Ansible/README.md)).
+* **Aucune ligne :** effacez l'état, sa sauvegarde et le plan de l'essai précédent, puis reprenez l'exercice 1 :
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
@@ -291,14 +300,14 @@ nb_nodes = ???
 # Crée une paire de clés dédiée aux machines (sans phrase de passe) : padel365 (privée) et padel365.pub (publique)
 # (si la question « Overwrite (y/n)? » s'affiche, la clé existe déjà : répondez n)
 ssh-keygen -t ed25519 -f ~/.ssh/padel365 -N "" -C "padel365-<prenom>"
-# Clé à déposer sur les machines : la PUBLIQUE (.pub) ; la privée ne quitte jamais bootstrap
-export TF_VAR_cle_ssh_publique="$(cat ~/.ssh/padel365.pub)"
-# Seule adresse autorisée en SSH : l'adresse publique de bootstrap (/32 = une seule adresse)
-export TF_VAR_cidr_admin="$(curl -s https://checkip.amazonaws.com)/32"
-# Vérifie la clé publique
-echo "$TF_VAR_cle_ssh_publique"
-# Vérifie votre adresse IP
-echo "$TF_VAR_cidr_admin"
+# Clé à déposer sur les machines : la PUBLIQUE (.pub), lue dans le fichier ; la privée ne quitte jamais bootstrap
+export TF_VAR_cle_ssh_publique=$(cat ~/.ssh/padel365.pub)
+# Affiche l'adresse publique de bootstrap
+curl https://checkip.amazonaws.com
+# Seule adresse autorisée en SSH : remplacez <ip-affichée> par l'adresse ci-dessus (/32 = une seule adresse)
+export TF_VAR_cidr_admin=<ip-affichée>/32
+# Vérifie les deux valeurs
+env | grep TF_VAR
 ```
 
 *Si vous ouvrez un nouveau terminal, refaites `cd ~/padel365/terraform` et les deux `export`.*
@@ -357,9 +366,8 @@ terraform plan -var-file=formation.tfvars -out=plan.tfplan
 time terraform apply plan.tfplan
 # Affiche la sortie déclarée dans outputs.tf : les adresses publiques des machines
 terraform output ips
-# Nom et centre de coût de vos machines, vus par AWS
-aws ec2 describe-instances --filters Name=tag:projet,Values=padel365 Name=instance-state-name,Values=running \
-  --query "Reservations[].Instances[].{Nom:Tags[?Key=='Name']|[0].Value,CentreCout:Tags[?Key=='centre_cout']|[0].Value}" --output table
+# Le centre de coût de chaque machine, vu par AWS
+aws ec2 describe-tags --filters Name=key,Values=centre_cout Name=resource-type,Values=instance --output table
 # Le début du fichier d'état, créé par apply
 head -c 400 terraform.tfstate
 ```
@@ -426,14 +434,15 @@ terraform plan -var-file=formation.tfvars -var nb_nodes=3
 
 **Le but :** voir que Terraform remarque une modification faite à la main, et la répare.
 
-Un collègue « dépanne » la recette en changeant à la main l'étiquette d'une machine. La première commande joue ce collègue : inutile de la comprendre en détail.
+Un collègue « dépanne » la recette en changeant à la main l'étiquette d'une machine. Les deux premières commandes jouent ce collègue.
 
 **Terminal `bootstrap`, dossier `~/padel365/terraform`**
 
 ```bash
-# Le collègue change à la main le centre de coût de padel365-dev-1 (hors du code)
-ID=$(aws ec2 describe-instances --filters Name=tag:Name,Values=padel365-dev-1 Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].InstanceId" --output text)
-aws ec2 create-tags --resources "$ID" --tags Key=centre_cout,Value=CC-9999
+# Identifiant AWS de la première machine, lu dans l'état de Terraform : id = "i-…"
+terraform state show 'aws_instance.node[0]' | grep -w id
+# Le collègue change à la main son centre de coût (remplacez <id> par l'identifiant i-… affiché)
+aws ec2 create-tags --resources <id> --tags Key=centre_cout,Value=CC-9999
 # Terraform compare le code et la réalité
 terraform plan -var-file=formation.tfvars
 # Terraform remet la valeur du code (répondez yes)

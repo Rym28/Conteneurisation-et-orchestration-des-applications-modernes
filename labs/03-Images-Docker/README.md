@@ -57,19 +57,26 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-# Se place dans le dépôt
-cd ~/padel365
-# Récupère les branches à jour
-git fetch origin
-# Bascule sur la branche de départ de l'atelier
-git switch pratique-3.1-depart
+# Prépare le terminal pour cet atelier (Padel365 à jour, sur la branche de départ)
+atelier 03
 # Liste le dossier de l'API (fichiers cachés compris)
 ls -a api
 ```
 
 Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le Dockerfile multi-stage reste à écrire.
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 03</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `pratique-3.1-depart`, à jour.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 ---
 
@@ -95,7 +102,7 @@ docker info --format 'Runtime : {{.DefaultRuntime}} · Stockage : {{.Driver}} ·
 # Lance un conteneur Nginx qui attend
 docker run -d --name capot nginx:1.27-alpine
 # La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)
-ps -ef --forest | grep -B1 -A2 "containerd-shim" | grep -v grep | head -8
+ps -ef --forest | grep -A2 containerd-shim
 ```
 
 **À faire :** redémarrez le démon Docker et vérifiez si le conteneur tourne encore.
@@ -194,12 +201,12 @@ Le terminal affiche `[1]` et un numéro, puis vous rend la main : c'est normal, 
 
 ### Étape 3 : Écrire le Dockerfile multi-stage
 
-**À faire :** créez `api/.dockerignore` (`micro api/.dockerignore`). Il exclut du contexte de construction : le dossier `target`, les métadonnées Git (`.git`), le fichier de secrets `.env` et tous les Dockerfile du dossier.
+**À faire :** ouvrez `api/.dockerignore`, fourni avec la branche (`micro api/.dockerignore`, puis `Ctrl+Q`). Retrouvez les lignes qui excluent du contexte de construction : le dossier `target`, les métadonnées Git (`.git`), le fichier de secrets `.env`, et tous les Dockerfile du dossier.
 
 <details class="tip" markdown>
 <summary><strong>Indice : les motifs</strong></summary>
 
-Un motif par ligne, comme dans un `.gitignore` : un nom (`.env`), un dossier, ou un joker `*` (`Dockerfile*`).
+Un motif par ligne, comme dans un `.gitignore` : un nom (`.env`), un dossier, ou un joker `*` (`Dockerfile*`). Les lignes `.idea`, `*.iml` et `.vscode` écartent les fichiers des éditeurs.
 
 </details>
 
@@ -311,10 +318,10 @@ uid=10001(app) gid=10001(app) groups=10001(app)
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Modifie un commentaire du code Java (le pom.xml ne change pas)
-sed -i 's|quelle version tourne|quelle version de Padel365 tourne|' api/src/main/java/fr/padel365/version/VersionController.java
-# Reconstruit en affichant chaque étape, et ne garde que les lignes utiles
-time docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E "CACHED|^#[0-9]+ \[build"
+# Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)
+micro api/src/main/java/fr/padel365/version/VersionController.java
+# Reconstruit l'image : repérez les étapes marquées CACHED
+time docker build -t padel365/api:dev api
 ```
 
 <details class="example" markdown>
@@ -397,12 +404,12 @@ docker push $REGISTRE/padel365/padel365/api:<prenom>
 Trivy, installé sur `bootstrap`, compare les paquets d'une image à une base de vulnérabilités connues (CVE).
 
 ```bash
-# Vulnérabilités hautes et critiques de chaque image (la première exécution télécharge la base)
-trivy image --severity HIGH,CRITICAL --quiet padel365/api:simple | tail -5
-trivy image --severity HIGH,CRITICAL --quiet padel365/api:dev | tail -5
+# Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)
+trivy image --severity HIGH,CRITICAL --quiet --pkg-types os --table-mode summary padel365/api:simple
+trivy image --severity HIGH,CRITICAL --quiet --pkg-types os --table-mode summary padel365/api:dev
 ```
 
-Comparez : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.
+Comparez la colonne `Vulnerabilities` : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.
 
 </details>
 

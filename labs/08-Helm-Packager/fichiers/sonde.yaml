@@ -1,0 +1,13 @@
+# Atelier 08 : ajoute au pod web un conteneur « sonde » (sidecar) qui interroge nginx par localhost
+# kubectl patch deploy padel365-web -n padel365-dev --patch-file ~/labs/08-Helm-Packager/fichiers/sonde.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: sonde                       # un deuxième conteneur dans le même pod
+          image: curlimages/curl:8.11.1
+          securityContext: { runAsUser: 65534 }
+          command:                          # toutes les 5 s : code HTTP de /healthz de nginx
+            - sh
+            - -c
+            - while true; do curl -s -o /dev/null -w "healthz %{http_code}\n" localhost:8080/healthz; sleep 5; done

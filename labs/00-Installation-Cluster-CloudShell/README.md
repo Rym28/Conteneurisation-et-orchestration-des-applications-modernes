@@ -335,6 +335,25 @@ Puis, dans `micro`, supprimez le texte mal collé (`Ctrl+A` puis `Suppr`) et col
 
 ---
 
+## Annexe : la commande `atelier`, pour commencer n'importe quel atelier
+
+Chaque atelier commence par une seule commande, `atelier <numéro>` (par exemple `atelier 07`), tapée dans le terminal `bootstrap`. Elle prépare tout ce que l'atelier suppose déjà en place : Padel365 cloné et à jour, sur la bonne branche, et, si besoin, les machines de l'Atelier 02 ou l'application déployée dans le cluster. Vous pouvez donc faire les ateliers **dans n'importe quel ordre**, ou en reprendre un après une absence.
+
+Vos modifications en cours ne sont jamais perdues : la commande les range (`git stash list` pour les voir, `git stash pop` pour les reprendre).
+
+**Si `atelier` est introuvable (`command not found`)**, votre environnement a été créé avant cette commande :
+
+**Terminal `bootstrap`**
+
+```bash
+# Met à jour la copie du dépôt de la formation
+git -C ~/formation pull
+# Recharge la configuration du terminal
+source ~/.bashrc
+```
+
+---
+
 ## À retenir
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.

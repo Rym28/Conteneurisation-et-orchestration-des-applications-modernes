@@ -1,0 +1,8 @@
+# Atelier 08 : valeurs communes à tous les environnements de la formation
+# Remplacez les ??? (micro ~/valeurs-formation.yaml)
+imagePullSecrets: [{ name: ??? }]                      # le secret d'accès au registre
+api:
+  image: { repo: ???/padel365/padel365/??? }            # le registre (echo $REGISTRE), puis l'image de l'API
+web:
+  image: { repo: ???/padel365/padel365/??? }            # le registre, puis l'image du frontend
+  service: { type: ???, nodePort: ??? }                 # type de Service ouvert sur les nœuds, port 30365

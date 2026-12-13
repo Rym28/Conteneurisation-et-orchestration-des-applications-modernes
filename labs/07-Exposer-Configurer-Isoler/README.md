@@ -11,7 +11,7 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Atelier 06 terminé :** Padel365 tourne dans le namespace `padel365` (`kubectl get pods -n padel365` : trois pods `Running`).
+* **Atelier 06 :** pas obligatoire. Si Padel365 ne tourne pas dans le namespace `padel365`, `atelier 07` le déploie (étape 0).
 * **Réseau des pods :** Calico, qui **applique** les NetworkPolicies (tous les plugins réseau ne le font pas).
 * **Navigateur :** les NodePorts `30000-32767` du cluster sont ouverts sur Internet (sinon, [Annexe de l'Atelier 00](../00-Installation-Cluster-CloudShell/README.md#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur)).
 * Deux terminaux `bootstrap`, comme à l'Atelier 06.
@@ -49,20 +49,16 @@ Navigateur ──► :30080 (NodePort) ──► Traefik ──► Gateway « pa
 
 ## Étape 0 : Préparer le terminal `bootstrap`
 
-**À faire :** vérifiez que Padel365 tourne, puis calculez le nom de domaine de votre application à partir de l'adresse publique de `k8s-control`.
+**À faire :** préparez l'atelier : Padel365 doit tourner, et votre application reçoit un nom de domaine construit à partir de l'adresse publique de `k8s-control`.
 
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Namespace par défaut et pods de Padel365
-kubectl config set-context --current --namespace=padel365
+# Prépare le terminal pour cet atelier (Padel365 1.4.1 déployé si besoin : 3 minutes)
+atelier 07
+# Les pods de Padel365 : trois Running
 kubectl get pods
-# Adresse publique de k8s-control, lue dans la configuration de kubectl
-IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
-# Nom de domaine de l'application : sslip.io renvoie l'adresse écrite dans le nom
-HOTE="padel365.${IP_CTRL//./-}.sslip.io"
-echo "export HOTE=$HOTE" >> ~/.bashrc
-# Affiche ce nom
+# Le nom de domaine de votre application (sslip.io renvoie l'adresse écrite dans le nom)
 echo $HOTE
 # Crée le dossier de travail de l'atelier
 mkdir -p ~/atelier07
@@ -70,21 +66,31 @@ mkdir -p ~/atelier07
 cd ~/atelier07
 ```
 
-<details class="warning" markdown>
-<summary><strong>🔄 Repartez de zéro (Atelier 06 non terminé ou namespace supprimé)</strong></summary>
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 07</code> ?</strong></summary>
 
-**Terminal `bootstrap`, dossier `~/atelier07`**
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `main`, à jour.
+4. Si Padel365 ne tourne pas déjà (Atelier 06 non fait), elle le déploie en version 1.4.1 dans le namespace `padel365` : elle vous demande alors votre identifiant GitLab et votre jeton, pour l'accès au registre.
+5. Elle calcule votre nom de domaine `padel365.<ip-de-k8s-control>.sslip.io` et le range dans la variable `HOTE`.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
+
+<details class="warning" markdown>
+<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
+
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Recrée le namespace, l'accès au registre et Padel365 (version 1.4.1)
-kubectl delete namespace padel365 --ignore-not-found --wait=true
-kubectl create namespace padel365
-kubectl config set-context --current --namespace=padel365
-read -rsp "Jeton GitLab : " JETON
-kubectl create secret docker-registry gitlab-registry --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
-kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}'
-sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:1.4.1#" ~/padel365/k8s/*.yaml | kubectl apply -f -
-kubectl rollout status deploy/padel365-api --timeout=5m
+# Supprime le namespace et tout ce qu'il contient
+kubectl delete namespace padel365
+# Redéploie Padel365 1.4.1
+atelier 07
 ```
 
 </details>
@@ -122,13 +128,15 @@ kubectl run dns --rm -it --restart=Never --image=busybox:1.36 -- nslookup padel3
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Change le type du Service et fixe le port ouvert sur les nœuds
-kubectl patch svc padel365-web -p '{"spec": {"type": "NodePort", "ports": [{"port": 80, "targetPort": 8080, "nodePort": 30088}]}}'
+# La modification à appliquer : type NodePort, port 30088 ouvert sur les nœuds
+cat ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
+# Applique cette modification au Service
+kubectl patch svc padel365-web --patch-file ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
 kubectl get svc padel365-web
-# Test depuis bootstrap, par l'adresse de k8s-control
-curl -s -o /dev/null -w "%{http_code}\n" http://$IP_CTRL:30088
-# L'adresse à ouvrir dans votre navigateur (nouveau terminal : relancez d'abord la ligne IP_CTRL de l'étape 0)
-echo "http://$IP_CTRL:30088"
+# Test depuis bootstrap, par l'adresse de k8s-control (la première ligne doit dire 200 OK)
+curl -I http://$HOTE:30088
+# L'adresse à ouvrir dans votre navigateur
+echo http://$HOTE:30088
 ```
 
 ![Padel365 ouverte dans le navigateur sur le NodePort 30088 d'un nœud du cluster](img/atelier07-navigateur-nodeport.png)
@@ -179,39 +187,15 @@ kubectl get gatewayclass
 
 ### Étape 2 : Écrire la Gateway et la route (rôle applicatif)
 
-**À faire :** créez le fichier, puis remplacez les `???` : la GatewayClass créée à l'étape 1 (`kubectl get gatewayclass` affiche son nom), le port d'écoute interne de Traefik (`8000`, et non `30080`, qui est le port ouvert sur les nœuds), et les Services et ports visés par chaque chemin.
+**À faire :** copiez le squelette fourni, puis remplacez les `???` : la GatewayClass créée à l'étape 1 (`kubectl get gatewayclass` affiche son nom), le port d'écoute interne de Traefik (`8000`, et non `30080`, qui est le port ouvert sur les nœuds), votre nom de domaine (`echo $HOTE`, deux fois), et les Services et ports visés par chaque chemin (`kubectl get svc`).
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Crée le squelette ; $HOTE est remplacé par votre nom de domaine à la création
-cat > gateway.yaml <<EOF
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: padel365
-spec:
-  gatewayClassName: ???
-  listeners:
-    - name: http
-      protocol: HTTP
-      port: ???
-      hostname: $HOTE
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: padel365
-spec:
-  parentRefs:
-    - name: padel365
-  hostnames: [$HOTE]
-  rules:
-    - matches: [{ path: { type: PathPrefix, value: /api } }]
-      backendRefs: [{ name: ???, port: ??? }]
-    - matches: [{ path: { type: PathPrefix, value: / } }]
-      backendRefs: [{ name: ???, port: ??? }]
-EOF
+# Votre nom de domaine, à recopier dans le fichier
+echo $HOTE
+# Copie le squelette de la Gateway et de la route
+cp ~/labs/07-Exposer-Configurer-Isoler/fichiers/gateway.yaml .
 # Complète les ???
 micro gateway.yaml
 ```
@@ -225,7 +209,8 @@ micro gateway.yaml
 kubectl apply -f gateway.yaml
 # PROGRAMMED True pour la Gateway ; la route doit être acceptée par la Gateway
 kubectl get gateway,httproute
-kubectl describe httproute padel365 | grep -A3 "Type:"
+# En bas, Conditions : Accepted et ResolvedRefs doivent valoir True
+kubectl describe httproute padel365
 # Test par le nom de domaine
 curl -s http://$HOTE:30080/api/version
 ```
@@ -274,8 +259,8 @@ L'API prévoit ce réglage : `PADEL365_DEMO_LATENCECLASSEMENTMS`, une attente en
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Temps de réponse actuel du classement
-curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:30080/api/classement
+# Temps de réponse actuel du classement : ligne real (-o /dev/null jette la réponse)
+time curl -s -o /dev/null http://$HOTE:30080/api/classement
 # ConfigMap : une clé, une valeur
 kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=2000
 # Ajoute toutes les clés du ConfigMap aux variables d'environnement du conteneur de l'API
@@ -283,13 +268,13 @@ kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
 kubectl rollout status deploy/padel365-api
 ```
 
-**À faire :** mesurez de nouveau le temps de réponse, **cinq fois de suite**. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage.
+**À faire :** mesurez de nouveau le temps de réponse, **cinq fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Cinq mesures de suite : les premières peuvent être lentes, retenez la dernière
-for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:30080/api/classement; done
+# Une mesure : relancez-la cinq fois (↑ puis Entrée), retenez la dernière
+time curl -s -o /dev/null http://$HOTE:30080/api/classement
 ```
 
 ### Étape 2 : Modifier le ConfigMap
@@ -299,10 +284,10 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Régénère le ConfigMap et l'applique par-dessus l'existant
-kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=500 --dry-run=client -o yaml | kubectl apply -f -
-# Mesure tout de suite, sans redémarrer l'API
-for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:30080/api/classement; done
+# Ouvre le ConfigMap dans micro : remplacez 2000 par 500, puis Ctrl+S et Ctrl+Q
+kubectl edit configmap padel365-api-config
+# Mesure tout de suite, sans redémarrer l'API (cinq fois, retenez la dernière)
+time curl -s -o /dev/null http://$HOTE:30080/api/classement
 ```
 
 **À faire :** redémarrez l'API, puis mesurez encore.
@@ -314,8 +299,8 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:
 kubectl rollout restart deploy/padel365-api
 # Attend la fin du redémarrage
 kubectl rollout status deploy/padel365-api
-# Mesure après le redémarrage (retenez la dernière)
-for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:30080/api/classement; done
+# Mesure après le redémarrage (cinq fois, retenez la dernière)
+time curl -s -o /dev/null http://$HOTE:30080/api/classement
 ```
 
 <details class="tip" markdown>
@@ -333,19 +318,19 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:
 
 </div>
 
-**À faire :** remettez la latence à `0` (ConfigMap, puis redémarrage).
+**À faire :** remettez la latence à `0` (`kubectl edit configmap …`, puis redémarrage).
 
 ### Étape 3 : Ce que vaut un Secret
 
-**À faire :** affichez le Secret de la base, puis décodez son mot de passe.
+**À faire :** affichez le Secret de la base, copiez la valeur du champ `password`, puis décodez-la.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
 # Le Secret tel que le stocke le cluster
 kubectl get secret padel365-db -o yaml
-# Décode le champ password
-kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d
+# Décode le mot de passe (remplacez <valeur> par la valeur copiée)
+echo <valeur> | base64 -d
 ```
 
 <div class="admonition question" markdown>
@@ -381,29 +366,16 @@ kubectl run intrus --rm -it --restart=Never --image=postgres:17-alpine -- pg_isr
 
 ### Étape 2 : Écrire la règle
 
-**À faire :** créez la NetworkPolicy, remplacez les `???` (les pods protégés, les pods autorisés, le port de PostgreSQL), puis appliquez-la.
+**À faire :** copiez le squelette de la NetworkPolicy, remplacez les `???` (les pods protégés, les pods autorisés, le port de PostgreSQL), puis appliquez-la.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Squelette : seuls les pods de l'API entrent dans les pods de la base
-cat > netpol-db.yaml <<'EOF'
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: db-acces-api-seulement
-spec:
-  podSelector:
-    matchLabels: { app: ??? }
-  policyTypes: [Ingress]
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels: { app: ??? }
-      ports:
-        - { protocol: TCP, port: ??? }
-EOF
+# Copie le squelette : seuls les pods de l'API entrent dans les pods de la base
+cp ~/labs/07-Exposer-Configurer-Isoler/fichiers/netpol-db.yaml .
+# Complète les ???
 micro netpol-db.yaml
+# Envoie la règle au cluster
 kubectl apply -f netpol-db.yaml
 ```
 
@@ -420,7 +392,7 @@ kubectl apply -f netpol-db.yaml
 <details class="tip" markdown>
 <summary><strong>Indice : les deux tests</strong></summary>
 
-La commande `kubectl run intrus …` de l'étape 1 (réponse attendue : `no response`), puis `curl -s http://$HOTE:30080/api/classement | head -c 200`.
+La commande `kubectl run intrus …` de l'étape 1 (réponse attendue : `no response`), puis `curl -s http://$HOTE:30080/api/classement`.
 
 </details>
 

@@ -98,6 +98,7 @@ flowchart LR
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Les fichiers à compléter contiennent des `???` : vous écrivez la solution, vous ne la copiez pas.
+* Chaque atelier est **indépendant** : il commence par la commande `atelier <numéro>`, qui prépare tout ce dont il a besoin, même si vous n'avez pas fait les précédents.
 
 ---
 

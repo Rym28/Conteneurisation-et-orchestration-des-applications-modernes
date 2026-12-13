@@ -1,0 +1,137 @@
+# ==============================================================================
+# MG918 : commande « atelier » (chargée par usine.env, donc par ~/.bashrc)
+#
+#   atelier 04      prépare le terminal pour l'Atelier 04, quel que soit le point de départ
+#
+# Chaque atelier devient indépendant : la commande met à jour le dépôt de la formation,
+# clone Padel365 si besoin, range les modifications en cours (git stash), place le dépôt
+# sur la branche de départ de l'atelier et recrée ce que l'atelier suppose déjà là
+# (machines de la partie 1 pour l'Atelier 02-2, Padel365 déployé pour l'Atelier 07,
+# cluster libre pour les Ateliers 06 et 08). Elle se termine dans ~/padel365.
+# C'est une fonction (et non un script) : elle peut définir HOTE et changer de dossier.
+# ==============================================================================
+
+atelier() {
+  local n="${1:-}" branche=""
+  case "$n" in
+    02|2|02-1|2-1) n=02-1; branche=pratique-iac-depart ;;
+    02-2|2-2)      n=02-2; branche=pratique-ansible-depart ;;
+    03|3)          n=03;   branche=pratique-3.1-depart ;;
+    04|4)          n=04;   branche=pratique-3.1-depart ;;
+    05|5|05-1|5-1) n=05-1; branche=main ;;
+    05-2|5-2)      n=05-2; branche=pratique-5.1-depart ;;
+    06|6)          n=06;   branche=main ;;
+    07|7)          n=07;   branche=main ;;
+    08|8)          n=08;   branche=main ;;
+    *) echo "Usage : atelier <numéro>   (02-1, 02-2, 03, 04, 05-1, 05-2, 06, 07, 08)"; return 1 ;;
+  esac
+  [ -n "${GITLAB_URL:-}" ] || { echo "GITLAB_URL est vide : fermez puis rouvrez le terminal bootstrap (Atelier 00)."; return 1; }
+
+  echo "==> Atelier $n : préparation"
+  # 1. Dépôt de la formation à jour (énoncés, scripts, cette commande)
+  git -C ~/formation pull -q --ff-only 2>/dev/null && . ~/formation/labs/00-Installation-Cluster-CloudShell/scripts/atelier.bash
+
+  # 2. Padel365 cloné (Git demande votre identifiant GitLab, puis votre jeton comme mot de passe)
+  if [ ! -d ~/padel365/.git ]; then
+    git clone -q "$GITLAB_URL/padel365/padel365.git" ~/padel365 || { echo "Clonage impossible : vérifiez votre identifiant et votre jeton."; return 1; }
+  fi
+  cd ~/padel365 || return 1
+  git fetch -q origin --prune || { echo "git fetch impossible : vérifiez votre jeton."; return 1; }
+
+  # 02-2 : machines de la partie 1 présentes et dépôt encore sur sa branche : on garde tout tel quel
+  if [ "$n" = 02-2 ] && _atelier_machines_existent && [ -f terraform/main.tf ] \
+     && case "$(git branch --show-current)" in pratique-iac-depart|pratique-ansible-depart) true ;; *) false ;; esac; then
+    echo "    Machines de la partie 1 trouvées : dépôt laissé tel quel (branche $(git branch --show-current))."
+  else
+    # 3. Modifications en cours rangées, jamais perdues (git stash list, puis git stash pop).
+    #    Jamais les fichiers locaux de Terraform : l'état (*.tfstate) doit rester en place,
+    #    sinon Terraform perd la trace des machines de l'Atelier 02 (et .terraform/ pèse 700 Mo).
+    local garder=(':(exclude,glob)**/*.tfstate' ':(exclude,glob)**/*.tfstate.*' ':(exclude,glob)**/*.tfplan' \
+                  ':(exclude,glob)**/.terraform/**' ':(exclude,glob)**/.terraform.lock.hcl')
+    if [ -n "$(git status --porcelain -- . "${garder[@]}")" ]; then
+      git stash push -q -u -m "avant atelier $n" -- . "${garder[@]}" && echo "    Vos modifications en cours sont rangées : git stash list"
+    fi
+    # 4. Branche de départ, alignée sur GitLab
+    git switch -q "$branche" 2>/dev/null || git switch -q -c "$branche" "origin/$branche" || return 1
+    git merge -q --ff-only "origin/$branche" 2>/dev/null || echo "    La branche $branche contient vos propres commits : elle n'est pas réalignée."
+    echo "    Branche : $branche"
+  fi
+
+  # 5. Ce que l'atelier suppose déjà en place
+  case "$n" in
+    04)
+      git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)." ;;
+    02-2) _atelier_machines || return 1 ;;
+    06) _atelier_vider_cluster ;;
+    07) _atelier_hote; _atelier_padel365 || return 1 ;;
+    08) _atelier_vider_cluster; _atelier_hote ;;
+  esac
+  echo "==> Prêt pour l'Atelier $n (dossier : $(pwd))"
+}
+
+# Nom de domaine de l'application : padel365.<IP publique de k8s-control, tirets>.sslip.io
+_atelier_hote() {
+  local ip
+  ip=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
+  export HOTE="padel365.${ip//./-}.sslip.io"
+  sed -i '/^export HOTE=/d' ~/.bashrc
+  echo "export HOTE=$HOTE" >> ~/.bashrc
+  echo "    HOTE=$HOTE"
+}
+
+# Supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster
+_atelier_vider_cluster() {
+  local ns
+  for ns in padel365-dev padel365-prod; do
+    helm uninstall padel365 -n "$ns" >/dev/null 2>&1
+  done
+  ns=$(kubectl get namespaces -o name | grep -E 'namespace/padel365(-dev|-prod)?$' | cut -d/ -f2)
+  if [ -n "$ns" ]; then
+    echo "    Suppression des namespaces : $ns (une minute au plus)"
+    kubectl delete namespace $ns --wait=true >/dev/null
+  fi
+  kubectl config set-context --current --namespace=default >/dev/null
+  echo "    Cluster libre."
+}
+
+# Atelier 07 : Padel365 1.4.1 doit tourner dans le namespace padel365 (fin de l'Atelier 06)
+_atelier_padel365() {
+  if [ "$(kubectl get deploy -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; then
+    kubectl config set-context --current --namespace=padel365 >/dev/null
+    echo "    Padel365 tourne déjà dans le namespace padel365 (Atelier 06) : conservé."
+    return 0
+  fi
+  echo "    Padel365 n'est pas déployé : déploiement de la version 1.4.1 (2 à 3 minutes)."
+  local ident jeton
+  read -rp  "    Votre identifiant GitLab : " ident
+  read -rsp "    Votre jeton GitLab (rien ne s'affiche) : " jeton; echo
+  kubectl delete namespace padel365 --ignore-not-found --wait=true >/dev/null
+  kubectl create namespace padel365 >/dev/null
+  kubectl config set-context --current --namespace=padel365 >/dev/null
+  kubectl create secret docker-registry gitlab-registry --docker-server="$REGISTRE" \
+    --docker-username="$ident" \
+    --docker-password="$jeton" >/dev/null
+  kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}' >/dev/null
+  sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:1.4.1#" ~/padel365/k8s/*.yaml | kubectl apply -f - >/dev/null
+  kubectl rollout status deploy/padel365-api --timeout=5m >/dev/null && echo "    Padel365 1.4.1 déployé." \
+    || { echo "    L'API ne démarre pas : kubectl get pods (jeton incorrect ? ErrImagePull)"; return 1; }
+}
+
+# Atelier 02-2 : les machines de la partie 1 existent-elles (état Terraform avec des adresses) ?
+_atelier_machines_existent() {
+  [ -f ~/padel365/terraform/terraform.tfstate ] && terraform -chdir=$HOME/padel365/terraform output ips 2>/dev/null | grep -q '[0-9]\.'
+}
+
+# Atelier 02-2 : valeurs personnelles de Terraform (exercices 4 et 5), puis machines créées si besoin
+_atelier_machines() {
+  [ -f ~/.ssh/padel365 ] || ssh-keygen -q -t ed25519 -f ~/.ssh/padel365 -N "" -C "padel365"
+  export TF_VAR_cle_ssh_publique="$(cat ~/.ssh/padel365.pub)"
+  export TF_VAR_cidr_admin="$(curl -s https://checkip.amazonaws.com)/32"
+  if _atelier_machines_existent; then
+    terraform -chdir=terraform output ips; return 0
+  fi
+  echo "    Partie 1 non faite : création des deux machines avec la solution Terraform (2 minutes)."
+  terraform -chdir=terraform init -input=false >/dev/null || return 1
+  terraform -chdir=terraform apply -auto-approve -input=false -var-file=formation.tfvars >/dev/null || return 1
+  terraform -chdir=terraform output ips
+}

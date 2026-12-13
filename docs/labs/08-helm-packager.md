@@ -15,7 +15,7 @@
 * **Environnement :** `bootstrap` et le cluster de l'[Atelier 00](00-installation-cluster-cloudshell.md).
 * **Branche :** `main`, dossier `charts/padel365`.
 * **Votre jeton GitLab** (portée `read_registry`), comme à l'Atelier 06.
-* Le namespace `padel365` de l'Atelier 07 a été supprimé : vous repartez d'un cluster libre.
+* **Ateliers 06 et 07 :** pas obligatoires. `atelier 08` libère le cluster (étape 0) : vous partez d'un cluster libre.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
@@ -49,33 +49,29 @@ charts/padel365/                     helm install / upgrade
 
 ## Étape 0 : Préparer le terminal `bootstrap`
 
-**À faire :** mettez Padel365 à jour sur `main` et placez-vous dans le dossier du chart.
+**À faire :** préparez l'atelier : Padel365 à jour sur `main`, et un cluster libre.
 
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Se place dans le dépôt Padel365
-cd ~/padel365
-# Revient sur main
-git switch main
-# Met main à jour
-git pull
+# Prépare le terminal pour cet atelier (Padel365 à jour sur main, cluster libre)
+atelier 08
 # Le cluster est libre : aucun namespace padel365*
 kubectl get namespaces
 ```
 
-<details class="warning" markdown>
-<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 08</code> ?</strong></summary>
 
-**Terminal `bootstrap`, dossier `~/padel365`**
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
 
-```bash
-# Désinstalle la release de dev (une erreur « not found » est sans importance)
-helm uninstall padel365 -n padel365-dev
-# Désinstalle la release de prod
-helm uninstall padel365 -n padel365-prod
-kubectl delete namespace padel365-dev padel365-prod --ignore-not-found --wait=true
-```
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `main`, à jour.
+4. Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (releases Helm et namespaces `padel365`, `padel365-dev`, `padel365-prod`) : vous partez d'un cluster libre.
+5. Elle calcule votre nom de domaine `padel365.<ip-de-k8s-control>.sslip.io` et le range dans la variable `HOTE`.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 
 </details>
 
@@ -100,8 +96,8 @@ kubectl delete namespace padel365-dev padel365-prod --ignore-not-found --wait=tr
 find charts/padel365 -type f
 # Identité du chart : version du chart et version de l'application
 cat charts/padel365/Chart.yaml
-# Valeurs par défaut (sans les commentaires)
-grep -v '^\s*#' charts/padel365/values.yaml | grep -v '^$'
+# Valeurs par défaut
+cat charts/padel365/values.yaml
 # Gabarit des Services : repérez les {{ }}
 cat charts/padel365/templates/services.yaml
 ```
@@ -111,8 +107,8 @@ cat charts/padel365/templates/services.yaml
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Rendu local avec deux valeurs changées en ligne de commande ; seul le Service web est affiché
-helm template essai charts/padel365 --set web.service.type=NodePort --set web.service.nodePort=30365 | grep -B4 -A14 "name: padel365-web$" | head -30
+# Rendu local avec deux valeurs changées en ligne de commande ; --show-only : seulement le gabarit des Services
+helm template essai charts/padel365 --set web.service.type=NodePort --set web.service.nodePort=30365 --show-only templates/services.yaml
 # Vérifie la syntaxe du chart et les bonnes pratiques
 helm lint charts/padel365
 ```
@@ -139,24 +135,19 @@ helm lint charts/padel365
 
 ### Étape 1 : Votre fichier de valeurs
 
-**À faire :** créez `~/valeurs-formation.yaml` et remplacez les `???` : le secret d'accès au registre de l'Atelier 06, les dépôts d'images de l'usine, un Service web de type NodePort sur le port `30365`.
+**À faire :** copiez le squelette `valeurs-formation.yaml` dans votre dossier personnel et remplacez les `???` : le nom du secret d'accès au registre (`gitlab-registry`), l'adresse du registre (`echo $REGISTRE`) et les dépôts d'images (`api`, `web`), un Service web de type NodePort sur le port `30365`.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Squelette ; $REGISTRE est remplacé par l'adresse du registre à la création
-cat > ~/valeurs-formation.yaml <<EOF
-# Valeurs communes à tous les environnements de la formation
-imagePullSecrets: [{ name: ??? }]
-api:
-  image: { repo: $REGISTRE/padel365/padel365/??? }
-web:
-  image: { repo: $REGISTRE/padel365/padel365/??? }
-  service: { type: ???, nodePort: ??? }
-EOF
+# L'adresse du registre, à recopier dans le fichier
+echo $REGISTRE
+# Copie le squelette dans votre dossier personnel
+cp ~/labs/08-Helm-Packager/fichiers/valeurs-formation.yaml ~
+# Complète les ???
 micro ~/valeurs-formation.yaml
-# Contrôle : le rendu doit réussir et citer votre registre
-helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep -E "image:|nodePort:|gitlab"
+# Contrôle : le rendu doit réussir et les images doivent venir de votre registre
+helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep image:
 ```
 
 ### Étape 2 : Installer
@@ -184,10 +175,8 @@ kubectl get secrets -n padel365-dev
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Adresse publique de k8s-control, lue dans la configuration de kubectl (comme à l'Atelier 07)
-IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
-# L'adresse à ouvrir dans votre navigateur
-echo "http://$IP_CTRL:30365"
+# L'adresse à ouvrir dans votre navigateur ($HOTE désigne k8s-control, préparé par « atelier 08 »)
+echo http://$HOTE:30365
 ```
 
 ![Padel365 installée par Helm dans padel365-dev, ouverte sur le NodePort 30365](img/atelier08-navigateur-dev.png)
@@ -272,7 +261,10 @@ cat charts/padel365/values-prod.yaml
 # Namespace, accès au registre, mot de passe de la base (hors de Git)
 kubectl create namespace padel365-prod
 kubectl create secret docker-registry gitlab-registry -n padel365-prod --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
-kubectl create secret generic padel365-db-prod -n padel365-prod --from-literal=password="$(openssl rand -base64 18)"
+# Tire un mot de passe au hasard
+openssl rand -base64 18
+# Le range dans un Secret (remplacez <mot-de-passe> par celui affiché)
+kubectl create secret generic padel365-db-prod -n padel365-prod --from-literal=password=<mot-de-passe>
 # Installation : vos valeurs, puis celles de prod, puis les adaptations au cluster de formation
 helm install padel365 charts/padel365 -n padel365-prod -f ~/valeurs-formation.yaml -f charts/padel365/values-prod.yaml \
   --set web.service.nodePort=30366 --set ingress.enabled=false \
@@ -312,10 +304,10 @@ Les deux `--set api.metrics…` désactivent la supervision : le cluster de form
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Ajoute un second conteneur à la liste des conteneurs du pod web
-kubectl patch deploy padel365-web -n padel365-dev --type=json -p '[{"op": "add", "path": "/spec/template/spec/containers/-", "value": {
-  "name": "sonde", "image": "curlimages/curl:8.11.1", "securityContext": {"runAsUser": 65534},
-  "command": ["sh", "-c", "while true; do curl -s -o /dev/null -w \"healthz %{http_code}\\n\" localhost:8080/healthz; sleep 5; done"]}}]'
+# Le conteneur à ajouter : lisez-le
+cat ~/labs/08-Helm-Packager/fichiers/sonde.yaml
+# Ajoute ce second conteneur au pod web
+kubectl patch deploy padel365-web -n padel365-dev --patch-file ~/labs/08-Helm-Packager/fichiers/sonde.yaml
 kubectl rollout status deploy/padel365-web -n padel365-dev
 # READY affiche maintenant 2/2
 kubectl get pods -n padel365-dev -l app=padel365-web
@@ -338,10 +330,10 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 ```bash
 # Mise à jour de la release : seul le tag du frontend change
 helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --set web.image.tag=1.4.1 --wait
-# Conteneurs du pod web, vus par le cluster
-kubectl get deploy padel365-web -n padel365-dev -o jsonpath='{.spec.template.spec.containers[*].name}'
-# Conteneur « sonde » dans ce que Helm a déployé : 0 = Helm ne le connaît pas
-helm get manifest padel365 -n padel365-dev | grep -c "name: sonde"
+# Le pod web, vu par le cluster : READY 2/2 = deux conteneurs, dont la sonde
+kubectl get pods -n padel365-dev
+# Ce que Helm a déployé : aucune ligne = Helm ne connaît pas la sonde
+helm get manifest padel365 -n padel365-dev | grep sonde
 ```
 
 <div class="admonition question" markdown>

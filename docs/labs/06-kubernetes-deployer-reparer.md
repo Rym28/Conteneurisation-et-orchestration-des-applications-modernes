@@ -64,15 +64,23 @@ ssh bootstrap
 ```bash
 # Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)
 kubectl get nodes
-# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-# Se place dans le dépôt
-cd ~/padel365
-# Revient sur main
-git switch main
-# Met main à jour
-git pull
+# Prépare le terminal pour cet atelier (Padel365 à jour sur main, cluster libre)
+atelier 06
 ```
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 06</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `main`, à jour.
+4. Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces `padel365`, `padel365-dev`, `padel365-prod`) : vous partez d'un cluster libre.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
@@ -178,15 +186,19 @@ kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-
 
 ### Étape 3 : Appliquer et suivre
 
-Les manifestes citent un registre d'exemple, `registry.usine.local`. On le remplace à la volée par celui de l'usine, sans modifier les fichiers.
+Les manifestes citent un registre d'exemple, `registry.usine.local`. Remplacez-le par celui de l'usine dans les trois fichiers (`atelier` rangera ces modifications au prochain atelier).
 
 **À faire :** appliquez les manifestes, puis suivez le démarrage des pods et leur répartition sur les nœuds.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Sépare les fichiers (---), remplace le registre d'exemple par celui de l'usine, puis envoie les manifestes au cluster
-sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#" k8s/*.yaml | kubectl apply -f -
+# Remplace, dans les trois manifestes, le registre d'exemple par celui de l'usine
+sed -i "s#registry.usine.local#$REGISTRE#" k8s/*.yaml
+# Vérifie les images obtenues
+grep image: k8s/*.yaml
+# Envoie tous les manifestes du dossier au cluster
+kubectl apply -f k8s/
 # Suit les pods en continu, avec leur nœud (Ctrl+C quand tout est Running et 1/1)
 kubectl get pods -o wide --watch
 ```
@@ -299,10 +311,10 @@ Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-
 kubectl scale deploy/padel365-api --replicas=20
 # Attend 10 secondes
 sleep 10
-# Compte les pods de l'API en attente de placement
-kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending --no-headers | wc -l
-# Raison de l'attente du premier pod Pending (fin de la sortie : Events)
-kubectl describe $(kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending -o name | head -1) | tail -4
+# Les pods de l'API en attente de placement (STATUS Pending) : comptez-les
+kubectl get pods --field-selector=status.phase=Pending
+# Raison de l'attente : remplacez <pod> par le nom d'un pod Pending, puis lisez la fin (Events)
+kubectl describe pod <pod>
 # Ce qui est déjà réservé sur un nœud de travail
 kubectl describe node k8s-worker-1 | grep -A8 "Allocated resources"
 # Ce qui empêche les pods applicatifs d'aller sur k8s-control
@@ -398,7 +410,7 @@ kubectl get pods -l app=padel365-api
 <details class="tip" markdown>
 <summary><strong>Indice : revenir en arrière</strong></summary>
 
-`kubectl rollout --help` : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec `kubectl rollout status` et l'image des pods : `kubectl get pods -l app=padel365-api -o jsonpath='{.items[*].spec.containers[0].image}'`.
+`kubectl rollout --help` : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec `kubectl rollout status` et l'image du Deployment : `kubectl describe deploy padel365-api | grep Image`.
 
 </details>
 

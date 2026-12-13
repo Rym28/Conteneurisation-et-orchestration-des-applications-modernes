@@ -55,20 +55,27 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-# Se place dans le dépôt
-cd ~/padel365
-# Récupère les branches à jour
-git fetch origin
-# Branche de départ : compose.yaml ne décrit que la base
-git switch pratique-3.1-depart
-# Reprend le Dockerfile corrigé de l'API depuis main
-git checkout origin/main -- api/Dockerfile api/.dockerignore
-# Se connecte au registre (identifiant GitLab, puis jeton), puis télécharge l'image de l'API 1.4.0
+# Prépare le terminal pour cet atelier (branche de départ, Dockerfile de l'API repris de main)
+atelier 04
+# Se connecte au registre (identifiant GitLab, puis jeton)
 docker login $REGISTRE
+# Télécharge l'image de l'API 1.4.0
 docker pull $REGISTRE/padel365/padel365/api:1.4.0
 ```
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 04</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `pratique-3.1-depart`, à jour.
+4. Elle reprend de `main` le Dockerfile corrigé de l'API (`api/Dockerfile`, `api/.dockerignore`) : l'Atelier 03 n'est pas nécessaire.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
@@ -195,7 +202,7 @@ docker logs -f api
 
 ```bash
 # Le classement, calculé par l'API à partir de la base
-curl -s localhost:8081/api/classement | head -c 300
+curl -s localhost:8081/api/classement
 # Utilisateur du processus de l'API
 docker exec api id -u
 # Le port de la base est-il publié sur bootstrap ? (aucun -p sur la base)
@@ -241,7 +248,7 @@ Relisez le début du journal de l'API : `docker logs api | grep -i migrat`. Les 
 ```bash
 # Enregistre un match par l'API
 curl -s -X POST localhost:8081/api/matchs -H 'Content-Type: application/json' \
-  -d "{\"joueLe\":\"$(date +%F)\",\"lieu\":\"Atelier 04\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"6-4 6-3\"}"
+  -d "{\"joueLe\":\"2026-01-10\",\"lieu\":\"Atelier 04\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"6-4 6-3\"}"
 # Compte les matchs : 12 de démonstration + le vôtre
 curl -s localhost:8081/api/matchs | jq length
 # Supprime la base, puis la recrée avec la même commande qu'à l'exercice 1
@@ -271,10 +278,10 @@ curl -s localhost:8081/api/matchs | jq length
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Emplacement du volume sur le disque de l'hôte
-docker volume inspect pgdata --format '{{.Mountpoint}}'
-# Les fichiers de PostgreSQL, vus depuis l'hôte
-sudo ls "$(docker volume inspect pgdata --format '{{.Mountpoint}}')" | head
+# Fiche du volume : la ligne Mountpoint donne son emplacement sur le disque de l'hôte
+docker volume inspect pgdata
+# Les fichiers de PostgreSQL, vus depuis l'hôte (le Mountpoint affiché)
+sudo ls /var/lib/docker/volumes/pgdata/_data
 ```
 
 <div class="admonition question" markdown>
@@ -368,8 +375,10 @@ cp .env.example .env
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Construit les images manquantes et lance db, api et web
-GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+# Le commit courant, en abrégé : il sera écrit dans l'image de l'API
+git rev-parse --short HEAD
+# Construit les images manquantes et lance db, api et web (remplacez <commit> par la valeur affichée)
+GIT_COMMIT=<commit> docker compose up -d --build
 # État des services (relancez tant que l'API est en « health: starting »)
 docker compose ps
 # L'API, à travers le frontend (port 8080) : version et commit

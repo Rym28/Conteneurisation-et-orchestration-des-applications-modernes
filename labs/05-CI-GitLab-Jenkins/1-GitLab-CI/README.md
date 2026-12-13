@@ -58,14 +58,8 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Clone Padel365 (si Git répond « already exists », il est déjà cloné : passez à la ligne suivante)
-git clone "$GITLAB_URL/padel365/padel365.git" ~/padel365
-# Se place dans le dépôt
-cd ~/padel365
-# Revient sur main
-git switch main
-# Met main à jour
-git pull
+# Prépare le terminal pour cet atelier (Padel365 à jour, sur main)
+atelier 05-1
 # Crée votre branche de travail et s'y place
 git switch -c ci/<prenom>
 # Votre nom dans les commits
@@ -73,6 +67,19 @@ git config user.name "<Prénom Nom>"
 # Votre adresse dans les commits
 git config user.email "<prenom>@padel365.local"
 ```
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 05-1</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
+3. Elle place le dépôt sur la branche de départ `main`, à jour.
+
+Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
+
+</details>
 
 ---
 
@@ -106,7 +113,7 @@ build-image:                      # .gitlab-ci.yml
 # Les étapes (stages) du pipeline Jenkins
 grep -n "stage('" Jenkinsfile
 # Comment Jenkins nomme les images : registre, chemin et tag
-grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile | head -8
+grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile
 ```
 
 <div class="admonition question" markdown>
@@ -257,14 +264,14 @@ git push -u origin ci/<prenom>
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# SHA court de votre dernier commit
-TAG=$(git rev-parse --short=8 HEAD)
-# Affiche ce SHA
-echo "$TAG"
+# SHA court de votre dernier commit (8 caractères, comme GitLab)
+git rev-parse --short=8 HEAD
+# Le range dans la variable TAG (remplacez <sha> par la valeur affichée)
+TAG=<sha>
 # Télécharge l'image construite par la CI (docker login $REGISTRE si on vous le demande)
 docker pull $REGISTRE/padel365/padel365/api:$TAG
 # L'étiquette OCI posée par la CI : le commit complet
-docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' $REGISTRE/padel365/padel365/api:$TAG
+docker inspect $REGISTRE/padel365/padel365/api:$TAG | grep revision
 # Le commit complet, côté Git
 git rev-parse HEAD
 ```
@@ -302,8 +309,8 @@ GitLab tronque `CI_COMMIT_SHORT_SHA` à 8 caractères. Vérifiez le tag exact da
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Le test « victoire en deux sets » attend désormais l'équipe B : il échouera
-sed -i '0,/isEqualTo(Equipe.A)/s//isEqualTo(Equipe.B)/' api/src/test/java/fr/padel365/match/ScoreTest.java
+# Le test « victoire en deux sets » (ligne 15) : remplacez Equipe.A par Equipe.B, puis Ctrl+S et Ctrl+Q ; il échouera
+micro api/src/test/java/fr/padel365/match/ScoreTest.java
 # Montre la modification
 git diff --stat
 # Valide la régression

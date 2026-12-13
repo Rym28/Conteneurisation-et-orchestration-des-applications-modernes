@@ -1,0 +1,16 @@
+# Atelier 07, exercice 4 : seuls les pods de l'API entrent dans les pods de la base
+# Remplacez les ??? (micro netpol-db.yaml)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-acces-api-seulement
+spec:
+  podSelector:
+    matchLabels: { app: ??? }    # les pods protégés : ceux de la base
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: ??? }   # les seuls pods autorisés : ceux de l'API
+      ports:
+        - { protocol: TCP, port: ??? }  # le port de PostgreSQL
