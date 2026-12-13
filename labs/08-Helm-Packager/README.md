@@ -70,8 +70,10 @@ kubectl get namespaces
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Désinstalle les releases et supprime les namespaces de l'atelier
-helm uninstall padel365 -n padel365-dev; helm uninstall padel365 -n padel365-prod
+# Désinstalle la release de dev (une erreur « not found » est sans importance)
+helm uninstall padel365 -n padel365-dev
+# Désinstalle la release de prod
+helm uninstall padel365 -n padel365-prod
 kubectl delete namespace padel365-dev padel365-prod --ignore-not-found --wait=true
 ```
 
@@ -166,7 +168,7 @@ helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep -E "image
 ```bash
 # Namespace et accès au registre privé
 kubectl create namespace padel365-dev
-read -rsp "Jeton GitLab : " JETON; echo
+read -rsp "Jeton GitLab : " JETON
 kubectl create secret docker-registry gitlab-registry -n padel365-dev --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
 # Installe la release « padel365 » et attend que tout soit prêt
 helm install padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --wait --timeout 5m
@@ -275,8 +277,10 @@ kubectl create secret generic padel365-db-prod -n padel365-prod --from-literal=p
 helm install padel365 charts/padel365 -n padel365-prod -f ~/valeurs-formation.yaml -f charts/padel365/values-prod.yaml \
   --set web.service.nodePort=30366 --set ingress.enabled=false \
   --set api.metrics.serviceMonitor.enabled=false --set api.metrics.prometheusRule.enabled=false --wait --timeout 6m
-# Comparez les deux environnements
-kubectl get deploy -n padel365-dev; kubectl get deploy -n padel365-prod
+# Les Deployments de dev
+kubectl get deploy -n padel365-dev
+# Les Deployments de prod : comparez
+kubectl get deploy -n padel365-prod
 ```
 
 Les deux `--set api.metrics…` désactivent la supervision : le cluster de formation n'a pas Prometheus.
@@ -335,7 +339,7 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 # Mise à jour de la release : seul le tag du frontend change
 helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --set web.image.tag=1.4.1 --wait
 # Conteneurs du pod web, vus par le cluster
-kubectl get deploy padel365-web -n padel365-dev -o jsonpath='{.spec.template.spec.containers[*].name}'; echo
+kubectl get deploy padel365-web -n padel365-dev -o jsonpath='{.spec.template.spec.containers[*].name}'
 # Conteneur « sonde » dans ce que Helm a déployé : 0 = Helm ne le connaît pas
 helm get manifest padel365 -n padel365-dev | grep -c "name: sonde"
 ```
@@ -353,8 +357,11 @@ helm get manifest padel365 -n padel365-dev | grep -c "name: sonde"
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Désinstalle les releases, puis supprime les namespaces (et leurs volumes)
-helm uninstall padel365 -n padel365-prod && helm uninstall padel365 -n padel365-dev
+# Désinstalle la release de prod
+helm uninstall padel365 -n padel365-prod
+# Désinstalle la release de dev
+helm uninstall padel365 -n padel365-dev
+# Supprime ensuite les namespaces (et leurs volumes)
 kubectl delete namespace padel365-prod padel365-dev
 ```
 

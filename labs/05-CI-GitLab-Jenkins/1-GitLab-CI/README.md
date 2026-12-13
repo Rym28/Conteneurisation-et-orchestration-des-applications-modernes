@@ -206,8 +206,10 @@ Le cours l'utilise : une variable prédéfinie de GitLab, `CI_COMMIT_…`. Liste
 ```bash
 # Vérifie que le fichier est du YAML valide (aucune sortie = valide)
 python3 -c "import yaml,sys; yaml.safe_load(open('.gitlab-ci.yml'))"
-# Enregistre le pipeline dans un commit
-git add .gitlab-ci.yml && git commit -m "ci: tester l'API et publier son image"
+# Ajoute le pipeline au prochain commit
+git add .gitlab-ci.yml
+# Enregistre le commit
+git commit -m "ci: tester l'API et publier son image"
 # Pousse votre branche : GitLab déclenche le pipeline
 git push -u origin ci/<prenom>
 ```
@@ -256,7 +258,9 @@ git push -u origin ci/<prenom>
 
 ```bash
 # SHA court de votre dernier commit
-TAG=$(git rev-parse --short=8 HEAD); echo "$TAG"
+TAG=$(git rev-parse --short=8 HEAD)
+# Affiche ce SHA
+echo "$TAG"
 # Télécharge l'image construite par la CI (docker login $REGISTRE si on vous le demande)
 docker pull $REGISTRE/padel365/padel365/api:$TAG
 # L'étiquette OCI posée par la CI : le commit complet
@@ -302,8 +306,10 @@ GitLab tronque `CI_COMMIT_SHORT_SHA` à 8 caractères. Vérifiez le tag exact da
 sed -i '0,/isEqualTo(Equipe.A)/s//isEqualTo(Equipe.B)/' api/src/test/java/fr/padel365/match/ScoreTest.java
 # Montre la modification
 git diff --stat
-# Valide et pousse la régression
-git commit -am "test: régression volontaire" && git push
+# Valide la régression
+git commit -am "test: régression volontaire"
+# Pousse la régression sur GitLab
+git push
 ```
 
 

@@ -169,7 +169,7 @@ grep -n "kind:" k8s/*.yaml
 kubectl create namespace padel365
 kubectl config set-context --current --namespace=padel365
 # Lit votre jeton GitLab sans l'afficher (collez-le, puis Entrée)
-read -rsp "Jeton GitLab : " JETON; echo
+read -rsp "Jeton GitLab : " JETON
 # Secret d'accès au registre de l'usine
 kubectl create secret docker-registry gitlab-registry --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
 # Tout pod du namespace utilisera ce secret pour télécharger ses images
@@ -229,8 +229,8 @@ kubectl port-forward -n padel365 svc/padel365-web 8080:80
 
 ```bash
 # Version et début du classement, à travers le frontend puis l'API
-curl -s localhost:8080/api/version; echo
-curl -s localhost:8080/api/classement | head -c 200; echo
+curl -s localhost:8080/api/version
+curl -s localhost:8080/api/classement | head -c 200
 ```
 
 <div class="admonition question" markdown>
@@ -271,8 +271,10 @@ kubectl get pods -l app=padel365-api -o wide --watch
 kubectl scale deploy/padel365-api --replicas=3
 # Supprime tous les pods de l'API, sans attendre la fin de leur arrêt
 kubectl delete pod -l app=padel365-api --wait=false
-# Le Deployment et le ReplicaSet qu'il pilote
-kubectl get deploy padel365-api; kubectl get rs -l app=padel365-api
+# Le Deployment
+kubectl get deploy padel365-api
+# Le ReplicaSet qu'il pilote
+kubectl get rs -l app=padel365-api
 ```
 
 <div class="admonition question" markdown>
@@ -295,8 +297,10 @@ Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-
 ```bash
 # Demande 20 répliques
 kubectl scale deploy/padel365-api --replicas=20
+# Attend 10 secondes
+sleep 10
 # Compte les pods de l'API en attente de placement
-sleep 10; kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending --no-headers | wc -l
+kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending --no-headers | wc -l
 # Raison de l'attente du premier pod Pending (fin de la sortie : Events)
 kubectl describe $(kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending -o name | head -1) | tail -4
 # Ce qui est déjà réservé sur un nœud de travail
@@ -385,8 +389,10 @@ kubectl get rs -l app=padel365-api -o wide
 ```bash
 # Livre une image introuvable dans le registre
 kubectl set image deploy/padel365-api api=$REGISTRE/padel365/padel365/api:1.4.2-introuvable
+# Attend 15 secondes
+sleep 15
 # Les pods de l'API : anciens et nouveau
-sleep 15; kubectl get pods -l app=padel365-api
+kubectl get pods -l app=padel365-api
 ```
 
 <details class="tip" markdown>
@@ -436,8 +442,10 @@ kubectl port-forward -n padel365 svc/padel365-web 8080:80
 ```bash
 # Arrête toutes les répliques de l'API
 kubectl scale deploy/padel365-api --replicas=0
+# Attend 10 secondes
+sleep 10
 # Le frontend répond-il encore ? Et l'API, à travers lui ?
-sleep 10; curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
+curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
 curl -s -o /dev/null -w "API      : %{http_code}\n" localhost:8080/api/version
 ```
 
@@ -453,7 +461,9 @@ Résultat attendu : `frontend : 200` et `API      : 502`. Dans un navigateur, la
 
 ```bash
 # L'API seule monte à 3 répliques
-kubectl scale deploy/padel365-api --replicas=3 && kubectl rollout status deploy/padel365-api
+kubectl scale deploy/padel365-api --replicas=3
+# Attend que les 3 répliques soient prêtes
+kubectl rollout status deploy/padel365-api
 # Image et répliques de chaque composant
 kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,REPLIQUES:.spec.replicas
 ```

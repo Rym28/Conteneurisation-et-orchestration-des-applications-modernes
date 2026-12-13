@@ -108,8 +108,14 @@ ssh bootstrap
 ```bash
 # Liste les 3 nœuds du cluster
 kubectl get nodes
-# Affiche la version de chaque outil de la formation
-docker --version; helm version --short; terraform version | head -1; kn version | grep -o "knative-serving v[.0-9]*"
+# Version de Docker
+docker --version
+# Version de Helm
+helm version --short
+# Version de Terraform
+terraform version
+# Version de Knative
+kn version
 # Affiche les adresses de GitLab et de son registre d'images
 echo "GitLab   : $GITLAB_URL"
 echo "Registre : $REGISTRE"

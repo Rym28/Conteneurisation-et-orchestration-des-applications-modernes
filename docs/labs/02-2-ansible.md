@@ -70,8 +70,10 @@ cd ~/padel365/ansible
 # Un exemple d'inventaire (un groupe entre crochets, une adresse par ligne), puis les réglages d'Ansible
 cat inventaire.example ansible.cfg
 # Écrit l'inventaire : le nom du groupe, puis les adresses de la sortie Terraform, une par ligne
-# (-chdir=../terraform : lance Terraform dans ce dossier, sans quitter ansible/)
-{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# Écrit la première ligne de l'inventaire : le nom du groupe de machines
+echo "[nodes]" > inventaire
+# Ajoute les adresses des machines (-chdir=../terraform : lance Terraform dans ce dossier, sans quitter ansible/)
+terraform -chdir=../terraform output -json ips | jq -r '.[]' >> inventaire
 # Vérifie le résultat
 cat inventaire
 ```
@@ -110,7 +112,9 @@ Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE
 
 ```bash
 # Adresse de la première machine : 2e ligne de l'inventaire (la 1re est [nodes])
-IP1=$(sed -n 2p inventaire); echo "$IP1"
+IP1=$(sed -n 2p inventaire)
+# Affiche cette adresse
+echo "$IP1"
 # Se connecte à la machine et installe les paquets à la main (attend jusqu'à 5 min si apt est occupé)
 time ssh -i ~/.ssh/padel365 ubuntu@"$IP1" "sudo apt-get -o DPkg::Lock::Timeout=300 update -q && sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q curl chrony fail2ban"
 ```
@@ -314,8 +318,10 @@ AWS n'a pas encore fini d'enregistrer la machine, mais elle existe : `terraform 
 ```bash
 # Dossier Ansible
 cd ~/padel365/ansible
-# Régénère l'inventaire : il contient maintenant 3 adresses
-{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# Régénère l'inventaire : le nom du groupe...
+echo "[nodes]" > inventaire
+# ... puis les 3 adresses
+terraform -chdir=../terraform output -json ips | jq -r '.[]' >> inventaire
 cat inventaire
 # Le même playbook, sans rien modifier
 ansible-playbook socle.yml

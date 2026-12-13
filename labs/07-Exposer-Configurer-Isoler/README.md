@@ -61,9 +61,13 @@ kubectl get pods
 IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
 # Nom de domaine de l'application : sslip.io renvoie l'adresse écrite dans le nom
 HOTE="padel365.${IP_CTRL//./-}.sslip.io"
-echo "export HOTE=$HOTE" >> ~/.bashrc; echo $HOTE
-# Dossier de travail de l'atelier
-mkdir -p ~/atelier07 && cd ~/atelier07
+echo "export HOTE=$HOTE" >> ~/.bashrc
+# Affiche ce nom
+echo $HOTE
+# Crée le dossier de travail de l'atelier
+mkdir -p ~/atelier07
+# Se place dans ce dossier
+cd ~/atelier07
 ```
 
 <details class="warning" markdown>
@@ -76,7 +80,7 @@ mkdir -p ~/atelier07 && cd ~/atelier07
 kubectl delete namespace padel365 --ignore-not-found --wait=true
 kubectl create namespace padel365
 kubectl config set-context --current --namespace=padel365
-read -rsp "Jeton GitLab : " JETON; echo
+read -rsp "Jeton GitLab : " JETON
 kubectl create secret docker-registry gitlab-registry --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
 kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}'
 sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:1.4.1#" ~/padel365/k8s/*.yaml | kubectl apply -f -
@@ -161,8 +165,10 @@ Kubernetes ne contient que l'**API** de la Gateway : il faut installer ses défi
 ```bash
 # Définitions (CRD) standard de la Gateway API
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
-# Dépôt du chart Traefik
-helm repo add traefik https://traefik.github.io/charts && helm repo update traefik
+# Ajoute le dépôt du chart Traefik
+helm repo add traefik https://traefik.github.io/charts
+# Met à jour la liste de ses charts
+helm repo update traefik
 # Traefik : fournisseur Gateway API activé, GatewayClass « traefik », sans Gateway par défaut, NodePort 30080
 helm upgrade --install traefik traefik/traefik --version 39.0.9 -n traefik --create-namespace \
   --set providers.kubernetesGateway.enabled=true --set gatewayClass.name=traefik --set gateway.enabled=false \
@@ -221,7 +227,7 @@ kubectl apply -f gateway.yaml
 kubectl get gateway,httproute
 kubectl describe httproute padel365 | grep -A3 "Type:"
 # Test par le nom de domaine
-curl -s http://$HOTE:30080/api/version; echo
+curl -s http://$HOTE:30080/api/version
 ```
 
 ![Padel365 publiée par la Gateway API sous son nom de domaine padel365.<IP>.sslip.io, port 30080 de Traefik](img/atelier07-navigateur-gateway.png)
@@ -305,7 +311,9 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:
 
 ```bash
 # Redémarre progressivement les pods de l'API
-kubectl rollout restart deploy/padel365-api && kubectl rollout status deploy/padel365-api
+kubectl rollout restart deploy/padel365-api
+# Attend la fin du redémarrage
+kubectl rollout status deploy/padel365-api
 # Mesure après le redémarrage (retenez la dernière)
 for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:30080/api/classement; done
 ```
@@ -337,7 +345,7 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{time_total} s\n" http://$HOTE:
 # Le Secret tel que le stocke le cluster
 kubectl get secret padel365-db -o yaml
 # Décode le champ password
-kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d; echo
+kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d
 ```
 
 <div class="admonition question" markdown>

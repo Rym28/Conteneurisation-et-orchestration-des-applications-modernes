@@ -257,7 +257,9 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 
 ```bash
 # Attend la fin de la construction lancée à l'étape 2
-wait; tail -n 2 /tmp/simple.log
+wait
+# Affiche les deux dernières lignes de son journal
+tail -n 2 /tmp/simple.log
 # Liste les images du dépôt padel365/api, avec leur taille
 docker images padel365/api
 # Utilisateur de chaque image : on remplace la commande de démarrage par « id »

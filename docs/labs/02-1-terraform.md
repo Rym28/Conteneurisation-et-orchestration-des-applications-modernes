@@ -92,8 +92,10 @@ aws ec2 describe-instances --filters Name=tag:projet,Values=padel365 Name=instan
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
+# Se place dans le dossier Terraform
+cd ~/padel365/terraform
 # Efface l'état, sa sauvegarde et le plan de l'essai précédent
-cd ~/padel365/terraform && rm -f terraform.tfstate terraform.tfstate.backup plan.tfplan
+rm -f terraform.tfstate terraform.tfstate.backup plan.tfplan
 ```
 
 </details>
@@ -287,13 +289,16 @@ nb_nodes = ???
 
 ```bash
 # Crée une paire de clés dédiée aux machines (sans phrase de passe) : padel365 (privée) et padel365.pub (publique)
-[ -f ~/.ssh/padel365 ] || ssh-keygen -t ed25519 -f ~/.ssh/padel365 -N "" -C "padel365-<prenom>"
+# (si la question « Overwrite (y/n)? » s'affiche, la clé existe déjà : répondez n)
+ssh-keygen -t ed25519 -f ~/.ssh/padel365 -N "" -C "padel365-<prenom>"
 # Clé à déposer sur les machines : la PUBLIQUE (.pub) ; la privée ne quitte jamais bootstrap
 export TF_VAR_cle_ssh_publique="$(cat ~/.ssh/padel365.pub)"
 # Seule adresse autorisée en SSH : l'adresse publique de bootstrap (/32 = une seule adresse)
 export TF_VAR_cidr_admin="$(curl -s https://checkip.amazonaws.com)/32"
-# Vérifie les deux valeurs
-echo "$TF_VAR_cle_ssh_publique"; echo "$TF_VAR_cidr_admin"
+# Vérifie la clé publique
+echo "$TF_VAR_cle_ssh_publique"
+# Vérifie votre adresse IP
+echo "$TF_VAR_cidr_admin"
 ```
 
 *Si vous ouvrez un nouveau terminal, refaites `cd ~/padel365/terraform` et les deux `export`.*
@@ -356,7 +361,7 @@ terraform output ips
 aws ec2 describe-instances --filters Name=tag:projet,Values=padel365 Name=instance-state-name,Values=running \
   --query "Reservations[].Instances[].{Nom:Tags[?Key=='Name']|[0].Value,CentreCout:Tags[?Key=='centre_cout']|[0].Value}" --output table
 # Le début du fichier d'état, créé par apply
-head -c 400 terraform.tfstate; echo
+head -c 400 terraform.tfstate
 ```
 
 <div class="admonition question" markdown>

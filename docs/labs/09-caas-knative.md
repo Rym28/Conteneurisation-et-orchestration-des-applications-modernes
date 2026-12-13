@@ -75,7 +75,7 @@ git pull
 # Supprime le namespace de l'atelier (Knative reste installé)
 kubectl delete namespace padel365-caas --wait=true
 # Atelier 08 non fait : recrée le fichier de valeurs utilisé à l'exercice 2
-[ -f ~/valeurs-formation.yaml ] || cat > ~/valeurs-formation.yaml <<EOF
+cat > ~/valeurs-formation.yaml <<EOF
 imagePullSecrets: [{ name: gitlab-registry }]
 api:
   image: { repo: $REGISTRE/padel365/padel365/api }
@@ -114,8 +114,10 @@ kubectl patch configmap/config-network -n knative-serving --type merge -p '{"dat
 kubectl patch svc kourier -n kourier-system -p '{"spec": {"type": "NodePort", "ports": [{"name": "http2", "port": 80, "targetPort": 8080, "nodePort": 31080}]}}'
 # Domaine des URL : <service>.<namespace>.<IP>.sslip.io
 kubectl patch configmap/config-domain -n knative-serving --type merge -p "{\"data\": {\"${IP_CTRL}.sslip.io\": \"\"}}"
-# Tous les pods doivent être Running (1 à 2 minutes)
-kubectl get pods -n knative-serving; kubectl get pods -n kourier-system
+# Les pods de Knative doivent être Running (1 à 2 minutes)
+kubectl get pods -n knative-serving
+# Les pods de Kourier aussi
+kubectl get pods -n kourier-system
 ```
 
 <div class="admonition question" markdown>
@@ -148,7 +150,7 @@ kubectl get pods -n knative-serving; kubectl get pods -n kourier-system
 # Namespace par défaut de l'atelier, accès au registre
 kubectl create namespace padel365-caas
 kubectl config set-context --current --namespace=padel365-caas
-read -rsp "Jeton GitLab : " JETON; echo
+read -rsp "Jeton GitLab : " JETON
 kubectl create secret docker-registry gitlab-registry --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
 # Base et API par le chart de l'Atelier 08, frontend à 0 réplique
 helm install padel365 charts/padel365 -f ~/valeurs-formation.yaml --set web.replicas=0 --set web.service.type=ClusterIP --wait --timeout 5m
@@ -216,7 +218,9 @@ kubectl get pods -n padel365-caas --watch
 
 ```bash
 # URL du service Knative
-URL_WEB=$(kn service describe web -o url):31080; echo $URL_WEB
+URL_WEB=$(kn service describe web -o url):31080
+# Affiche cette URL
+echo $URL_WEB
 # Première requête (démarrage à froid), puis seconde (pod chaud)
 curl -s -o /dev/null -w "froid : %{time_total} s\n" $URL_WEB/healthz
 curl -s -o /dev/null -w "chaud : %{time_total} s\n" $URL_WEB/healthz
@@ -256,7 +260,7 @@ time kn service create api --image $REGISTRE/padel365/padel365/api:1.4.1 --port 
   --env-value-from SPRING_DATASOURCE_PASSWORD=secret:padel365-db:password \
   --env GIT_COMMIT=rev1 --revision-name rev1 --scale-min 1
 URL_API=$(kn service describe api -o url):31080
-curl -s $URL_API/api/version; echo
+curl -s $URL_API/api/version
 ```
 
 ### Étape 2 : 90 % / 10 %

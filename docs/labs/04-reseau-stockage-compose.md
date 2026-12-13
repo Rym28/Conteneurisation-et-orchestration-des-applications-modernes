@@ -76,10 +76,16 @@ docker pull $REGISTRE/padel365/padel365/api:1.4.0
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Supprime les conteneurs, le réseau et le volume créés à la main
-docker rm -f db api test 2>/dev/null; docker network rm padel-net 2>/dev/null; docker volume rm pgdata 2>/dev/null
+# Supprime les conteneurs créés à la main (une erreur « No such container » est sans importance)
+docker rm -f db api test
+# Supprime le réseau créé à la main
+docker network rm padel-net
+# Supprime le volume créé à la main
+docker volume rm pgdata
+# Se place dans le dépôt
+cd ~/padel365
 # Arrête l'application Compose et supprime son volume
-cd ~/padel365 && docker compose down -v
+docker compose down -v
 ```
 
 </details>
@@ -189,11 +195,13 @@ docker logs -f api
 
 ```bash
 # Le classement, calculé par l'API à partir de la base
-curl -s localhost:8081/api/classement | head -c 300; echo
+curl -s localhost:8081/api/classement | head -c 300
 # Utilisateur du processus de l'API
 docker exec api id -u
 # Le port de la base est-il publié sur bootstrap ? (aucun -p sur la base)
-timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432' && echo "port 5432 publié" || echo "port 5432 non publié : la base n'est pas exposée"
+timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432'
+# Code de retour : 0 = port publié, autre valeur = la base n'est pas exposée
+echo $?
 ```
 
 <div class="admonition question" markdown>
@@ -233,14 +241,18 @@ Relisez le début du journal de l'API : `docker logs api | grep -i migrat`. Les 
 ```bash
 # Enregistre un match par l'API
 curl -s -X POST localhost:8081/api/matchs -H 'Content-Type: application/json' \
-  -d "{\"joueLe\":\"$(date +%F)\",\"lieu\":\"Atelier 04\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"6-4 6-3\"}"; echo
+  -d "{\"joueLe\":\"$(date +%F)\",\"lieu\":\"Atelier 04\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"6-4 6-3\"}"
 # Compte les matchs : 12 de démonstration + le vôtre
 curl -s localhost:8081/api/matchs | jq length
 # Supprime la base, puis la recrée avec la même commande qu'à l'exercice 1
 docker rm -f db
 docker run -d --name db --network padel-net -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
-# Redémarre l'API pour qu'elle recrée le schéma dans la nouvelle base, puis recompte
-docker restart api && sleep 25 && curl -s localhost:8081/api/matchs | jq length
+# Redémarre l'API pour qu'elle recrée le schéma dans la nouvelle base
+docker restart api
+# Laisse 25 secondes à l'API pour démarrer
+sleep 25
+# Recompte les matchs
+curl -s localhost:8081/api/matchs | jq length
 ```
 
 ### Étape 2 : Garder ses données
@@ -297,8 +309,10 @@ sudo ls "$(docker volume inspect pgdata --format '{{.Mountpoint}}')" | head
 ```bash
 # Le compose.yaml de départ : seul le service db est décrit
 cat compose.yaml
-# Le modèle du fichier d'environnement, puis sa copie locale (ignorée par Git)
-cat .env.example && cp .env.example .env
+# Le modèle du fichier d'environnement
+cat .env.example
+# Sa copie locale (ignorée par Git)
+cp .env.example .env
 ```
 
 **À faire :** ouvrez `compose.yaml` et collez le squelette ci-dessous **entre** le service `db` et la clé `volumes:`, en gardant l'indentation (deux espaces avant `api:` et `web:`). Remplacez ensuite chaque `???`.
@@ -359,7 +373,7 @@ GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
 # État des services (relancez tant que l'API est en « health: starting »)
 docker compose ps
 # L'API, à travers le frontend (port 8080) : version et commit
-curl -s localhost:8080/api/version; echo
+curl -s localhost:8080/api/version
 # Le réseau créé par Compose
 docker network ls --filter name=padel365
 # Le volume créé par Compose
