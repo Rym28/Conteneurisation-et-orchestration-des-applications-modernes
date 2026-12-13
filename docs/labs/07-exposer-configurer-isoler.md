@@ -40,7 +40,7 @@ Navigateur ──► :30080 (NodePort) ──► Traefik ──► Gateway « pa
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Les fichiers à compléter contiennent des `???` : remplacez-les avec `nano` (`Ctrl+O`, Entrée pour enregistrer, `Ctrl+X` pour quitter).
+* Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
 * Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
 
 </div>
@@ -213,7 +213,7 @@ spec:
       backendRefs: [{ name: ???, port: ??? }]
 EOF
 # Complète les ???
-nano gateway.yaml
+micro gateway.yaml
 ```
 
 **À faire :** appliquez le fichier, vérifiez l'état de la Gateway et de la route, puis ouvrez `http://<HOTE>:30080` dans votre navigateur.
@@ -403,7 +403,7 @@ spec:
       ports:
         - { protocol: TCP, port: ??? }
 EOF
-nano netpol-db.yaml
+micro netpol-db.yaml
 kubectl apply -f netpol-db.yaml
 ```
 

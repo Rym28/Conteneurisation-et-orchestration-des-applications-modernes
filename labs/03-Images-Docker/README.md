@@ -37,7 +37,7 @@ Dockerfile ──docker build──► image ──docker push──► registre
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * **C'est vous qui écrivez** le Dockerfile : un tableau vous dit ce qu'il faut obtenir, les encadrés **« Indice »** (repliés) vous aident par paliers. Cherchez d'abord.
-* Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
+* Pour modifier un fichier sur `bootstrap` : `micro fichier`, puis `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
 </div>
 
@@ -194,7 +194,7 @@ Le terminal affiche `[1]` et un numéro, puis vous rend la main : c'est normal, 
 
 ### Étape 3 : Écrire le Dockerfile multi-stage
 
-**À faire :** créez `api/.dockerignore` (`nano api/.dockerignore`). Il exclut du contexte de construction : le dossier `target`, les métadonnées Git (`.git`), le fichier de secrets `.env` et tous les Dockerfile du dossier.
+**À faire :** créez `api/.dockerignore` (`micro api/.dockerignore`). Il exclut du contexte de construction : le dossier `target`, les métadonnées Git (`.git`), le fichier de secrets `.env` et tous les Dockerfile du dossier.
 
 <details class="tip" markdown>
 <summary><strong>Indice : les motifs</strong></summary>
@@ -203,7 +203,7 @@ Un motif par ligne, comme dans un `.gitignore` : un nom (`.env`), un dossier, ou
 
 </details>
 
-**À faire :** créez `api/Dockerfile` (`nano api/Dockerfile`), collez-y le squelette ci-dessous, puis remplacez chaque `???` et chaque ligne `# À ÉCRIRE` par **une instruction** Docker.
+**À faire :** créez `api/Dockerfile` (`micro api/Dockerfile`), collez-y le squelette ci-dessous, puis remplacez chaque `???` et chaque ligne `# À ÉCRIRE` par **une instruction** Docker.
 
 ```dockerfile
 # --- Étape 1 : construction (la cuisine : Maven + JDK) ---

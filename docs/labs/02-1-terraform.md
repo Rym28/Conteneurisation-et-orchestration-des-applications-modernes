@@ -42,7 +42,7 @@ VPC + sous-réseau + passerelle + pare-feu   ──►   2 machines Ubuntu   ─
 <p class="admonition-title"><strong>Avant de commencer</strong></p>
 
 * Remplacez partout `<prenom>` par votre prénom, en minuscules et sans accent (exemple : `lea`).
-* Dans CloudShell, collez avec `Ctrl+Maj+V` ; dans `nano`, `Ctrl+O` puis `Entrée` enregistre, `Ctrl+X` quitte.
+* Dans CloudShell, collez avec `Ctrl+Maj+V` ; dans `micro`, `Ctrl+S` enregistre, `Ctrl+Q` quitte.
 
 </div>
 

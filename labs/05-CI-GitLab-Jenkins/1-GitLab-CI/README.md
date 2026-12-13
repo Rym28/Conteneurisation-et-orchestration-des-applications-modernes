@@ -38,7 +38,7 @@ git push ──► GitLab ──► pipeline ──► runner ── tests (Mave
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
 * **C'est vous qui écrivez** le pipeline : un tableau dit ce qu'il faut obtenir, les **indices** (repliés) aident par paliers.
 * Remplacez `<prenom>` par votre identifiant GitLab, en minuscules.
-* Pour modifier un fichier sur `bootstrap` : `nano fichier`, `Ctrl+O`, `Entrée`, `Ctrl+X`.
+* Pour modifier un fichier sur `bootstrap` : `micro fichier`, `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter.
 
 </div>
 
@@ -141,7 +141,7 @@ grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile | head -8
 
 ### Étape 1 : Compléter `.gitlab-ci.yml`
 
-**À faire :** créez `.gitlab-ci.yml` à la racine du dépôt (`nano .gitlab-ci.yml`), collez-y le squelette ci-dessous, puis remplacez chaque `???`.
+**À faire :** créez `.gitlab-ci.yml` à la racine du dépôt (`micro .gitlab-ci.yml`), collez-y le squelette ci-dessous, puis remplacez chaque `???`.
 
 ```yaml
 # Pipeline Padel365 : tester l'API, puis construire et publier son image

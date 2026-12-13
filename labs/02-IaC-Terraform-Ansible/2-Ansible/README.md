@@ -22,7 +22,7 @@
 <p class="admonition-title"><strong>Avant de commencer</strong></p>
 
 * Remplacez partout `<prenom>` par votre prénom, en minuscules et sans accent (exemple : `lea`).
-* Dans CloudShell, collez avec `Ctrl+Maj+V` ; dans `nano`, `Ctrl+O` puis `Entrée` enregistre, `Ctrl+X` quitte.
+* Dans CloudShell, collez avec `Ctrl+Maj+V` ; dans `micro`, `Ctrl+S` enregistre, `Ctrl+Q` quitte.
 
 </div>
 
@@ -151,7 +151,7 @@ time ssh -i ~/.ssh/padel365 ubuntu@"$IP1" "sudo apt-get -o DPkg::Lock::Timeout=3
 cp ~/.ssh/padel365.pub cles/<prenom>.pub
 ```
 
-**À faire :** ouvrez `socle.yml` (`nano socle.yml`) et complétez les cinq `???`. Le reste est écrit : lisez-le.
+**À faire :** ouvrez `socle.yml` (`micro socle.yml`) et complétez les cinq `???`. Le reste est écrit : lisez-le.
 
 ```yaml
 - name: Socle des machines Padel365

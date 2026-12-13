@@ -42,7 +42,7 @@ git push ─► GitLab ─(webhook)─► Jenkins ─► Build ─► Tests ─�
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * **Tout le code est donné.** Recopiez chaque bloc à l'endroit indiqué, puis lisez le tableau qui l'explique.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
-* Pour modifier un fichier sur `bootstrap` : `nano fichier`, puis `Ctrl+O` et `Entrée` pour enregistrer, `Ctrl+X` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
+* Pour modifier un fichier sur `bootstrap` : `micro fichier`, puis `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter. Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
 </div>
 
@@ -189,7 +189,7 @@ Git ne demande plus rien si vous avez enregistré vos identifiants (Atelier 01) 
 
 ```bash
 # Crée et ouvre le fichier Jenkinsfile
-nano Jenkinsfile
+micro Jenkinsfile
 ```
 
 ```groovy

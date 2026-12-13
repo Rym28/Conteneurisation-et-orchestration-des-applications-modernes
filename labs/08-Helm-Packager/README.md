@@ -40,7 +40,7 @@ charts/padel365/                     helm install / upgrade
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Les fichiers à compléter contiennent des `???` : remplacez-les avec `nano`.
+* Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
 * `helm <commande> --help` donne toujours des exemples.
 
 </div>
@@ -154,7 +154,7 @@ web:
   image: { repo: $REGISTRE/padel365/padel365/??? }
   service: { type: ???, nodePort: ??? }
 EOF
-nano ~/valeurs-formation.yaml
+micro ~/valeurs-formation.yaml
 # Contrôle : le rendu doit réussir et citer votre registre
 helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep -E "image:|nodePort:|gitlab"
 ```

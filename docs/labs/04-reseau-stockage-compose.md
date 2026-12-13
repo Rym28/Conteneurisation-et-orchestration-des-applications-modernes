@@ -35,7 +35,7 @@ compose.yaml ── web (Nginx, port 8080) ──/api──► api (Spring Boot,
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
 * Une commande déjà vue (Ateliers 02 et 03) n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
-* Pour modifier un fichier sur `bootstrap` : `nano fichier`, `Ctrl+O`, `Entrée`, `Ctrl+X`.
+* Pour modifier un fichier sur `bootstrap` : `micro fichier`, `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter.
 
 </div>
 
