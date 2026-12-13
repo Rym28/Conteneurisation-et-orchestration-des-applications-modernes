@@ -107,5 +107,5 @@ nav:
           - "Atelier 06 : Kubernetes déploie et répare": labs/06-kubernetes-deployer-reparer.md
           - "Atelier 07 : Exposer, configurer, isoler": labs/07-exposer-configurer-isoler.md
           - "Atelier 08 : Helm et sidecar": labs/08-helm-packager.md
-          - "Atelier 09 : CaaS avec Knative": labs/09-caas-knative.md
+          - "Atelier 09 : Migrer vers Docker (AWS Academy)": labs/09-migrer-docker-aws-academy.md
   - Évaluation des Acquis: evaluation.md

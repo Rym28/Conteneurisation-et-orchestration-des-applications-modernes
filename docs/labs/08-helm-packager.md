@@ -327,7 +327,7 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Le conteneur `sonde` joint nginx par `localhost` : qu'est-ce que cela prouve sur le réseau d'un pod ?
-2. Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). À l'Atelier 09, Knative en ajoute un automatiquement : guettez le `2/2`.
+2. Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). Avec Istio, chaque pod affiche ainsi un conteneur de plus : `2/2`.
 
 </div>
 
@@ -352,7 +352,7 @@ helm get manifest padel365 -n padel365-dev | grep -c "name: sonde"
 
 </div>
 
-**À faire :** libérez le cluster pour l'Atelier 09 : désinstallez les deux releases et supprimez leurs namespaces.
+**À faire :** libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
@@ -376,7 +376,7 @@ kubectl delete namespace padel365-prod padel365-dev
 * Les secrets de production restent **hors du chart** (`existingSecret`), créés par un coffre (Vault, SOPS, External Secrets).
 * Un pod peut contenir plusieurs conteneurs qui partagent `localhost` : le **sidecar** ajoute une fonction (proxy, journaux, sonde) sans toucher à l'application ; un **service mesh** en injecte un dans chaque pod.
 
-Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il payer des pods qui attendent des visiteurs à 3 h du matin ? L'Atelier 09 essaie le **CaaS** : Knative déploie un conteneur sans Deployment, sans Service, et l'éteint quand personne ne l'appelle.
+Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il tout opérer soi-même ? L'Atelier 09 passe chez un fournisseur cloud : migrer une application installée sur des VM vers des conteneurs, et publier son image dans le registre managé d'AWS (Amazon ECR).
 
 ---
 
@@ -391,4 +391,4 @@ Padel365 s'installe maintenant en une commande. Reste une question d'exploitatio
 
 ---
 
-👉 Rendez-vous à l'[Atelier 09 : CaaS et serverless de conteneurs avec Knative](09-caas-knative.md).
+👉 Rendez-vous à l'[Atelier 09 : Migrer une application web vers des conteneurs (AWS Academy)](09-migrer-docker-aws-academy.md).

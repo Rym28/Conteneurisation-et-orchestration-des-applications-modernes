@@ -33,7 +33,7 @@ Tout le contenu de la formation est publié sur le site :
 | 06 | 2 | Kubernetes déploie, répare et met à l'échelle |
 | 07 | 2 | Exposer (Gateway API), configurer (ConfigMap, Secret) et isoler (NetworkPolicy) |
 | 08 | 2 | Composants complémentaires : Helm et sidecar |
-| 09 | 2 | CaaS et serverless de conteneurs avec Knative |
+| 09 | 2 | Migrer une application web vers des conteneurs et Amazon ECR (lab AWS Academy) |
 
 ---
 

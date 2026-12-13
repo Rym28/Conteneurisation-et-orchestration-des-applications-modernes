@@ -29,7 +29,7 @@ flowchart LR
     F --> G["06 · Kubernetes"]
     G --> H["07 · Exposer<br/>isoler"]
     H --> I["08 · Helm<br/>sidecar"]
-    I --> J["09 · CaaS<br/>Knative"]
+    I --> J["09 · Migrer vers Docker<br/>AWS Academy"]
 ```
 
 | Jour | Module du cours | Ateliers |
@@ -37,7 +37,7 @@ flowchart LR
 | Jour 1 · matin | 1 · Concepts introductifs | 00 Environnement · activité 12 facteurs (en salle) · 01 Workflow Git · 02 Infrastructure as Code (Terraform, Ansible) |
 | Jour 1 · après-midi | 2 · Conteneurs | 03 Images Docker · 04 Réseau, stockage et Compose · 05 CI GitLab et registre |
 | Jour 2 · matin | 3 · Orchestration | 06 Kubernetes déploie et répare · 07 Exposer, configurer, isoler |
-| Jour 2 · après-midi | 3 · Composants complémentaires, 4 · Service de conteneurisation | 08 Helm et sidecar · 09 CaaS avec Knative |
+| Jour 2 · après-midi | 3 · Composants complémentaires, 4 · Service de conteneurisation | 08 Helm et sidecar · 09 Migrer vers Docker et Amazon ECR (AWS Academy) |
 
 [:octicons-arrow-right-24: Voir le détail des ateliers](labs/index.md){ .md-button .md-button--primary }
 

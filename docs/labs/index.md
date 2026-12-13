@@ -42,7 +42,7 @@ flowchart LR
         A05["06 · Kubernetes<br/>déploie, répare"] --> A06["07 · Exposer, configurer,<br/>isoler"] --> A07["08 · Helm<br/>et sidecar"]
     end
     subgraph C4["Chapitre 4 · Service de conteneurisation"]
-        A08["09 · CaaS<br/>Knative"]
+        A08["09 · Migrer vers Docker<br/>AWS Academy"]
     end
     A00["00 · Environnement"] --> AG
     A01 --> A02
@@ -61,7 +61,7 @@ flowchart LR
 | **06** | Le passage à la télévision | Kubernetes : déclarer, réparer, mettre à l'échelle, livrer sans coupure | Joignable par un tunnel, mot de passe en clair, base ouverte |
 | **07** | Publier, régler, protéger | Gateway API, ConfigMap et Secret, NetworkPolicy | Trois manifestes et des `patch` à rejouer par environnement |
 | **08** | Un déploiement par environnement | Chart Helm `dev` / `prod`, sidecar, vers le service mesh | Un cluster à opérer, des pods payés la nuit |
-| **09** | Faut-il opérer soi-même ? | CaaS avec Knative : une commande, scale-to-zero, révisions | Quelle plateforme choisir, pour quel cas ? |
+| **09** | Une application encore installée à la main sur des VM, chez un client | Lab AWS Academy : Dockerfile, image, conteneurs, registre managé Amazon ECR | Opérer sa plateforme ou consommer un service : laquelle choisir ? |
 
 ---
 
@@ -87,9 +87,9 @@ flowchart LR
 | | Gestion de la configuration et des secrets (ConfigMap, Vault) | 07 | ✓ |
 | | Composants complémentaires : Helm, sidecar proxy | 08 | ✓ |
 | | Service discovery et service mesh (Istio, Cilium) | 07, 08 (DNS, NetworkPolicy, sidecar) | ✓ |
-| **4 · Service de conteneurisation** | Container as a Service dans le cloud (Cloud Run, Azure Container Apps, AWS) et sur site (Knative, OpenFaaS) | 09 | ✓ |
+| **4 · Service de conteneurisation** | Container as a Service dans le cloud (Cloud Run, Azure Container Apps, AWS) et sur site (Knative, OpenFaaS) | 09 (registre managé ECR) + apport du module 4 | ✓ |
 | | Offres Kubernetes on-premise (VMware, Rancher, OpenShift) | – (apport du module 4) | ✓ |
-| | Évolution vers le serverless | 09 | ✓ |
+| | Évolution vers le serverless | – (apport du module 4) | ✓ |
 
 ---
 
@@ -119,7 +119,7 @@ flowchart LR
 | **[06](06-kubernetes-deployer-reparer.md)** | **Kubernetes déploie et répare** | Plan de contrôle, pods, labels, Deployment, auto-réparation, requests, rolling update, `rollout undo` |
 | **[07](07-exposer-configurer-isoler.md)** | **Exposer, configurer, isoler** | ClusterIP, NodePort, DNS, Gateway API (Traefik), ConfigMap, Secret, NetworkPolicy |
 | **[08](08-helm-packager.md)** | **Helm et sidecar** | Chart, values, `template`, `lint`, release, `upgrade`, `rollback`, `dev` / `prod`, sidecar, service mesh |
-| **[09](09-caas-knative.md)** | **CaaS avec Knative** | Service Knative, révisions, scale-to-zero, démarrage à froid, trafic 90/10 |
+| **[09](09-migrer-docker-aws-academy.md)** | **Migrer une application web vers des conteneurs (AWS Academy)** | Dockerfile, `docker build` / `run` / `exec`, Amazon ECR, `aws ecr get-login-password`, `docker push` |
 
 ---
 
@@ -129,8 +129,7 @@ Votre formateur peut vous inscrire à un cours AWS Academy pour prolonger les at
 
 | Proposition | Atelier AWS Academy | Lien avec la formation |
 | :---: | :--- | :--- |
-| **1** | **Migrating a Web Application to Docker Containers** | Prolonge les Ateliers 03 et 04 : conteneuriser une application existante. |
-| **2** *(optionnel)* | **Running Containers on a Managed Service** | Prolonge l'Atelier 09 : un service de conteneurs managé dans le cloud. |
+| *(optionnel)* | **Running Containers on a Managed Service** | Prolonge l'Atelier 09 (lui-même un lab AWS Academy) : faire tourner l'image sur un service de conteneurs managé. |
 
 ---
 
