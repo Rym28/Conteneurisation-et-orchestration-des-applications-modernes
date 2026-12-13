@@ -9,7 +9,7 @@
 ## Support en ligne
 
 Tout le contenu de la formation est publié sur le site :
-**<https://rym28.github.io/Conteneurisation-et-orchestration-des-applications-modernes/>**
+**<https://rym28.github.io/Formation-Conteneurisation-et-orchestration-des-applications-modernes/>**
 
 ---
 
