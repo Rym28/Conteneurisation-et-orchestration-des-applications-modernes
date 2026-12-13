@@ -5,7 +5,7 @@
 # À lancer sur bootstrap, en utilisateur ubuntu (sudo sans mot de passe) :
 #   curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh | bash
 #
-# Installe : Ansible, jq, Trivy, CLI Knative (kn), et vérifie Terraform
+# Installe : Ansible, jq, micro (éditeur), Trivy, CLI Knative (kn), et vérifie Terraform
 # (Docker, kubectl, Helm, Terraform et AWS CLI sont installés par le lanceur).
 # Remplace le dépôt ~/formation (formation Kubernetes) par celui de cette formation,
 # en conservant le cluster : l'ancien dépôt, qui contient l'état Terraform du cluster
@@ -59,13 +59,26 @@ trap 'rm -rf "$TMP"' EXIT
 export DEBIAN_FRONTEND=noninteractive
 
 # ------------------------------------------------------------------------------
-etape "1/5 Paquets Ubuntu : Ansible, jq, git, unzip"
+etape "1/5 Paquets Ubuntu : Ansible, jq, git, unzip, micro"
 # ------------------------------------------------------------------------------
-if sudo DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible jq git unzip >/dev/null; then
+if sudo DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible jq git unzip micro >/dev/null; then
   ok "$(ansible --version | head -1), $(jq --version)"
 else
   echec "Ansible/jq" "apt-get install ansible jq a échoué"
 fi
+# micro : réglages de la formation (réécrits à chaque passage)
+#   autoindent false : un texte collé (YAML) ne part pas en escalier
+#   autoclose false  : micro n'ajoute pas tout seul ", ', ), ] ou }
+#   tabsize 2 + tabstospaces : la touche Tab insère 2 espaces (YAML refuse les tabulations)
+mkdir -p "$HOME/.config/micro"
+cat > "$HOME/.config/micro/settings.json" <<'MICRO'
+{
+    "autoindent": false,
+    "autoclose": false,
+    "tabsize": 2,
+    "tabstospaces": true
+}
+MICRO
 
 # ------------------------------------------------------------------------------
 etape "2/5 Terraform (installé par le lanceur, utilisé par l'Atelier 02)"

@@ -296,6 +296,45 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 
 ---
 
+## Annexe : l'éditeur des ateliers, `micro`
+
+Les ateliers modifient des fichiers sur `bootstrap` avec **`micro`**, un éditeur dans le terminal qui reprend les raccourcis de Windows. Il est installé avec votre environnement.
+
+**Terminal `bootstrap`**
+
+```bash
+# Ouvre (ou crée) un fichier dans micro
+micro essai.txt
+```
+
+| Action | Raccourci |
+| :--- | :--- |
+| Enregistrer | `Ctrl+S` |
+| Quitter | `Ctrl+Q` |
+| Copier, couper, coller (dans micro) | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` |
+| Coller un texte copié dans le navigateur | `Ctrl+Maj+V` (ou clic droit → **Coller**) |
+| Chercher | `Ctrl+F` |
+| Annuler | `Ctrl+Z` |
+
+La souris sélectionne du texte et place le curseur.
+
+`micro` est réglé pour la formation à l'installation de votre environnement : un texte collé garde son indentation, `micro` n'ajoute pas tout seul de guillemets ni de parenthèses, et la touche `Tab` insère 2 espaces (YAML refuse les tabulations).
+
+**Si `micro` est introuvable (`command not found`), ou si l'indentation se décale quand vous collez** (les lignes partent en escalier), votre environnement a été créé avant ce réglage. Relancez le script des outils, qui installe `micro` et écrit ses réglages (quelques minutes) :
+
+**Terminal `bootstrap`**
+
+```bash
+# Met à jour la copie du dépôt de la formation
+git -C ~/formation pull
+# Réinstalle les outils de la formation et écrit les réglages de micro
+bash ~/formation/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh
+```
+
+Puis, dans `micro`, supprimez le texte mal collé (`Ctrl+A` puis `Suppr`) et collez-le de nouveau.
+
+---
+
 ## À retenir
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.
