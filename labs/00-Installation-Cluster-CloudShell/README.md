@@ -130,8 +130,8 @@ Docker version 29.x
 v3.x
 Terraform v1.x
 knative-serving v0.43.0
-GitLab   : https://gitlab.3-228-190-10.sslip.io
-Registre : registry.3-228-190-10.sslip.io
+GitLab   : https://gitlab.44-217-239-104.sslip.io
+Registre : registry.44-217-239-104.sslip.io
 ```
 
 L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Vos adresses peuvent différer : elles contiennent les adresses IP de l'usine de votre session.
