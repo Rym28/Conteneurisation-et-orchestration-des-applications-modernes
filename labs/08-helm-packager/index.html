@@ -18,7 +18,7 @@
         <link rel="prev" href="../07-exposer-configurer-isoler/">
       
       
-        <link rel="next" href="../09-caas-knative/">
+        <link rel="next" href="../09-migrer-docker-aws-academy/">
       
       
         
@@ -1129,14 +1129,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../09-caas-knative/" class="md-nav__link">
+      <a href="../09-migrer-docker-aws-academy/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 09 : CaaS avec Knative
+    Atelier 09 : Migrer vers Docker (AWS Academy)
   
 
     
@@ -1628,7 +1628,7 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Le conteneur <code>sonde</code> joint nginx par <code>localhost</code> : qu'est-ce que cela prouve sur le réseau d'un pod ?</li>
-<li>Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). À l'Atelier 09, Knative en ajoute un automatiquement : guettez le <code>2/2</code>.</li>
+<li>Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). Avec Istio, chaque pod affiche ainsi un conteneur de plus : <code>2/2</code>.</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> ce sidecar a été ajouté à la main, hors du chart. Mettez à jour la release (frontend en 1.4.1), puis regardez si le sidecar existe toujours, et si Helm le connaît.</p>
@@ -1647,7 +1647,7 @@
 <li>Dans un maillage de services (Istio, Linkerd), qui injecte le proxy <em>sidecar</em> dans chaque pod, sans toucher au chart ?</li>
 </ol>
 </div>
-<p><strong>À faire :</strong> libérez le cluster pour l'Atelier 09 : désinstallez les deux releases et supprimez leurs namespaces.</p>
+<p><strong>À faire :</strong> libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Désinstalle la release de prod</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>helm<span class="w"> </span>uninstall<span class="w"> </span>padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod
@@ -1666,7 +1666,7 @@
 <li>Les secrets de production restent <strong>hors du chart</strong> (<code>existingSecret</code>), créés par un coffre (Vault, SOPS, External Secrets).</li>
 <li>Un pod peut contenir plusieurs conteneurs qui partagent <code>localhost</code> : le <strong>sidecar</strong> ajoute une fonction (proxy, journaux, sonde) sans toucher à l'application ; un <strong>service mesh</strong> en injecte un dans chaque pod.</li>
 </ul>
-<p>Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il payer des pods qui attendent des visiteurs à 3 h du matin ? L'Atelier 09 essaie le <strong>CaaS</strong> : Knative déploie un conteneur sans Deployment, sans Service, et l'éteint quand personne ne l'appelle.</p>
+<p>Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il tout opérer soi-même ? L'Atelier 09 passe chez un fournisseur cloud : migrer une application installée sur des VM vers des conteneurs, et publier son image dans le registre managé d'AWS (Amazon ECR).</p>
 <hr />
 <h2 id="criteres-de-validation-checklist">Critères de Validation (Checklist)<a class="headerlink" href="#criteres-de-validation-checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
@@ -1678,7 +1678,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Les deux releases sont désinstallées et leurs namespaces supprimés.</li>
 </ul>
 <hr />
-<p>👉 Rendez-vous à l'<a href="../09-caas-knative/">Atelier 09 : CaaS et serverless de conteneurs avec Knative</a>.</p>
+<p>👉 Rendez-vous à l'<a href="../09-migrer-docker-aws-academy/">Atelier 09 : Migrer une application web vers des conteneurs (AWS Academy)</a>.</p>
 
 
 
