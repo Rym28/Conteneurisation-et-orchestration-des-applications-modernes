@@ -767,6 +767,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#annexe-lediteur-des-ateliers-micro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe : l'éditeur des ateliers, micro
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-retenir" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1391,6 +1402,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#annexe-lediteur-des-ateliers-micro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe : l'éditeur des ateliers, micro
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-retenir" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1640,6 +1662,57 @@
 </li>
 </ol>
 </details>
+<hr />
+<h2 id="annexe-lediteur-des-ateliers-micro">Annexe : l'éditeur des ateliers, <code>micro</code><a class="headerlink" href="#annexe-lediteur-des-ateliers-micro" title="Permanent link">&para;</a></h2>
+<p>Les ateliers modifient des fichiers sur <code>bootstrap</code> avec <strong><code>micro</code></strong>, un éditeur dans le terminal qui reprend les raccourcis de Windows. Il est installé avec votre environnement.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Ouvre (ou crée) un fichier dans micro</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>micro<span class="w"> </span>essai.txt
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">Raccourci</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Enregistrer</td>
+<td style="text-align: left;"><code>Ctrl+S</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Quitter</td>
+<td style="text-align: left;"><code>Ctrl+Q</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Copier, couper, coller (dans micro)</td>
+<td style="text-align: left;"><code>Ctrl+C</code>, <code>Ctrl+X</code>, <code>Ctrl+V</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Coller un texte copié dans le navigateur</td>
+<td style="text-align: left;"><code>Ctrl+Maj+V</code> (ou clic droit → <strong>Coller</strong>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Chercher</td>
+<td style="text-align: left;"><code>Ctrl+F</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Annuler</td>
+<td style="text-align: left;"><code>Ctrl+Z</code></td>
+</tr>
+</tbody>
+</table>
+<p>La souris sélectionne du texte et place le curseur.</p>
+<p><code>micro</code> est réglé pour la formation à l'installation de votre environnement : un texte collé garde son indentation, <code>micro</code> n'ajoute pas tout seul de guillemets ni de parenthèses, et la touche <code>Tab</code> insère 2 espaces (YAML refuse les tabulations).</p>
+<p><strong>Si <code>micro</code> est introuvable (<code>command not found</code>), ou si l'indentation se décale quand vous collez</strong> (les lignes partent en escalier), votre environnement a été créé avant ce réglage. Relancez le script des outils, qui installe <code>micro</code> et écrit ses réglages (quelques minutes) :</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Met à jour la copie du dépôt de la formation</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>git<span class="w"> </span>-C<span class="w"> </span>~/formation<span class="w"> </span>pull
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Réinstalle les outils de la formation et écrit les réglages de micro</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>bash<span class="w"> </span>~/formation/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh
+</span></code></pre></div>
+<p>Puis, dans <code>micro</code>, supprimez le texte mal collé (<code>Ctrl+A</code> puis <code>Suppr</code>) et collez-le de nouveau.</p>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
 <ul>
