@@ -17,6 +17,7 @@
 * **Images :** `api` et `web` en versions `1.4.0` et `1.4.1`, publiées par le formateur dans le registre de l'usine.
 * **Branche :** `main`, dossier `k8s/` (manifestes écrits « à la main »).
 * Vous aurez besoin de **deux** terminaux `bootstrap` (deux onglets CloudShell, `ssh bootstrap` dans chacun).
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -51,14 +52,14 @@ kubectl apply -f k8s/  ──►  API Server ──► etcd (état voulu)
 
 **À faire :** ouvrez `bootstrap`, vérifiez le cluster et mettez Padel365 à jour sur `main`.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Ouvre un terminal sur la machine bootstrap
 ssh bootstrap
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)
@@ -71,7 +72,7 @@ cd ~/padel365 && git stash -u -q; git switch main && git pull -q
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Supprime le namespace de l'atelier et tout ce qu'il contient
@@ -96,7 +97,7 @@ Puis reprenez l'exercice 2.
 
 **À faire :** affichez les nœuds en détail, puis les pods du système.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Nœuds : rôle, version, adresse interne, moteur de conteneurs
@@ -135,7 +136,7 @@ kubectl describe node k8s-worker-1 | grep -A6 "^Capacity"
 
 **À faire :** lisez le manifeste de l'API, puis listez les objets de Padel365.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le Deployment et le Service de l'API
@@ -148,8 +149,7 @@ grep -n "kind:" k8s/*.yaml
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Quelle étiquette porte le modèle de pod de l'API ? Quel champ du Service la cible ? Et quel champ du Deployment ?
-2. À quoi servent `readinessProbe` et `livenessProbe` ? Que fait Kubernetes d'un pod qui n'est pas « prêt » ?
-3. Pourquoi la base est-elle un **StatefulSet** et pas un Deployment ?
+2. À quoi sert la `readinessProbe` ? Que fait Kubernetes d'un pod qui n'est pas « prêt » ?
 
 </div>
 
@@ -157,7 +157,7 @@ grep -n "kind:" k8s/*.yaml
 
 **À faire :** créez le namespace `padel365`, faites-en le namespace par défaut de `kubectl`, puis donnez au cluster l'accès au registre privé.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Crée le namespace et en fait le namespace par défaut de kubectl
@@ -177,7 +177,7 @@ Les manifestes citent un registre d'exemple, `registry.usine.local`. On le rempl
 
 **À faire :** appliquez les manifestes, puis suivez le démarrage des pods et leur répartition sur les nœuds.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Sépare les fichiers (---), remplace le registre d'exemple par celui de l'usine, puis envoie les manifestes au cluster
@@ -200,7 +200,7 @@ L'API attend la base : elle peut redémarrer une ou deux fois (`RESTARTS`) avant
 
 **À faire :** affichez les étiquettes des pods, filtrez par étiquette, puis affichez les adresses que le Service de l'API a retenues.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Toutes les étiquettes de chaque pod
@@ -213,14 +213,14 @@ kubectl get endpoints padel365-api
 
 **À faire :** dans le **second** terminal, ouvrez un tunnel vers le Service du frontend et interrogez l'API à travers lui.
 
-**Terminal `bootstrap`** (second terminal)
+**Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
 # Tunnel du port 8080 de bootstrap vers le Service du frontend (laisser ouvert)
 kubectl port-forward -n padel365 svc/padel365-web 8080:80
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Version et début du classement, à travers le frontend puis l'API
@@ -252,14 +252,14 @@ curl -s localhost:8080/api/classement | head -c 200; echo
 
 **À faire :** dans le second terminal, arrêtez le tunnel (`Ctrl+C`) et surveillez les pods de l'API. Dans le premier, passez l'API à 3 répliques, puis supprimez **tous** ses pods d'un coup.
 
-**Terminal `bootstrap`** (second terminal)
+**Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
 # Suit les pods de l'API et leur nœud (laisser ouvert)
 kubectl get pods -l app=padel365-api -o wide --watch
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Demande 3 répliques de l'API
@@ -285,7 +285,7 @@ Le formateur montre cette étape au tableau ; si vous êtes en avance, refaites-
 
 **À faire :** demandez 20 répliques de l'API, comptez les pods en attente, puis lisez pourquoi l'un d'eux ne démarre pas.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Demande 20 répliques
@@ -296,25 +296,27 @@ sleep 10; kubectl get pods -l app=padel365-api --field-selector=status.phase=Pen
 kubectl describe $(kubectl get pods -l app=padel365-api --field-selector=status.phase=Pending -o name | head -1) | tail -4
 # Ce qui est déjà réservé sur un nœud de travail
 kubectl describe node k8s-worker-1 | grep -A8 "Allocated resources"
+# Ce qui empêche les pods applicatifs d'aller sur k8s-control
+kubectl describe node k8s-control | grep Taints
 ```
-
-**À faire :** revenez à 2 répliques.
-
-<details class="tip" markdown>
-<summary><strong>Indice : revenir à 2</strong></summary>
-
-La commande de l'étape 1, avec une autre valeur.
-
-</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Quelle ressource manque (`Insufficient cpu` ou `memory`) ? Combien de processeur une réplique de l'API **réserve**-t-elle (`k8s/api.yaml`) ?
 2. Les pods `Pending` consomment-ils quelque chose ? Que faudrait-il pour qu'ils démarrent ?
-3. Pourquoi `k8s-control` ne reçoit-il aucun pod de l'API ? (`kubectl describe node k8s-control | grep Taints`)
+3. Pourquoi `k8s-control` ne reçoit-il aucun pod de l'API ?
 
 </div>
+
+**À faire :** revenez à 2 répliques.
+
+<details class="tip" markdown>
+<summary><strong>Indice : revenir à 2</strong></summary>
+
+Reprenez la première commande de cette étape, `kubectl scale`, en remplaçant `20` par `2`.
+
+</details>
 
 ---
 
@@ -332,7 +334,7 @@ La commande de l'étape 1, avec une autre valeur.
 
 **À faire :** dans le second terminal, arrêtez le suivi (`Ctrl+C`) et lancez une sonde : un pod qui appelle l'API par son Service deux fois par seconde et affiche le code HTTP.
 
-**Terminal `bootstrap`** (second terminal)
+**Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
 # Pod jetable qui interroge le Service de l'API en boucle (Ctrl+C pour l'arrêter et le supprimer)
@@ -346,7 +348,7 @@ Une suite de `200` s'affiche : l'API répond.
 
 **À faire :** dans le premier terminal, changez l'image de l'API pour la version `1.4.1`, suivez le déploiement, puis affichez l'historique.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Change l'image du conteneur « api » du Deployment
@@ -365,6 +367,7 @@ kubectl get rs -l app=padel365-api -o wide
 
 1. La sonde a-t-elle affiché autre chose que `200` pendant la livraison ?
 2. Combien de ReplicaSets existent maintenant ? Combien de pods chacun pilote-t-il ? Pourquoi garder l'ancien ?
+3. Avec Docker Compose (Atelier 04), que se serait-il passé pendant cette mise à jour de l'API ?
 
 </div>
 
@@ -372,7 +375,7 @@ kubectl get rs -l app=padel365-api -o wide
 
 **À faire :** livrez une image qui n'existe pas (tag `1.4.2-introuvable`), observez les pods et la sonde, puis revenez à la révision précédente.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Livre une image introuvable dans le registre
@@ -393,7 +396,6 @@ sleep 15; kubectl get pods -l app=padel365-api
 
 1. Quel statut prend le nouveau pod ? Les anciens pods tournent-ils encore ? La sonde affiche-t-elle des erreurs ?
 2. Combien de temps a pris le retour arrière ? Comparez avec le retour arrière d'une application installée à la main sur une VM.
-3. Avec Docker Compose (Atelier 04), que se serait-il passé pendant une mise à jour de l'API ?
 
 </div>
 
@@ -413,16 +415,18 @@ sleep 15; kubectl get pods -l app=padel365-api
 
 ### Étape 1 : Une panne isolée
 
-**À faire :** dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez **toute** l'API (0 réplique), puis interrogez le frontend et l'API à travers lui. Ouvrez aussi `http://localhost:8080` si votre poste le permet, sinon fiez-vous aux codes HTTP.
+**À faire :** dans le second terminal, rouvrez le tunnel vers le frontend. Dans le premier, arrêtez **toute** l'API (0 réplique), puis interrogez le frontend et l'API à travers lui.
 
-**Terminal `bootstrap`** (second terminal)
+Le tunnel ouvre le port `8080` **sur `bootstrap`**, pas sur votre poste : `http://localhost:8080` ne s'ouvre pas dans votre navigateur. Vérifiez avec `curl` et les codes HTTP.
+
+**Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
 # Tunnel vers le frontend (laisser ouvert)
 kubectl port-forward -n padel365 svc/padel365-web 8080:80
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Arrête toutes les répliques de l'API
@@ -432,13 +436,15 @@ sleep 10; curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
 curl -s -o /dev/null -w "API      : %{http_code}\n" localhost:8080/api/version
 ```
 
-![Pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
+Résultat attendu : `frontend : 200` et `API      : 502`. Dans un navigateur, la page ressemblerait à ceci (pour l'ouvrir vraiment, voir le NodePort de l'Atelier 07) :
+
+![Ce que montrerait un navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
 
 ### Étape 2 : Chaque composant à son rythme
 
 **À faire :** relancez l'API avec **3** répliques en gardant **1** frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # L'API seule monte à 3 répliques
@@ -446,17 +452,6 @@ kubectl scale deploy/padel365-api --replicas=3 && kubectl rollout status deploy/
 # Image et répliques de chaque composant
 kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,REPLIQUES:.spec.replicas
 ```
-
-**À faire :** en binôme, complétez le tableau en comparant avec la VM du fondateur (Atelier 01), où tout tournait dans un seul bloc.
-
-| Question | Un seul bloc (VM du fondateur) | Trois composants (Kubernetes) |
-| :--- | :--- | :--- |
-| L'API tombe : que voit le joueur ? | | |
-| Livrer une nouvelle API : que faut-il redémarrer ? | | |
-| Le samedi soir, que multiplie-t-on ? | | |
-| Combien de pipelines, d'images, de tableaux de bord ? | | |
-| Combien d'appels réseau pour afficher le classement ? | | |
-| Combien d'équipes peuvent livrer sans se coordonner ? | | |
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -492,7 +487,7 @@ Padel365 se répare et monte en charge. Mais elle n'est joignable que par un tun
 - [ ] `curl -s localhost:8080/api/version` (avec le tunnel) a renvoyé la version de l'API.
 - [ ] Après la suppression de tous les pods de l'API, 3 pods ont été recréés ; vous savez pourquoi un pod reste `Pending` (`Insufficient cpu`).
 - [ ] La sonde n'a affiché que des `200` pendant la livraison 1.4.1 ; après la livraison défectueuse, `rollout undo` a rétabli l'image `1.4.1`.
-- [ ] API à 0 réplique : le frontend répondait `200` et `/api` `502` ; le tableau « un bloc / trois composants » est rempli.
+- [ ] API à 0 réplique : le frontend répondait `200` et `/api` `502`.
 
 ---
 

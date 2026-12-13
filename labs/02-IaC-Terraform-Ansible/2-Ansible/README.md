@@ -1,0 +1,414 @@
+# Atelier 02, partie 2 : Configurer avec Ansible
+
+### Objectifs Pédagogiques :
+* **Relier** Terraform et Ansible : l'inventaire se construit à partir de la sortie `ips`.
+* **Ressentir** le coût d'une installation à la main, puis **réutiliser** le même playbook sur une nouvelle machine, sans rien réécrire.
+* **Compléter** un playbook Ansible, l'**appliquer** et **prouver l'idempotence** : une seconde exécution ne change rien.
+* **Détruire** l'environnement sans rien oublier.
+
+> Programme MG918 : chapitre 1 « Concepts introductifs » (Infrastructure as Code et gestion de configuration : Terraform / OpenTofu, Ansible) · Objectif « Comprendre les principes fondamentaux de la conteneurisation »
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+
+* **[Partie 1](../1-Terraform/README.md) terminée :** vos deux machines `padel365-dev-1` et `padel365-dev-2` existent, et `terraform output ips` affiche leurs adresses.
+* **Branche :** toujours `pratique-iac-depart`. Le dossier `ansible/` est à compléter dans cette partie.
+* **Coût :** l'exercice 4 ajoute une troisième machine ; le dernier exercice détruit toutes les machines : ne le sautez pas.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer.
+
+</div>
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Avant de commencer</strong></p>
+
+* Remplacez partout `<prenom>` par votre prénom, en minuscules et sans accent (exemple : `lea`).
+* Dans CloudShell, collez avec `Ctrl+Maj+V` ; dans `nano`, `Ctrl+O` puis `Entrée` enregistre, `Ctrl+X` quitte.
+
+</div>
+
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Un playbook Ansible en deux minutes</strong></p>
+
+Un playbook est un fichier YAML (l'indentation compte : deux espaces par niveau). Il dit **sur quelles machines** agir et **quel état obtenir**, tâche par tâche :
+
+```yaml
+- name: Socle des machines         # un « play »
+  hosts: nodes                     # sur quelles machines : un groupe de l'inventaire
+  become: true                     # avec les droits administrateur (sudo)
+  vars:
+    admin: lea                     # une variable, réutilisée plus bas par {{ admin }}
+  tasks:
+    - name: Paquets de base        # une tâche = un module + l'état voulu
+      ansible.builtin.apt:         # le module : gérer des paquets
+        name: [curl, chrony]
+        state: present             # « présents », pas « installe-les »
+```
+
+À chaque tâche, Ansible compare l'état voulu à la machine : `ok` (déjà conforme, rien à faire) ou `changed` (il a corrigé). C'est pourquoi relancer un playbook ne change rien.
+
+</div>
+
+---
+
+## Exercice 1 : L'inventaire, depuis la sortie Terraform
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Terraform **crée**, Ansible **configure** : les deux outils se passent la main par la sortie `ips`.
+* L'**inventaire** est la liste des machines sur lesquelles Ansible agit, rangées en **groupes**.
+
+</div>
+
+**À faire :** lisez l'exemple d'inventaire et la configuration d'Ansible, puis générez le vrai fichier `inventaire` : un groupe `nodes`, puis les adresses données par Terraform.
+
+**Terminal `bootstrap`, dossier `~`**
+
+```bash
+# Dossier Ansible
+cd ~/padel365/ansible
+# Un exemple d'inventaire (un groupe entre crochets, une adresse par ligne), puis les réglages d'Ansible
+cat inventaire.example ansible.cfg
+# Écrit l'inventaire : le nom du groupe, puis les adresses de la sortie Terraform, une par ligne
+# (-chdir=../terraform : lance Terraform dans ce dossier, sans quitter ansible/)
+{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# Vérifie le résultat
+cat inventaire
+```
+
+**À faire :** indiquez à Ansible la clé **privée** à utiliser, puis testez la connexion à toutes les machines du groupe.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Clé privée utilisée par Ansible pour se connecter (celle de la partie 1, sans .pub)
+export ANSIBLE_PRIVATE_KEY_FILE=~/.ssh/padel365
+# Le module ping sur toutes les machines du groupe
+ansible nodes -m ping
+```
+
+Résultat attendu : `SUCCESS` et `ping: pong` pour chacune des deux machines.
+
+![Sortie de ansible nodes -m ping : SUCCESS et ping: pong pour les deux machines](img/atelier02-ansible-ping.png)
+
+<details class="tip" markdown>
+<summary><strong>Indice : UNREACHABLE</strong></summary>
+
+Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE_PRIVATE_KEY_FILE` n'est pas définie (nouveau terminal ?) ; ou les adresses ont changé après un redémarrage du Learner Lab (indice de l'étape 4, exercice 3 de la partie 1, puis régénérez l'inventaire).
+
+</details>
+
+---
+
+## Exercice 2 : D'abord à la main
+
+**Le but :** sentir ce qu'Ansible va vous éviter.
+
+**À faire :** connectez-vous à la **première** machine et installez-y à la main les paquets de base du socle.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Adresse de la première machine : 2e ligne de l'inventaire (la 1re est [nodes])
+IP1=$(sed -n 2p inventaire); echo "$IP1"
+# Se connecte à la machine et installe les paquets à la main (attend jusqu'à 5 min si apt est occupé)
+time ssh -i ~/.ssh/padel365 ubuntu@"$IP1" "sudo apt-get -o DPkg::Lock::Timeout=300 update -q && sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q curl chrony fail2ban"
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Combien de temps a pris cette installation, pour **une** machine et **trois** paquets ?
+2. Le socle complet prévoit aussi un compte administrateur, sa clé SSH, un SSH durci et Docker. Combien de commandes faudrait-il pour tout faire à la main sur 2 machines ? Sur 30 ?
+3. Dans six mois, comment être sûr que toutes les machines ont été installées de la même façon ?
+
+</div>
+
+---
+
+## Exercice 3 : Compléter et appliquer le socle
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un playbook décrit un état voulu : relancé, il ne change rien (`changed=0`).
+* Un **gestionnaire** (*handler*) ne s'exécute que si une tâche qui le prévient a réellement changé quelque chose.
+
+</div>
+
+### Étape 1 : Votre clé et votre compte
+
+**À faire :** déposez votre clé **publique** là où le playbook la cherchera, à votre prénom.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Votre clé publique, nommée d'après votre prénom (jamais de clé privée ici)
+cp ~/.ssh/padel365.pub cles/<prenom>.pub
+```
+
+**À faire :** ouvrez `socle.yml` (`nano socle.yml`) et complétez les cinq `???`. Le reste est écrit : lisez-le.
+
+```yaml
+- name: Socle des machines Padel365
+  hosts: ???                       # le groupe de l'inventaire
+  become: true                     # avec les droits administrateur (sudo)
+  vars:
+    admin: ???                     # votre prénom, en minuscules et sans accent
+
+  tasks:
+    - name: Paquets de base
+      ansible.builtin.apt:
+        name: [curl, chrony, fail2ban]
+        state: ???                 # présents
+        update_cache: true         # met à jour la liste des paquets…
+        cache_valid_time: 3600     # … si elle a plus d'une heure
+        lock_timeout: 300          # attend 5 min si apt est déjà occupé
+
+    - name: Compte administrateur
+      ansible.builtin.user:
+        name: "{{ admin }}"
+        groups: ???                # le groupe des administrateurs Ubuntu
+        append: true               # sans perdre ses autres groupes
+        shell: /bin/bash
+
+    - name: Clé SSH de l'administrateur
+      ansible.posix.authorized_key:
+        user: "{{ admin }}"
+        key: "{{ lookup('file', 'cles/' + admin + '.pub') }}"   # lit cles/<prenom>.pub
+
+    - name: SSH sans mot de passe
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PasswordAuthentication'
+        line: PasswordAuthentication no
+        validate: sshd -t -f %s    # refuse une configuration invalide
+      notify: ???                  # prévient le handler, seulement si la ligne a changé
+
+    # … Docker et groupe docker : déjà écrits
+
+  handlers:
+    - name: Redémarrer SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+```
+
+| `???` | Ce qu'il faut obtenir |
+| :--- | :--- |
+| `hosts` | le groupe de votre fichier `inventaire` |
+| `admin` | votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
+| `state` (paquets) | les paquets doivent être **présents** |
+| `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
+| `notify` | le **nom exact** du gestionnaire déclaré en bas du fichier |
+
+<details class="tip" markdown>
+<summary><strong>Indice : les cinq valeurs</strong></summary>
+
+* Le groupe est entre crochets dans `inventaire` : `nodes`.
+* Pour un paquet installé, l'état s'écrit `present`.
+* Le groupe des administrateurs Ubuntu s'appelle `sudo`.
+* `notify` reprend mot pour mot le `name:` du handler : `Redémarrer SSH`.
+
+</details>
+
+### Étape 2 : Appliquer, deux fois
+
+**À faire :** complétez les deux commandes, puis lancez-les dans l'ordre. Lancez la seconde **deux fois** de suite.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# 1. Vérifie que le playbook est bien écrit, sans se connecter aux machines
+ansible-playbook ??? --???
+# 2. Applique le playbook sur les machines du groupe (deux fois de suite)
+ansible-playbook ???
+```
+
+| `???` | Ce qu'il faut mettre | Indice |
+| :--- | :--- | :--- |
+| le fichier (commandes 1 et 2) | le playbook à lancer | le fichier que vous venez de compléter |
+| l'option (commande 1) | l'option qui vérifie seulement l'écriture du fichier | `ansible-playbook --help \| grep syntax` |
+
+<details class="tip" markdown>
+<summary><strong>Réponse</strong></summary>
+
+```bash
+ansible-playbook socle.yml --syntax-check
+ansible-playbook socle.yml
+```
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : une erreur de verrou apt</strong></summary>
+
+Au premier démarrage, Ubuntu installe ses mises à jour en tâche de fond. Le playbook attend le verrou jusqu'à 5 minutes (`lock_timeout: 300`) ; s'il échoue malgré tout, relancez simplement la commande : c'est l'intérêt de l'idempotence.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Que valent `ok`, `changed` et `failed` dans le récapitulatif (`PLAY RECAP`) de la **première** exécution ? Et de la **seconde** ?
+2. Le gestionnaire « Redémarrer SSH » s'est-il exécuté la seconde fois ? Pourquoi ?
+3. Connectez-vous avec **votre** compte : `ssh -i ~/.ssh/padel365 <prenom>@<une IP de l'inventaire> docker --version`. Qui a créé ce compte, et qui a installé Docker sur cette machine ?
+4. Pour la tâche « Paquets de base », qu'a affiché Ansible pour la machine où vous aviez installé les paquets à la main (exercice 2) ? Et pour l'autre ?
+
+</div>
+
+### Étape 3 : Prévoir avant d'agir
+
+**À faire :** dans `socle.yml`, ajoutez le paquet `tree` à la liste des paquets de base : `[curl, chrony, fail2ban, tree]`. Puis demandez à Ansible ce qui **changerait**, sans rien installer.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# --check : simule, sans rien modifier ; --diff : montre les différences
+ansible-playbook socle.yml --check --diff
+```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Première application : plusieurs tâches `changed` (en jaune). Seconde : tout est `ok` (en vert) et `changed=0`. Avec `--check --diff`, rien n'est installé : Ansible annonce seulement que `tree` serait ajouté (`changed=1`).
+
+</details>
+
+**Puis retirez `tree`** de la liste des paquets : il servait seulement à cette simulation.
+
+---
+
+## Exercice 4 : Une nouvelle machine arrive
+
+**Le but :** voir le vrai gain d'Ansible : une machine de plus, et rien à réécrire.
+
+### Étape 1 : Ajouter une troisième machine (Terraform)
+
+**À faire :** créez une troisième machine, en remplaçant le nombre de machines le temps de cette commande. Dans un nouveau terminal, refaites d'abord les deux `export TF_VAR_…` de la partie 1.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Dossier Terraform, là où se trouve l'état
+cd ~/padel365/terraform
+# Une machine de plus : seule padel365-dev-3 est créée (répondez yes)
+terraform apply -var-file=formation.tfvars -var nb_nodes=3
+```
+
+Résultat attendu : `Apply complete! Resources: 1 added, 0 changed, 0 destroyed.`
+
+<details class="tip" markdown>
+<summary><strong>Indice : <code>UnauthorizedOperation</code> ou <code>InvalidInstanceID.NotFound</code> juste après la création</strong></summary>
+
+AWS n'a pas encore fini d'enregistrer la machine, mais elle existe : `terraform state list` la montre. Retirez la marque « abîmée » avec `terraform untaint 'aws_instance.node[2]'`, puis relancez la commande `apply` : `No changes`, ou seulement la sortie `ips` à mettre à jour.
+
+</details>
+
+### Étape 2 : Le même playbook, sans rien changer
+
+**À faire :** régénérez l'inventaire avec la commande de l'exercice 1, puis relancez **exactement** le même playbook.
+
+**Terminal `bootstrap`, dossier `~/padel365/terraform`**
+
+```bash
+# Dossier Ansible
+cd ~/padel365/ansible
+# Régénère l'inventaire : il contient maintenant 3 adresses
+{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+cat inventaire
+# Le même playbook, sans rien modifier
+ansible-playbook socle.yml
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice : la nouvelle machine est <code>UNREACHABLE</code></strong></summary>
+
+Elle finit de démarrer : attendez une minute, puis relancez le playbook.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans le récapitulatif, que vaut `changed` pour les deux anciennes machines ? Et pour la nouvelle ?
+2. Qu'avez-vous dû modifier dans `socle.yml` pour configurer cette nouvelle machine ?
+3. Sans Ansible, qu'auriez-vous dû refaire sur `padel365-dev-3` ?
+
+</div>
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+Les deux anciennes machines : `changed=0`. La nouvelle : plusieurs tâches `changed` (paquets, compte, clé, SSH, Docker), `failed=0`. Vous n'avez pas touché à `socle.yml`.
+
+</details>
+
+---
+
+## Exercice 5 : Détruire l'environnement
+
+**À faire :** supprimez tout l'environnement créé en partie 1, puis prouvez que l'état est vide. La destruction demande les mêmes variables que le plan : dans un nouveau terminal, refaites d'abord les deux `export TF_VAR_…` de la partie 1.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Revient dans le dossier Terraform, là où se trouve l'état
+cd ~/padel365/terraform
+# Détruit tout ce que l'état connaît (répondez yes)
+terraform destroy -var-file=formation.tfvars
+# Liste les ressources connues de l'état : plus rien
+terraform state list
+```
+
+Terraform affiche la liste de ce qu'il va supprimer, puis demande une confirmation : seule la réponse `yes` est acceptée.
+
+```text
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: yes
+```
+
+Résultat attendu : `Destroy complete! Resources: 10 destroyed.` (les 9 ressources de la partie 1, plus la troisième machine), puis aucune ligne pour `terraform state list`.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Comment Terraform sait-il quoi détruire, sans toucher à `bootstrap` ni à votre cluster, qui sont dans le même compte AWS ?
+2. Un environnement de recette qu'on détruit chaque soir et qu'on recrée chaque matin : quel gain pour la facture ? Quelle condition pour que ce soit possible ?
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin : un autre environnement, le même code</strong></summary>
+
+`terraform/recette.tfvars` décrit un autre environnement avec le même code. Comparez : `diff formation.tfvars recette.tfvars`. Seules les **valeurs** changent : c'est le même principe que les fichiers de valeurs Helm de l'Atelier 08.
+
+</details>
+
+---
+
+## À retenir
+
+* Terraform **crée** (partie 1), Ansible **configure** : la sortie `ips` de l'un devient l'inventaire de l'autre.
+* Ansible, c'est l'installation **écrite une fois** : la même commande configure 2, 3 ou 100 machines à l'identique, et ne refait que ce qui manque.
+* Un playbook décrit un **état voulu** : relancé, il ne change rien (`changed=0`) ; `--check --diff` montre ce qui changerait, sans agir ; un *handler* ne s'exécute que si une tâche a changé quelque chose.
+* `terraform destroy` supprime tout ce que l'état connaît, et rien d'autre.
+
+L'infrastructure se recrée en quelques minutes. Mais l'application, elle, s'installe encore différemment sur chaque machine (« Java 21 chez Léa, Java 17 sur le serveur ») : l'Atelier 03 l'emballe dans des **images de conteneur**.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] `ansible nodes -m ping` répondait `pong` pour les deux machines.
+- [ ] La seconde exécution d'`ansible-playbook socle.yml` affichait `changed=0` pour les deux machines.
+- [ ] Vous vous êtes connecté avec votre compte, créé par Ansible, et `docker --version` répondait.
+- [ ] Après l'ajout d'une troisième machine, le même playbook affichait `changed=0` pour les deux anciennes et configurait la nouvelle.
+- [ ] `terraform state list` n'affiche plus rien après `terraform destroy`.
+
+---
+
+👉 Rendez-vous à l'[Atelier 03 : Construire les images de Padel365](../../03-Images-Docker/README.md).

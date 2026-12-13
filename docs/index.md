@@ -21,8 +21,8 @@ web (React + Nginx) ──/api──> api (Spring Boot, Java 21) ──> Postgre
 
 ```mermaid
 flowchart LR
-    A["00 · Environnement"] --> B["01 · 12 facteurs<br/>élasticité"]
-    B --> C["02 · IaC<br/>VM vs conteneur"]
+    A["00 · Environnement"] --> B["01 · Git<br/>Merge Request"]
+    B --> C["02 · IaC<br/>Terraform, Ansible"]
     C --> D["03 · Images"]
     D --> E["04 · Réseau<br/>Compose"]
     E --> F["05 · CI<br/>registre"]
@@ -30,15 +30,14 @@ flowchart LR
     G --> H["07 · Exposer<br/>isoler"]
     H --> I["08 · Helm<br/>sidecar"]
     I --> J["09 · CaaS<br/>Knative"]
-    J --> K["10 · Étude de cas"]
 ```
 
 | Jour | Module du cours | Ateliers |
 | :--- | :--- | :--- |
-| Jour 1 · matin | 1 · Concepts introductifs | 00 Environnement · 01 12 facteurs et élasticité · 02 Infrastructure as Code, VM et conteneur |
+| Jour 1 · matin | 1 · Concepts introductifs | 00 Environnement · activité 12 facteurs (en salle) · 01 Workflow Git · 02 Infrastructure as Code (Terraform, Ansible) |
 | Jour 1 · après-midi | 2 · Conteneurs | 03 Images Docker · 04 Réseau, stockage et Compose · 05 CI GitLab et registre |
 | Jour 2 · matin | 3 · Orchestration | 06 Kubernetes déploie et répare · 07 Exposer, configurer, isoler |
-| Jour 2 · après-midi | 3 · Composants complémentaires, 4 · Service de conteneurisation | 08 Helm et sidecar · 09 CaaS avec Knative · 10 Étude de cas |
+| Jour 2 · après-midi | 3 · Composants complémentaires, 4 · Service de conteneurisation | 08 Helm et sidecar · 09 CaaS avec Knative |
 
 [:octicons-arrow-right-24: Voir le détail des ateliers](labs/index.md){ .md-button .md-button--primary }
 

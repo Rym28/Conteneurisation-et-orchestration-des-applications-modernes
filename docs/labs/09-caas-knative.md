@@ -15,6 +15,7 @@
 * **Atelier 08 terminé :** fichier `~/valeurs-formation.yaml`, namespaces `padel365-dev` et `padel365-prod` supprimés.
 * **Navigateur :** le NodePort `31080` du cluster (ou [l'Annexe de l'Atelier 00](00-installation-cluster-cloudshell.md#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur)).
 * Deux terminaux `bootstrap`.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -48,7 +49,7 @@ Knative Service ──► Configuration ──► Révision web-v1 (immuable) �
 
 ## Étape 0 : Préparer le terminal `bootstrap`
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Version de la CLI Knative
@@ -61,7 +62,7 @@ cd ~/padel365 && git stash -u -q; git switch -q main && git pull -q
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Supprime le namespace de l'atelier (Knative reste installé)
@@ -93,7 +94,7 @@ Puis reprenez l'exercice 2 (ou l'exercice 1 si Knative n'est pas installé : `ku
 
 **À faire :** installez Knative Serving et sa couche réseau Kourier, exposez Kourier sur le NodePort `31080`, puis donnez à Knative le domaine `<IP>.sslip.io`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Définitions (CRD) et cœur de Knative Serving
@@ -134,7 +135,7 @@ kubectl get pods -n knative-serving; kubectl get pods -n kourier-system
 
 **À faire :** créez le namespace `padel365-caas` et son secret de registre, puis installez le chart **sans** frontend (0 réplique web) : la base et l'API restent des objets Kubernetes classiques.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Namespace par défaut de l'atelier, accès au registre
@@ -150,7 +151,7 @@ helm install padel365 charts/padel365 -f ~/valeurs-formation.yaml --set web.repl
 
 **À faire :** déployez le frontend comme service Knative `web`, puis ouvrez l'URL affichée dans votre navigateur, **en ajoutant `:31080`**.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Image, port du conteneur, adresse de l'API, secret de registre, nom de la révision
@@ -195,7 +196,7 @@ kubectl get deploy,pods
 
 **À faire :** dans le second terminal, surveillez les pods. N'envoyez plus aucune requête et attendez qu'il n'y ait plus aucun pod `web`.
 
-**Terminal `bootstrap`** (second terminal)
+**Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
 # Pods du namespace en continu (laisser ouvert)
@@ -204,7 +205,7 @@ kubectl get pods -n padel365-caas --watch
 
 **À faire :** une fois les pods `web` disparus, mesurez la première requête, puis la suivante.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # URL du service Knative
@@ -239,7 +240,7 @@ curl -s -o /dev/null -w "chaud : %{time_total} s\n" $URL_WEB/healthz
 
 **À faire :** déployez l'API comme service Knative `api`, branchée sur la base du chart, avec le commit `rev1`, et mesurez son temps de démarrage.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # API Knative : base du chart, mot de passe lu dans le Secret padel365-db, un pod toujours chaud
@@ -255,7 +256,7 @@ curl -s $URL_API/api/version; echo
 
 **À faire :** créez la révision `rev2` (seul le commit change), en ne lui envoyant que 10 % du trafic, puis envoyez 40 requêtes et comptez les réponses de chaque révision.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Nouvelle révision ; la route garde 90 % sur rev1, 10 % sur la dernière révision
@@ -286,7 +287,7 @@ for i in $(seq 40); do curl -s $URL_API/api/version | jq -r .commit; done | sort
 
 **À faire :** libérez le cluster : supprimez le namespace `padel365-caas`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Supprime les services Knative, la release Helm et la base de l'atelier
@@ -304,7 +305,7 @@ kubectl config set-context --current --namespace=default
 * Les **révisions** rendent la livraison progressive (90/10) et le retour arrière immédiats, sans outil supplémentaire.
 * Le CaaS convient aux services **sans état** et au trafic irrégulier ; la base de données va vers un service managé.
 
-Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS. L'Atelier 10 vous demande de **choisir** : pour trois applications réelles, quelle plateforme, et pourquoi ?
+Vous avez parcouru toute la chaîne : VM, conteneur, image, CI, orchestrateur, paquet, CaaS.
 
 <details class="tip" markdown>
 <summary><strong>Pour aller plus loin : ateliers AWS Academy</strong></summary>
@@ -328,4 +329,4 @@ Votre formateur peut vous inscrire à un cours AWS Academy pour essayer un servi
 
 ---
 
-👉 Rendez-vous à l'[Atelier 10 : Étude de cas, choisir l'architecture](10-etude-de-cas-architecture.md).
+🏁 C'est le dernier atelier du parcours.

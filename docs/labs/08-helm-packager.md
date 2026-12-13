@@ -16,6 +16,7 @@
 * **Branche :** `main`, dossier `charts/padel365`.
 * **Votre jeton GitLab** (portée `read_registry`), comme à l'Atelier 06.
 * Le namespace `padel365` de l'Atelier 07 a été supprimé : vous repartez d'un cluster libre.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -50,7 +51,7 @@ charts/padel365/                     helm install / upgrade
 
 **À faire :** mettez Padel365 à jour sur `main` et placez-vous dans le dossier du chart.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Dépôt à jour sur main
@@ -62,7 +63,7 @@ kubectl get namespaces
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Désinstalle les releases et supprime les namespaces de l'atelier
@@ -86,7 +87,7 @@ kubectl delete namespace padel365-dev padel365-prod --ignore-not-found --wait=tr
 
 **À faire :** affichez le chart, ses valeurs par défaut et le gabarit des Services.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Fichiers du chart
@@ -101,7 +102,7 @@ cat charts/padel365/templates/services.yaml
 
 **À faire :** rendez le chart avec un NodePort pour le frontend, et regardez le Service obtenu.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Rendu local avec deux valeurs changées en ligne de commande ; seul le Service web est affiché
@@ -115,7 +116,6 @@ helm lint charts/padel365
 
 1. Quelle différence entre `version` et `appVersion` dans `Chart.yaml` ? Laquelle change quand l'équipe livre l'API 1.4.1 ?
 2. Dans `services.yaml`, quelle condition fait apparaître la ligne `nodePort:` ? Que se passe-t-il si `web.service.type` reste `ClusterIP` ?
-3. Ouvrez `templates/db.yaml` : quand le chart crée-t-il le Secret `padel365-db`, et quand ne le crée-t-il pas ?
 
 </div>
 
@@ -135,7 +135,7 @@ helm lint charts/padel365
 
 **À faire :** créez `~/valeurs-formation.yaml` et remplacez les `???` : le secret d'accès au registre de l'Atelier 06, les dépôts d'images de l'usine, un Service web de type NodePort sur le port `30365`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Squelette ; $REGISTRE est remplacé par l'adresse du registre à la création
@@ -157,7 +157,7 @@ helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep -E "image
 
 **À faire :** créez le namespace `padel365-dev` et son secret de registre, puis installez la release `padel365`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Namespace et accès au registre privé
@@ -169,9 +169,20 @@ helm install padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yam
 # Releases du namespace, puis objets créés
 helm list -n padel365-dev
 kubectl get all -n padel365-dev
+# Ce que Helm a enregistré dans le namespace
+kubectl get secrets -n padel365-dev
 ```
 
-**À faire :** ouvrez `http://<IP publique d'un nœud>:30365` dans votre navigateur.
+**À faire :** affichez l'adresse de Padel365, puis ouvrez-la dans votre navigateur.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Adresse publique de k8s-control, lue dans la configuration de kubectl (comme à l'Atelier 07)
+IP_CTRL=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | cut -d/ -f3 | cut -d: -f1)
+# L'adresse à ouvrir dans votre navigateur
+echo "http://$IP_CTRL:30365"
+```
 
 ![Padel365 installée par Helm dans padel365-dev, ouverte sur le NodePort 30365](img/atelier08-navigateur-dev.png)
 
@@ -187,8 +198,8 @@ kubectl get all -n padel365-dev
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Comparez avec l'Atelier 06 : combien de commandes `sed` et `patch` avez-vous écrites cette fois ?
-2. Où Helm range-t-il l'historique de la release ? (`kubectl get secrets -n padel365-dev`)
+1. Comparez avec les Ateliers 06 et 07 : combien de commandes `sed` et `patch` avez-vous écrites cette fois ?
+2. Où Helm range-t-il l'historique de la release ?
 
 </div>
 
@@ -205,7 +216,7 @@ kubectl get all -n padel365-dev
 
 **À faire :** passez l'API en version `1.4.1` et à 2 répliques, consultez l'historique et les valeurs de la release, puis revenez à la révision 1.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Mise à jour : mêmes valeurs, plus deux surcharges
@@ -247,7 +258,7 @@ kubectl get deploy padel365-api -n padel365-dev -o wide
 
 **À faire :** lisez les surcharges de production, créez le namespace `padel365-prod`, son secret de registre et le Secret de la base, puis installez en empilant vos valeurs et celles de production.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Ce que la production change
@@ -290,7 +301,7 @@ Les deux `--set api.metrics…` désactivent la supervision : le cluster de form
 
 **À faire :** dans `padel365-dev`, ajoutez au pod web un conteneur `sonde` qui interroge `localhost:8080/healthz` toutes les 5 secondes, puis lisez ses journaux.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Ajoute un second conteneur à la liste des conteneurs du pod web
@@ -314,7 +325,7 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 
 **À faire :** ce sidecar a été ajouté à la main, hors du chart. Mettez à jour la release (frontend en 1.4.1), puis regardez si le sidecar existe toujours, et si Helm le connaît.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Mise à jour de la release : seul le tag du frontend change
@@ -335,7 +346,7 @@ helm get manifest padel365 -n padel365-dev | grep -c "name: sonde"
 
 **À faire :** libérez le cluster pour l'Atelier 09 : désinstallez les deux releases et supprimez leurs namespaces.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Désinstalle les releases, puis supprime les namespaces (et leurs volumes)

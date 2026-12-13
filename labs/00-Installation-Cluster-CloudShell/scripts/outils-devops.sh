@@ -5,8 +5,8 @@
 # À lancer sur bootstrap, en utilisateur ubuntu (sudo sans mot de passe) :
 #   curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh | bash
 #
-# Installe : OpenTofu, Ansible, jq, Trivy, CLI Knative (kn)
-# (en plus de Docker, kubectl, Helm, Terraform et AWS CLI installés par le lanceur).
+# Installe : Ansible, jq, Trivy, CLI Knative (kn), et vérifie Terraform
+# (Docker, kubectl, Helm, Terraform et AWS CLI sont installés par le lanceur).
 # Remplace le dépôt ~/formation (formation Kubernetes) par celui de cette formation,
 # en conservant le cluster : l'ancien dépôt, qui contient l'état Terraform du cluster
 # et ses scripts, est déplacé dans ~/cluster-k8s, et les commandes cluster-create,
@@ -68,17 +68,14 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-etape "2/5 OpenTofu (dépôt APT officiel)"
-# ------------------------------------------------------------------------------
-if command -v tofu >/dev/null; then
-  ok "déjà installé : $(tofu version | head -1)"
-elif telecharger https://get.opentofu.org/install-opentofu.sh "$TMP/install-opentofu.sh" \
-     && chmod +x "$TMP/install-opentofu.sh" \
-     && sudo DEBIAN_FRONTEND=noninteractive "$TMP/install-opentofu.sh" --install-method deb >"$TMP/tofu.log" 2>&1; then
-  ok "$(tofu version | head -1)"
+etape "2/5 Terraform (installé par le lanceur, utilisé par l'Atelier 02)"
+# Terraform vient du dépôt APT HashiCorp, configuré par bootstrap-ec2.sh
+if command -v terraform >/dev/null; then
+  ok "$(terraform version | head -1)"
+elif sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q terraform >/dev/null 2>&1; then
+  ok "$(terraform version | head -1)"
 else
-  tail -5 "$TMP/tofu.log" 2>/dev/null
-  echec "OpenTofu" "installation OpenTofu"
+  echec "Terraform" "terraform introuvable et apt-get install terraform a échoué"
 fi
 
 # ------------------------------------------------------------------------------
@@ -105,7 +102,7 @@ else
   echec "kn" "installation du CLI Knative"
 fi
 
-# Docker sans sudo (Ateliers 01, 03, 04) : le lanceur ajoute déjà ubuntu au groupe docker ;
+# Docker sans sudo (Ateliers 02, 03, 04) : le lanceur ajoute déjà ubuntu au groupe docker ;
 # on le vérifie, au cas où.
 if command -v docker >/dev/null && ! id -nG "$USER" | grep -qw docker; then
   sudo usermod -aG docker "$USER" \
@@ -173,7 +170,7 @@ echo ""
 echo "==> Versions installées"
 # ------------------------------------------------------------------------------
 printf '    %-10s %s\n' \
-  "tofu"     "$(version tofu tofu version)" \
+  "terraform" "$(version terraform terraform version)" \
   "ansible"  "$(version ansible ansible --version)" \
   "jq"       "$(version jq jq --version)" \
   "trivy"    "$(version trivy trivy --version)" \

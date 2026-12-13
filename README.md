@@ -25,16 +25,15 @@ Tout le contenu de la formation est publié sur le site :
 | # | Jour | Atelier |
 | :---: | :---: | :--- |
 | 00 | 1 | Préparer l'environnement : `bootstrap`, cluster et usine (GitLab, registre, runner) |
-| 01 | 1 | 12 facteurs et élasticité (pets / cattle, services managés) |
-| 02 | 1 | Infrastructure as Code avec OpenTofu et Ansible, puis conteneur contre VM |
+| 01 | 1 | Workflow collaboratif avec Git : branche, commit, Merge Request, revue |
+| 02 | 1 | Infrastructure as Code : Terraform (partie 1), puis Ansible (partie 2) |
 | 03 | 1 | Images Docker : architecture, Dockerfile multi-stage, cache, registre |
 | 04 | 1 | Réseau, stockage et Docker Compose |
-| 05 | 1 | Intégration continue GitLab CI et registre d'images |
+| 05 | 1 | Intégration continue : GitLab CI et registre d'images (partie 1), puis la même CI avec Jenkins (partie 2, facultative) |
 | 06 | 2 | Kubernetes déploie, répare et met à l'échelle |
 | 07 | 2 | Exposer (Gateway API), configurer (ConfigMap, Secret) et isoler (NetworkPolicy) |
 | 08 | 2 | Composants complémentaires : Helm et sidecar |
 | 09 | 2 | CaaS et serverless de conteneurs avec Knative |
-| 10 | 2 | Étude de cas : choisir et justifier une architecture |
 
 ---
 

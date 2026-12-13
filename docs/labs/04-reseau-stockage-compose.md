@@ -14,7 +14,7 @@
 * **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md). Docker et `jq` sont installés sur `bootstrap`.
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab.
 * **Branche de départ :** `pratique-3.1-depart`, dont `compose.yaml` ne décrit que la base. Le Dockerfile de l'API est repris de `main` à l'étape 0 : cet atelier ne dépend pas de l'Atelier 03.
-* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**. Il précise aussi le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365/infra$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -34,7 +34,7 @@ compose.yaml ── web (Nginx, port 8080) ──/api──► api (Spring Boot,
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Une commande déjà vue (Ateliers 01 et 03) n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
+* Une commande déjà vue (Ateliers 02 et 03) n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
 * Pour modifier un fichier sur `bootstrap` : `nano fichier`, `Ctrl+O`, `Entrée`, `Ctrl+X`.
 
 </div>
@@ -45,14 +45,14 @@ compose.yaml ── web (Nginx, port 8080) ──/api──► api (Spring Boot,
 
 **À faire :** ouvrez `bootstrap`, placez-vous sur la branche de départ, reprenez le Dockerfile de l'API depuis `main` et téléchargez l'image de l'API publiée par le formateur.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Ouvre un terminal sur la machine bootstrap
 ssh bootstrap
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Clone Padel365 si besoin, puis met de côté d'éventuels restes d'un atelier précédent
@@ -70,7 +70,7 @@ docker pull $REGISTRE/padel365/padel365/api:1.4.0
 <details class="warning" markdown>
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Supprime les conteneurs, le réseau et le volume créés à la main
@@ -97,7 +97,7 @@ cd ~/padel365 && docker compose down -v
 
 **À faire :** lancez une base sur le réseau par défaut, puis essayez de la joindre par son nom depuis un second conteneur.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Liste les réseaux existants : bridge, host, none
@@ -112,11 +112,20 @@ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db
 
 **À faire :** refaites le test `pg_isready` en remplaçant `db` par l'adresse IP affichée, puis supprimez la base.
 
+<details class="tip" markdown>
+<summary><strong>Indice : « no response », puis le test par l'adresse</strong></summary>
+
+* `db:5432 - no response` est normal : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.
+* Même commande `pg_isready`, avec `-h` suivi de l'adresse affichée (par exemple `172.17.0.2`) : la réponse attendue est `accepting connections`.
+* Pour supprimer la base : `docker rm -f db`.
+
+</details>
+
 ### Étape 2 : Un réseau personnalisé
 
 **À faire :** créez le réseau `padel-net`, relancez la base dessus, et testez de nouveau par le nom, depuis ce réseau.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Crée un réseau bridge personnalisé
@@ -132,7 +141,7 @@ docker run --rm --network none alpine:3.21 ip -o addr
 <details class="tip" markdown>
 <summary><strong>Indice : « db » existe déjà</strong></summary>
 
-Un nom de conteneur est unique : supprimez d'abord l'ancien `db` avec la commande de l'Atelier 01 (`docker rm -f`).
+Un nom de conteneur est unique : supprimez d'abord l'ancien `db` avec `docker rm -f db`.
 
 </details>
 
@@ -152,14 +161,14 @@ Un nom de conteneur est unique : supprimez d'abord l'ancien `db` avec la command
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* La configuration de l'API vient de l'**environnement** (facteur 3) : la même image joint n'importe quelle base.
+* L'adresse de la base n'est pas écrite dans l'image : on la donne au lancement du conteneur (`-e SPRING_DATASOURCE_URL=…`). La même image peut donc servir avec n'importe quelle base (facteur 3 des 12 facteurs, vus en cours).
 * Publier un port (`-p`) ouvre **une porte** depuis l'hôte ; le reste du trafic reste privé au réseau.
 
 </div>
 
 **À faire :** lancez l'API publiée par le formateur sur `padel-net`, en lui donnant l'adresse de la base **par son nom** et le mot de passe, et en publiant son port 8080 sur le port 8081 de `bootstrap`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Lance l'API sur padel-net ; seul son port est publié vers bootstrap
@@ -171,27 +180,34 @@ docker run -d --name api --network padel-net -p 8081:8080 \
 docker logs -f api
 ```
 
-**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis essayez de joindre la base **depuis `bootstrap`**.
+**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis vérifiez si le port de la base est publié sur `bootstrap`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le classement, calculé par l'API à partir de la base
 curl -s localhost:8081/api/classement | head -c 300; echo
 # Utilisateur du processus de l'API
 docker exec api id -u
-# La base est-elle joignable depuis bootstrap ? (aucun port publié)
-timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432' && echo "base joignable" || echo "base injoignable depuis l'hôte"
+# Le port de la base est-il publié sur bootstrap ? (aucun -p sur la base)
+timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432' && echo "port 5432 publié" || echo "port 5432 non publié : la base n'est pas exposée"
 ```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. D'où viennent les joueurs du classement, alors que vous n'avez rien inséré ?
-2. Pourquoi la base est-elle injoignable depuis `bootstrap`, alors que l'API la joint ? Est-ce un défaut ou une qualité ?
+2. Pourquoi le port de la base n'est-il pas publié sur `bootstrap`, alors que l'API la joint ? Est-ce un défaut ou une qualité ?
 3. Combien de paramètres avez-vous dû taper pour lancer seulement deux conteneurs ? Qu'en serait-il avec dix ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : d'où viennent les joueurs ?</strong></summary>
+
+Relisez le début du journal de l'API : `docker logs api | grep -i migrat`. Les lignes affichées montrent ce que l'API a fait dans la base à son démarrage.
+
+</details>
 
 ---
 
@@ -209,7 +225,7 @@ timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432' && echo "base joignable" || e
 
 **À faire :** enregistrez un match, recréez le conteneur `db` (sans volume), puis comptez les matchs.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Enregistre un match par l'API
@@ -237,7 +253,7 @@ docker restart api && sleep 25 && curl -s localhost:8081/api/matchs | jq length
 
 **À faire :** regardez où Docker range réellement ce volume sur `bootstrap`.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Emplacement du volume sur le disque de l'hôte
@@ -251,7 +267,7 @@ sudo ls "$(docker volume inspect pgdata --format '{{.Mountpoint}}')" | head
 
 1. Combien de matchs après la recréation **sans** volume ? **Avec** volume ? Expliquez.
 2. Un *bind mount* (`-v ./src:/app/src`) monte un dossier de l'hôte. Pourquoi est-il pratique en développement et déconseillé en production ?
-3. Pour la base de production de Padel365, un volume sur un seul serveur suffit-il ? Quelle alternative le module 1 a-t-elle présentée ?
+3. Pour la base de production de Padel365, un volume sur un seul serveur suffit-il ? Quelle alternative le module 1 a-t-il présentée ?
 
 </div>
 
@@ -264,7 +280,7 @@ sudo ls "$(docker volume inspect pgdata --format '{{.Mountpoint}}')" | head
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* `compose.yaml` décrit, de façon **déclarative** et versionnée, tout ce que vous avez tapé à la main : services, réseau, volumes, variables, ordre de démarrage.
+* `compose.yaml` décrit, de façon **déclarative** et versionnée, tout ce que vous avez tapé à la main : services, volumes, variables, ordre de démarrage. Le réseau, Compose le crée tout seul.
 * Compose pilote **un seul hôte** : ni répartition sur plusieurs machines, ni haute disponibilité.
 
 </div>
@@ -273,7 +289,7 @@ sudo ls "$(docker volume inspect pgdata --format '{{.Mountpoint}}')" | head
 
 **À faire :** lisez le `compose.yaml` de départ et créez le fichier `.env`, jamais versionné, qui porte le mot de passe de la base.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le compose.yaml de départ : seul le service db est décrit
@@ -332,7 +348,7 @@ cat .env.example && cp .env.example .env
 
 **À faire :** lancez l'application complète en passant le commit Git à l'API, puis vérifiez l'état des services et interrogez l'API **à travers le frontend**.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Construit les images manquantes et lance db, api et web
@@ -343,6 +359,8 @@ docker compose ps
 curl -s localhost:8080/api/version; echo
 # Le réseau créé par Compose
 docker network ls --filter name=padel365
+# Le volume créé par Compose
+docker volume ls --filter name=padel365
 ```
 
 La première construction du frontend prend une à deux minutes.
@@ -353,7 +371,7 @@ La première construction du frontend prend une à deux minutes.
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. La requête `/api/version` arrive sur le port 8080, celui du **frontend**. Qui la relaie jusqu'à l'API ?
-2. Quel réseau Compose a-t-il créé, et quel volume ? Vous ne les avez pas déclarés : d'où viennent-ils ?
+2. Quel réseau Compose a-t-il créé ? Personne ne l'a déclaré : d'où vient-il ? Et pourquoi le volume s'appelle-t-il `padel365_pgdata`, et pas `pgdata` comme dans le fichier ?
 3. Quelles valeurs de `compose.yaml` et de `.env` changeraient entre la recette et la production ?
 
 </div>
@@ -371,7 +389,7 @@ La commande `curl -X POST` de l'exercice 3 sur le port 8080, `jq length` pour co
 
 **À faire :** essayez de lancer deux copies de l'API.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Demande deux instances du service api
@@ -413,4 +431,4 @@ Padel365 se lance partout en une commande. Reste un geste manuel : construire et
 
 ---
 
-👉 Rendez-vous à l'[Atelier 05 : La CI construit et publie l'image](05-ci-gitlab-registre.md).
+👉 Rendez-vous à l'[Atelier 05 : La CI construit et publie l'image](05-1-gitlab-ci.md).

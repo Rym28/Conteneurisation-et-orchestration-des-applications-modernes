@@ -6,7 +6,7 @@ Conformément au programme de la formation **MG918 « Conteneurisation et orches
 | :--- | :--- | :--- |
 | Début du Jour 1 | Test de positionnement (lien communiqué par le formateur) | 5 min |
 | Chaque atelier | Critères de validation (checklist en fin d'énoncé) et questions « À vous de répondre » | en continu |
-| Fin du Jour 2 | Restitution de l'étude de cas (Atelier 10), puis QCM ci-dessous et évaluation à chaud | 20 min |
+| Fin du Jour 2 | QCM ci-dessous et évaluation à chaud | 20 min |
 
 ---
 
@@ -24,7 +24,7 @@ Une seule bonne réponse par question. Le formateur donne la correction en séan
     a) elle est compressée · b) l'image finale ne contient que ce qui sert à l'exécution · c) elle n'a pas de couches · d) elle est construite par la CI
 5. Pourquoi taguer une image par le commit plutôt que par `latest` ?
     a) c'est plus court · b) pour savoir exactement quel code tourne et pouvoir revenir en arrière · c) le registre l'exige · d) pour accélérer le téléchargement
-6. Que fait `tofu plan` ?
+6. Que fait `terraform plan` ?
     a) crée l'infrastructure · b) montre ce qui serait créé, modifié ou détruit, sans rien changer · c) détruit l'infrastructure · d) configure les serveurs
 7. Quel composant de Kubernetes choisit le nœud d'un nouveau pod ?
     a) kubelet · b) kube-proxy · c) scheduler · d) etcd

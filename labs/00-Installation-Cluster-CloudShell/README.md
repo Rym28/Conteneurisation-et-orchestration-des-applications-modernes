@@ -5,14 +5,14 @@
 * **Se connecter** à l'usine partagée du formateur : GitLab, son registre d'images et son exécuteur de pipelines (GitLab Runner).
 * **Maîtriser** le coût de l'environnement : arrêt le soir, reprise le matin, suppression en fin de formation.
 
-> Programme MG918 : préparation de l'environnement des ateliers 01 à 10 (chapitres 1 à 4)
+> Programme MG918 : préparation de l'environnement des ateliers 02 à 10 (chapitres 1 à 4)
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
 * **Outils :** un navigateur. Rien ne s'installe sur votre poste.
 * **Fournis par le formateur :** votre accès **AWS Academy Learner Lab**, puis votre identifiant et votre mot de passe **GitLab**, sur l'**usine** qu'il a préparée pour toute la session (GitLab, registre d'images, GitLab Runner). Vous ne créez pas l'usine : vous n'avez à vous que `bootstrap` et votre cluster Kubernetes.
-* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** (le terminal de la console AWS) ou **Terminal `bootstrap`** (ouvert depuis CloudShell avec `ssh bootstrap`).
+* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** (le terminal de la console AWS) ou **Terminal `bootstrap`** (ouvert depuis CloudShell avec `ssh bootstrap`). Il précise aussi le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365/infra$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -67,7 +67,7 @@ Votre navigateur -> AWS CloudShell -> ssh bootstrap -> cluster kubeadm (k8s-cont
 
 **À faire :** lancez la création de votre environnement.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Crée bootstrap, le cluster et installe tous les outils de la formation
@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestra
 L'installation prend environ 15 minutes : le formateur commence le module 1 pendant ce temps. Elle est finie à la ligne :
 
 ```text
-==> Environnement prêt. Journal complet : /var/log/bootstrap-ec2.log
+==> Environnement prêt.
 ```
 
 <details class="tip" markdown>
@@ -94,7 +94,7 @@ L'installation prend environ 15 minutes : le formateur commence le module 1 pend
 
 **À faire :** ouvrez un terminal sur `bootstrap`.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Ouvre une session sur bootstrap (pour revenir dans CloudShell : exit)
@@ -103,13 +103,13 @@ ssh bootstrap
 
 **À faire :** vérifiez le cluster, les outils et les adresses de l'usine.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Liste les 3 nœuds du cluster
 kubectl get nodes
 # Affiche la version de chaque outil de la formation
-docker --version; helm version --short; tofu version | head -1; kn version | grep -o "knative-serving v[.0-9]*"
+docker --version; helm version --short; terraform version | head -1; kn version | grep -o "knative-serving v[.0-9]*"
 # Affiche les adresses de GitLab et de son registre d'images
 echo "GitLab   : $GITLAB_URL"
 echo "Registre : $REGISTRE"
@@ -128,7 +128,7 @@ k8s-worker-1   Ready    <none>          11m   v1.30.x
 k8s-worker-2   Ready    <none>          11m   v1.30.x
 Docker version 29.x
 v3.x
-OpenTofu v1.x
+Terraform v1.x
 knative-serving v0.43.0
 GitLab   : https://gitlab.3-228-190-10.sslip.io
 Registre : registry.3-228-190-10.sslip.io
@@ -143,7 +143,7 @@ L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Vos adre
 
 * **Nœud `NotReady`** : attendez une minute et relancez `kubectl get nodes`. Si cela dure : `cluster-create` (il reprend là où il s'est arrêté).
 * **`echo` n'affiche rien** : fermez le terminal (`exit`), puis rouvrez-le avec `ssh bootstrap`.
-* **`tofu` ou `kn` introuvable** : relancez l'installation des outils, `bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh`.
+* **`terraform` ou `kn` introuvable** : relancez l'installation des outils, `bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh`.
 
 </details>
 
@@ -199,7 +199,7 @@ Ces commandes se lancent dans **AWS CloudShell** (invite `~ $`), jamais dans le 
 
 **À faire :** arrêtez le cluster et `bootstrap` pour ne pas consommer de crédits la nuit.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Arrête les 3 nœuds du cluster, puis bootstrap une minute plus tard
@@ -214,7 +214,7 @@ Le matin, ou quand la session du Learner Lab a expiré : **Start Lab** (voyant v
 
 **À faire :** redémarrez `bootstrap` et le cluster.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Redémarre bootstrap et le cluster, met à jour le dépôt de la formation
@@ -227,7 +227,7 @@ C'est la commande de l'étape 2, sans rien changer. Résultat attendu : `==> Env
 
 **À faire :** supprimez tout votre environnement.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Supprime le cluster, puis bootstrap, son adresse IP fixe et son groupe de sécurité
@@ -244,7 +244,7 @@ Les ateliers 06 à 09 vous y renvoient. Les NodePorts du cluster (`30000-32767`)
 
 **À faire :** relevez les adresses publiques des nœuds.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Nom et IP publique de chaque nœud en marche, en tableau
@@ -294,11 +294,11 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.
 * **Une seule commande** crée l'environnement, le redémarre chaque matin et, avec `--destroy`, le supprime.
-* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, OpenTofu, Ansible, `kn`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
+* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, Terraform, Ansible, `kn`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
 * L'**usine partagée** du formateur (GitLab, registre d'images, GitLab Runner) sert à toute la session ; Git et Docker s'authentifient auprès de GitLab par **jeton d'accès**, jamais par mot de passe dans un fichier.
 * Les ressources AWS coûtent tant qu'elles tournent : **`cluster-stop --all`** chaque soir.
 
-L'environnement est prêt. Avant de conteneuriser quoi que ce soit, l'Atelier 01 vérifie si Padel365 **est prête** à l'être : l'application passe au crible des **12 facteurs**, puis vous comparez concrètement un conteneur à une VM.
+L'environnement est prêt, votre jeton aussi. L'Atelier 01 vous fait travailler comme l'équipe Padel365 : une **branche** par évolution, une **Merge Request** relue par un collègue, jamais de commit direct sur la branche principale.
 
 ---
 
@@ -306,9 +306,9 @@ L'environnement est prêt. Avant de conteneuriser quoi que ce soit, l'Atelier 01
 
 - [ ] Dans CloudShell, la commande de l'étape 2 s'est terminée par `==> Environnement prêt.`
 - [ ] Dans le terminal `bootstrap`, `kubectl get nodes` affiche `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`.
-- [ ] Dans le terminal `bootstrap`, `tofu`, `helm` et `kn` affichent leur version, et `echo $GITLAB_URL` affiche l'adresse de GitLab.
+- [ ] Dans le terminal `bootstrap`, `terraform`, `helm` et `kn` affichent leur version, et `echo $GITLAB_URL` affiche l'adresse de GitLab.
 - [ ] Vous vous connectez à GitLab, le projet `padel365/padel365` s'ouvre, et votre jeton GitLab est créé et noté.
 
 ---
 
-👉 Rendez-vous à l'[Atelier 01 : Padel365 au crible des 12 facteurs](../01-Douze-Facteurs-Elasticite/README.md).
+👉 Rendez-vous à l'[Atelier 01 : Workflow collaboratif avec Git](../01-Git-Workflow-Collaboratif/README.md).

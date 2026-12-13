@@ -15,7 +15,7 @@
 * **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (portées `read_registry` et `write_registry` comprises).
 * **Branche de départ :** `pratique-3.1-depart` : l'API n'y a pas encore de Dockerfile.
 * **Accès Internet :** la construction télécharge les bibliothèques Java (Maven) : comptez quelques minutes la première fois.
-* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal : **AWS CloudShell** ou **Terminal `bootstrap`**. Il précise aussi le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365/infra$`) ; un nouveau terminal s'ouvre dans `~`.
 
 </div>
 
@@ -47,14 +47,14 @@ Dockerfile ──docker build──► image ──docker push──► registre
 
 **À faire :** ouvrez `bootstrap`, placez-vous sur la branche de départ et constatez que l'API n'a pas encore de Dockerfile.
 
-**AWS CloudShell**
+**AWS CloudShell, dossier `~`**
 
 ```bash
 # Ouvre un terminal sur la machine bootstrap
 ssh bootstrap
 ```
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~`**
 
 ```bash
 # Clone Padel365, sauf si c'est déjà fait
@@ -83,7 +83,7 @@ Le dossier `api` ne contient que `Dockerfile.simple`, `pom.xml` et `src` : le Do
 
 **À faire :** observez le client et le serveur, puis la chaîne de processus d'un conteneur en marche.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le client et le serveur (démon) ont chacun leur version
@@ -96,9 +96,9 @@ docker run -d --name capot nginx:1.27-alpine
 ps -ef --forest | grep -B1 -A2 "containerd-shim" | grep -v grep | head -8
 ```
 
-**À faire :** redémarrez le démon Docker et vérifiez si le conteneur a survécu.
+**À faire :** redémarrez le démon Docker et vérifiez si le conteneur tourne encore.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Redémarre le démon dockerd (pas containerd)
@@ -113,7 +113,7 @@ docker rm -f capot
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Quel est le processus **parent** de `nginx: master process` ? Quel composant de l'architecture de Docker est-ce ?
-2. Après le redémarrage de `dockerd`, le conteneur était-il encore `Up` ? Sinon, que faudrait-il (option `--restart`) ? Qu'en concluez-vous sur le rôle du *shim* et sur la séparation `dockerd` / `containerd` ?
+2. Après le redémarrage de `dockerd`, le conteneur était-il encore `Up` ? Quelle option de `docker run` (`--restart`) le ferait repartir tout seul ?
 3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
 
 </div>
@@ -121,7 +121,7 @@ docker rm -f capot
 <details class="tip" markdown>
 <summary><strong>Indice : lire l'arborescence</strong></summary>
 
-`ps -ef --forest` dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : cherchez `nginx: master process`.
+`ps -ef --forest` dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : dans la sortie déjà affichée, repérez la ligne `nginx: master process` ; son parent est la ligne juste au-dessus.
 
 </details>
 
@@ -170,7 +170,7 @@ L'équipe a déjà écrit `api/Dockerfile.simple`, en **une seule étape** : il 
 
 **À faire :** affichez-le, puis lancez sa construction **en arrière-plan** : elle prend plusieurs minutes. Vous écrirez votre Dockerfile pendant ce temps.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Affiche le Dockerfile en une seule étape
@@ -179,6 +179,8 @@ cat api/Dockerfile.simple
 #   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)
 docker build -f api/Dockerfile.simple -t padel365/api:simple api > /tmp/simple.log 2>&1 &
 ```
+
+Le terminal affiche `[1]` et un numéro, puis vous rend la main : c'est normal, la construction tourne en arrière-plan. Pour la suivre : `tail -f /tmp/simple.log` (`Ctrl+C` arrête l'affichage, pas la construction). **Gardez ce terminal ouvert** jusqu'à l'étape 4.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -249,7 +251,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 
 **À faire :** attendez la fin de la construction en arrière-plan, puis comparez les deux images.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Attend la fin de la construction lancée à l'étape 2
@@ -284,7 +286,7 @@ uid=10001(app) gid=10001(app) groups=10001(app)
 
 1. Quel rapport de taille entre les deux images ? Qu'est-ce que le multi-stage a laissé dans la « cuisine » ?
 2. Sous quel utilisateur tourne chaque image ? Pourquoi est-ce important si l'application est compromise ?
-3. Une image trois fois plus petite : qu'est-ce que cela change pour le registre, pour le déploiement sur dix nœuds, pour la surface d'attaque ?
+3. Une image beaucoup plus petite : qu'est-ce que cela change pour le registre, pour le déploiement sur dix nœuds, pour la surface d'attaque ?
 
 </div>
 
@@ -302,7 +304,7 @@ uid=10001(app) gid=10001(app) groups=10001(app)
 
 **À faire :** modifiez une ligne de code Java sans toucher au `pom.xml`, puis reconstruisez en affichant le détail des étapes.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Modifie un commentaire du code Java (le pom.xml ne change pas)
@@ -342,7 +344,7 @@ time docker build --progress=plain -t padel365/api:dev api 2>&1 | grep -E "CACHE
 
 **À faire :** affichez le nom complet, tel que Docker le comprend, d'une image dont vous n'avez donné que le nom court.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1
@@ -361,7 +363,7 @@ docker image inspect nginx:1.27-alpine --format '{{index .RepoDigests 0}}'
 
 **À faire :** connectez-vous au registre, donnez à votre image son nom dans le registre avec votre prénom comme tag, puis publiez-la.
 
-**Terminal `bootstrap`**
+**Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)
