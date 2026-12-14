@@ -1563,8 +1563,8 @@
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>helm<span class="w"> </span>version<span class="w"> </span>--short
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Version de Terraform</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>terraform<span class="w"> </span>version
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Version de Knative</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>kn<span class="w"> </span>version
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Version d'Ansible (première ligne)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ansible<span class="w"> </span>--version
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Affiche les adresses de GitLab et de son registre d'images</span>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"GitLab   : </span><span class="nv">$GITLAB_URL</span><span class="s2">"</span>
 </span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Registre : </span><span class="nv">$REGISTRE</span><span class="s2">"</span>
@@ -1580,9 +1580,10 @@
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Docker version 29.x
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>v3.x
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Terraform v1.x
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>knative-serving v0.43.0
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>GitLab   : https://gitlab.44-217-239-104.sslip.io
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Registre : registry.44-217-239-104.sslip.io
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ansible [core 2.16.x]
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  (… puis quelques lignes de configuration)
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>GitLab   : https://gitlab.44-217-239-104.sslip.io
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Registre : registry.44-217-239-104.sslip.io
 </span></code></pre></div>
 <p>L'invite <code>ubuntu@bootstrap:~$</code> confirme que vous êtes sur <code>bootstrap</code>. Vos adresses peuvent différer : elles contiennent les adresses IP de l'usine de votre session.</p>
 </details>
@@ -1591,7 +1592,7 @@
 <ul>
 <li><strong>Nœud <code>NotReady</code></strong> : attendez une minute et relancez <code>kubectl get nodes</code>. Si cela dure : <code>cluster-create</code> (il reprend là où il s'est arrêté).</li>
 <li><strong><code>echo</code> n'affiche rien</strong> : fermez le terminal (<code>exit</code>), puis rouvrez-le avec <code>ssh bootstrap</code>.</li>
-<li><strong><code>terraform</code> ou <code>kn</code> introuvable</strong> : relancez l'installation des outils, <code>bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh</code>.</li>
+<li><strong><code>terraform</code> ou <code>ansible</code> introuvable</strong> : relancez l'installation des outils, <code>bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh</code>.</li>
 </ul>
 </details>
 <h3 id="etape-4-se-connecter-a-lusine">Étape 4 : Se connecter à l'usine<a class="headerlink" href="#etape-4-se-connecter-a-lusine" title="Permanent link">&para;</a></h3>
@@ -1751,7 +1752,7 @@
 <ul>
 <li>Tout se passe dans le navigateur : <strong>CloudShell</strong> → <code>ssh bootstrap</code> → le cluster. Votre poste n'a besoin de rien.</li>
 <li><strong>Une seule commande</strong> crée l'environnement, le redémarre chaque matin et, avec <code>--destroy</code>, le supprime.</li>
-<li><code>bootstrap</code> porte <strong>tous les outils</strong> de la formation (Docker, kubectl, Helm, Terraform, Ansible, <code>kn</code>) et le dépôt de la formation dans <code>~/formation</code> (raccourci <code>~/labs/</code>).</li>
+<li><code>bootstrap</code> porte <strong>tous les outils</strong> de la formation (Docker, kubectl, Helm, Terraform, Ansible, Trivy, <code>micro</code>) et le dépôt de la formation dans <code>~/formation</code> (raccourci <code>~/labs/</code>).</li>
 <li>L'<strong>usine partagée</strong> du formateur (GitLab, registre d'images, GitLab Runner) sert à toute la session ; Git et Docker s'authentifient auprès de GitLab par <strong>jeton d'accès</strong>, jamais par mot de passe dans un fichier.</li>
 <li>Les ressources AWS coûtent tant qu'elles tournent : <strong><code>cluster-stop --all</code></strong> chaque soir.</li>
 </ul>
@@ -1761,7 +1762,7 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dans CloudShell, la commande de l'étape 2 s'est terminée par <code>==&gt; Environnement prêt.</code></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dans le terminal <code>bootstrap</code>, <code>kubectl get nodes</code> affiche <code>k8s-control</code>, <code>k8s-worker-1</code> et <code>k8s-worker-2</code> à l'état <code>Ready</code>.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dans le terminal <code>bootstrap</code>, <code>terraform</code>, <code>helm</code> et <code>kn</code> affichent leur version, et <code>echo $GITLAB_URL</code> affiche l'adresse de GitLab.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dans le terminal <code>bootstrap</code>, <code>terraform</code>, <code>helm</code> et <code>ansible</code> affichent leur version, et <code>echo $GITLAB_URL</code> affiche l'adresse de GitLab.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous vous connectez à GitLab, le projet <code>padel365/padel365</code> s'ouvre, et votre jeton GitLab est créé et noté.</li>
 </ul>
 <hr />
