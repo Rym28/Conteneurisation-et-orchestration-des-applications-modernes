@@ -735,10 +735,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#etape-1-typer-deux-variables-variablestf" class="md-nav__link">
+  <a href="#etape-1-typer-deux-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 1 : Typer deux variables (variables.tf)
+        Étape 1 : Typer deux variables
       
     </span>
   </a>
@@ -746,10 +746,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines-maintf" class="md-nav__link">
+  <a href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Étiqueter les ressources et décrire les machines (main.tf)
+        Étape 2 : Étiqueter les ressources et décrire les machines
       
     </span>
   </a>
@@ -757,10 +757,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-3-la-sortie-et-les-valeurs-outputstf-formationtfvars" class="md-nav__link">
+  <a href="#etape-3-declarer-la-sortie-et-donner-les-valeurs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 3 : La sortie et les valeurs (outputs.tf, formation.tfvars)
+        Étape 3 : Déclarer la sortie et donner les valeurs
       
     </span>
   </a>
@@ -1353,10 +1353,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#etape-1-typer-deux-variables-variablestf" class="md-nav__link">
+  <a href="#etape-1-typer-deux-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 1 : Typer deux variables (variables.tf)
+        Étape 1 : Typer deux variables
       
     </span>
   </a>
@@ -1364,10 +1364,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines-maintf" class="md-nav__link">
+  <a href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Étiqueter les ressources et décrire les machines (main.tf)
+        Étape 2 : Étiqueter les ressources et décrire les machines
       
     </span>
   </a>
@@ -1375,10 +1375,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-3-la-sortie-et-les-valeurs-outputstf-formationtfvars" class="md-nav__link">
+  <a href="#etape-3-declarer-la-sortie-et-donner-les-valeurs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 3 : La sortie et les valeurs (outputs.tf, formation.tfvars)
+        Étape 3 : Déclarer la sortie et donner les valeurs
       
     </span>
   </a>
@@ -1674,7 +1674,7 @@
 <li>Les <strong>variables</strong> séparent ce qui change d'un environnement à l'autre (fichiers <code>*.tfvars</code>) de ce qui ne change pas (le code).</li>
 </ul>
 </div>
-<h3 id="etape-1-typer-deux-variables-variablestf">Étape 1 : Typer deux variables (<code>variables.tf</code>)<a class="headerlink" href="#etape-1-typer-deux-variables-variablestf" title="Permanent link">&para;</a></h3>
+<h3 id="etape-1-typer-deux-variables">Étape 1 : Typer deux variables<a class="headerlink" href="#etape-1-typer-deux-variables" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> à la fin de <code>variables.tf</code>, complétez les trois <code>???</code> des variables <code>nb_nodes</code> et <code>instance_type</code>.</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"nb_nodes"</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Nombre de machines (1 à 3)"</span>
@@ -1696,7 +1696,7 @@
 <summary><strong>Indice : les types</strong></summary>
 <p>Regardez la variable <code>env</code>, plus haut dans le fichier : <code>type = string</code> pour un texte. Pour un nombre : <code>number</code>.</p>
 </details>
-<h3 id="etape-2-etiqueter-les-ressources-et-decrire-les-machines-maintf">Étape 2 : Étiqueter les ressources et décrire les machines (<code>main.tf</code>)<a class="headerlink" href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines-maintf" title="Permanent link">&para;</a></h3>
+<h3 id="etape-2-etiqueter-les-ressources-et-decrire-les-machines">Étape 2 : Étiqueter les ressources et décrire les machines<a class="headerlink" href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines" title="Permanent link">&para;</a></h3>
 <p><strong>Pourquoi ?</strong> Une <strong>étiquette</strong> (<em>tag</em>) est une paire <code>nom = valeur</code> posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.</p>
 <p><strong>À faire :</strong> ouvrez <code>main.tf</code> et complétez ses six <code>???</code>. D'abord, en haut, les deux étiquettes, avec les valeurs du tableau :</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
@@ -1779,7 +1779,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="etape-3-la-sortie-et-les-valeurs-outputstf-formationtfvars">Étape 3 : La sortie et les valeurs (<code>outputs.tf</code>, <code>formation.tfvars</code>)<a class="headerlink" href="#etape-3-la-sortie-et-les-valeurs-outputstf-formationtfvars" title="Permanent link">&para;</a></h3>
+<h3 id="etape-3-declarer-la-sortie-et-donner-les-valeurs">Étape 3 : Déclarer la sortie et donner les valeurs<a class="headerlink" href="#etape-3-declarer-la-sortie-et-donner-les-valeurs" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans <code>outputs.tf</code>, complétez l'attribut qui donne l'<strong>adresse IP publique</strong> de chaque machine. Dans <code>formation.tfvars</code>, donnez les valeurs de l'environnement de la formation : <code>dev</code>, avec <strong>2</strong> machines.</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># outputs.tf</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"ips"</span><span class="w"> </span><span class="p">{</span>
