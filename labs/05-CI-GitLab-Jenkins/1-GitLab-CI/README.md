@@ -268,7 +268,9 @@ git push -u origin ci/<prenom>
 git rev-parse --short=8 HEAD
 # Le range dans la variable TAG (remplacez <sha> par la valeur affichée)
 TAG=<sha>
-# Télécharge l'image construite par la CI (docker login $REGISTRE si on vous le demande)
+# Connexion au registre : identifiant GitLab et jeton (rien n'est demandé si c'est déjà fait)
+docker login $REGISTRE
+# Télécharge l'image construite par la CI
 docker pull $REGISTRE/padel365/padel365/api:$TAG
 # L'étiquette OCI posée par la CI : le commit complet
 docker inspect $REGISTRE/padel365/padel365/api:$TAG | grep revision

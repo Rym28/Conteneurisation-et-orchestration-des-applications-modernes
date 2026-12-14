@@ -10,7 +10,7 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Quand ?** Atelier facultatif : pour les groupes en avance ou après la formation, **seulement si le formateur a annoncé que Jenkins est en service** sur l'usine : pour MG918, il est arrêté par défaut.
+* **Quand ?** Atelier facultatif : pour les groupes en avance ou après la formation, **seulement si le formateur a annoncé que Jenkins est en service** sur l'usine (il ne fait pas partie du parcours MG918).
 * **Conseillé, pas obligatoire :** la [partie 1](../1-GitLab-CI/README.md), où l'on écrit le même pipeline pour GitLab CI.
 * **Environnement :** celui de l'[Atelier 00](../../00-Installation-Cluster-CloudShell/README.md) : AWS CloudShell, puis `ssh bootstrap`. Vous modifiez le code dans le **Terminal `bootstrap`** et suivez le pipeline dans votre **navigateur**.
 * **Fournis par le formateur :** votre identifiant et votre mot de passe Jenkins (adresse : `echo $JENKINS_URL`), votre identifiant GitLab.

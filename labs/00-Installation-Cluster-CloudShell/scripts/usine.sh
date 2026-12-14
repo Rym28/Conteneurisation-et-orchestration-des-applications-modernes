@@ -34,7 +34,7 @@ adresses() {
     echo "Adresses fixes introuvables : l'usine n'existe pas dans ce compte." >&2; exit 1
   fi
   g=${g//./-} c=${c//./-}
-  # Jenkins et SonarQube (formation MG7080) sont arrêtés pour MG918 : seuls GitLab et le registre sont attendus
+  # Jenkins et SonarQube (formation MG7080) ne sont pas vérifiés : MG918 n'attend que GitLab et le registre
   URLS=("https://gitlab.$g.sslip.io/users/sign_in" "https://registry.$g.sslip.io/v2/")
 }
 services() { # renvoie 0 si GitLab et le registre répondent
@@ -50,6 +50,18 @@ services() { # renvoie 0 si GitLab et le registre répondent
 RUNNER_IMAGE="gitlab/gitlab-runner:v19.5.0"   # aligner sur la version de GitLab (19.5.x)
 CLE="${CLE:-labsuser.pem}"
 
+cache_trivy() { # base de vulnérabilités Trivy partagée par les jobs : scan en ~5 s au lieu de ~70 s
+  # Le dossier /srv/trivy-cache de usine-ci est monté dans chaque job (cache par défaut de l'image Trivy),
+  # puis les bases sont téléchargées une fois ici, avant que 12 pipelines ne la réclament en même temps.
+  ssh "${ssh_opts[@]}" ubuntu@"$IP_CI" "sudo grep -q trivy-cache /srv/gitlab-runner/config/config.toml || \
+      sudo sed -i 's#\"/cache\"\]#\"/cache\", \"/srv/trivy-cache:/root/.cache/trivy\"]#' /srv/gitlab-runner/config/config.toml; \
+    sudo mkdir -p /srv/trivy-cache && \
+    sudo docker run --rm -v /srv/trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --download-db-only -q && \
+    sudo docker run --rm -v /srv/trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --download-java-db-only -q" \
+    && echo "  Runner : bases Trivy (vulnérabilités + Java, ~1 Go) à jour dans le cache partagé." \
+    || echo "  Runner : base Trivy non téléchargée (les scans la téléchargeront eux-mêmes)." >&2
+}
+
 runner() { # vérifie le GitLab Runner d'instance et l'installe s'il manque (idempotent)
   if [ ! -f "$CLE" ]; then
     echo "  Runner : non vérifié ($CLE introuvable). Téléversez labsuser.pem (AWS Details > Download PEM),"
@@ -64,7 +76,9 @@ runner() { # vérifie le GitLab Runner d'instance et l'installe s'il manque (ide
     "curl -sk -H \"PRIVATE-TOKEN: \$(sudo cat /opt/usine/.jeton-root)\" '$gitlab_url/api/v4/runners/all?status=online' \
      | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'" 2>/dev/null || echo "?")
   if [ "$en_ligne" != "?" ] && [ "$en_ligne" -ge 1 ]; then
-    echo "  Runner : $en_ligne en ligne (Admin > CI/CD > Runners)."; return 0
+    echo "  Runner : $en_ligne en ligne (Admin > CI/CD > Runners)."
+    [ "${1:-}" = verifier ] || cache_trivy
+    return 0
   fi
   if [ "${1:-}" = verifier ]; then
     echo "  Runner : aucun en ligne. Pour l'installer : bash usine.sh runner"; return 0
@@ -91,6 +105,7 @@ runner() { # vérifie le GitLab Runner d'instance et l'installe s'il manque (ide
     for i in maven:3.9-eclipse-temurin-21 eclipse-temurin:21-jre-alpine docker:27-cli aquasec/trivy:0.76.2; do sudo docker pull -q \$i >/dev/null; done" \
     && echo "  Runner : runner-mg918 installé et valide (images des ateliers pré-téléchargées)." \
     || { echo "  Runner : échec de l'installation sur usine-ci." >&2; return 1; }
+  cache_trivy
 }
 
 if ! aws sts get-caller-identity >/dev/null 2>&1; then
