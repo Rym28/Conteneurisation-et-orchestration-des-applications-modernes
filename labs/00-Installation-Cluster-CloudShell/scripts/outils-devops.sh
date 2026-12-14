@@ -5,7 +5,7 @@
 # À lancer sur bootstrap, en utilisateur ubuntu (sudo sans mot de passe) :
 #   curl -fsSL https://raw.githubusercontent.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes/main/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh | bash
 #
-# Installe : Ansible, jq, micro (éditeur), Trivy, CLI Knative (kn), et vérifie Terraform
+# Installe : Ansible, jq, micro (éditeur), Trivy, et vérifie Terraform
 # (Docker, kubectl, Helm, Terraform et AWS CLI sont installés par le lanceur).
 # Remplace le dépôt ~/formation (formation Kubernetes) par celui de cette formation,
 # en conservant le cluster : l'ancien dépôt, qui contient l'état Terraform du cluster
@@ -17,13 +17,6 @@
 set -uo pipefail
 
 TRIVY_VERSION="0.76.2"
-# Knative 1.16 : dernière version dont le minimum requis (Kubernetes 1.29) admet le cluster
-# kubeadm de la formation (Kubernetes 1.30). Même version pour le CLI et pour Knative Serving
-# (Atelier 09) : ne la monter qu'avec la version du cluster.
-KN_VERSION="1.16.0"
-# Le binaire officiel de kn 1.16 n'affiche pas son numéro de version (« Version: » vide) :
-# on le reconnaît à la version de l'API Serving qu'il embarque (knative-serving v0.43 = Knative 1.16).
-KN_MARQUEUR="knative-serving v0.43"
 
 # REPO_URL peut être surchargé (test, fork du dépôt) : REPO_URL=… bash outils-devops.sh
 REPO_URL="${REPO_URL:-https://github.com/Rym28/Conteneurisation-et-orchestration-des-applications-modernes.git}"
@@ -59,7 +52,7 @@ trap 'rm -rf "$TMP"' EXIT
 export DEBIAN_FRONTEND=noninteractive
 
 # ------------------------------------------------------------------------------
-etape "1/5 Paquets Ubuntu : Ansible, jq, git, unzip, micro"
+etape "1/4 Paquets Ubuntu : Ansible, jq, git, unzip, micro"
 # ------------------------------------------------------------------------------
 if sudo DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q ansible jq git unzip micro >/dev/null; then
   ok "$(ansible --version | head -1), $(jq --version)"
@@ -81,7 +74,7 @@ cat > "$HOME/.config/micro/settings.json" <<'MICRO'
 MICRO
 
 # ------------------------------------------------------------------------------
-etape "2/5 Terraform (installé par le lanceur, utilisé par l'Atelier 02)"
+etape "2/4 Terraform (installé par le lanceur, utilisé par l'Atelier 02)"
 # Terraform vient du dépôt APT HashiCorp, configuré par bootstrap-ec2.sh
 if command -v terraform >/dev/null; then
   ok "$(terraform version | head -1)"
@@ -92,7 +85,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-etape "3/5 Trivy ${TRIVY_VERSION}"
+etape "3/4 Trivy ${TRIVY_VERSION}"
 # ------------------------------------------------------------------------------
 if trivy --version 2>/dev/null | grep -q "Version: ${TRIVY_VERSION}$"; then
   ok "déjà installé"
@@ -101,18 +94,6 @@ elif telecharger "https://github.com/aquasecurity/trivy/releases/download/v${TRI
   ok "$(trivy --version | head -1)"
 else
   echec "Trivy" "installation Trivy"
-fi
-
-# ------------------------------------------------------------------------------
-etape "4/5 CLI Knative (kn) ${KN_VERSION}"
-# ------------------------------------------------------------------------------
-if kn version 2>/dev/null | grep -q "${KN_MARQUEUR}"; then
-  ok "déjà installé"
-elif telecharger "https://github.com/knative/client/releases/download/knative-v${KN_VERSION}/kn-linux-amd64" "$TMP/kn" \
-     && sudo install -m 0755 "$TMP/kn" /usr/local/bin/kn; then
-  ok "kn ${KN_VERSION} ($(kn version 2>/dev/null | grep -o "${KN_MARQUEUR}[.0-9]*"))"
-else
-  echec "kn" "installation du CLI Knative"
 fi
 
 # Docker sans sudo (Ateliers 02, 03, 04) : le lanceur ajoute déjà ubuntu au groupe docker ;
@@ -131,7 +112,7 @@ fi
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1
 
 # ------------------------------------------------------------------------------
-etape "5/5 Dépôt de la formation dans ~/formation"
+etape "4/4 Dépôt de la formation dans ~/formation"
 # ------------------------------------------------------------------------------
 # Le cluster se crée DEPUIS l'ancien ~/formation (create-cluster.sh, Terraform) :
 # tant que cette création tourne, on ne touche pas au dépôt.
@@ -186,8 +167,7 @@ printf '    %-10s %s\n' \
   "terraform" "$(version terraform terraform version)" \
   "ansible"  "$(version ansible ansible --version)" \
   "jq"       "$(version jq jq --version)" \
-  "trivy"    "$(version trivy trivy --version)" \
-  "kn"       "$(command -v kn >/dev/null && kn version 2>/dev/null | grep -o "knative-serving v[.0-9]*" || echo absent)"
+  "trivy"    "$(version trivy trivy --version)"
 
 echo ""
 if [ "${#ECHECS[@]}" -eq 0 ]; then

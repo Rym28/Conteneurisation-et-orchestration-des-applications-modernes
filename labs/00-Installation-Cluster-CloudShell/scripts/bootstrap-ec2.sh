@@ -209,7 +209,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-step 8 "Outillage de la formation : Ansible, Trivy, CLI Knative (kn)"
+step 8 "Outillage de la formation : Ansible, micro, Trivy"
 # ------------------------------------------------------------------------------
 su - "$USER_NAME" -c "bash ${LAB_DIR}/scripts/outils-devops.sh" \
   || echo "Outillage DevOps incomplet : relancez sur bootstrap « bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh »."

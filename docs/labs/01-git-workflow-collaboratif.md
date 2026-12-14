@@ -238,7 +238,7 @@ micro api/src/main/java/fr/padel365/version/VersionController.java
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
-![VersionController.java ouvert dans nano : la ligne // TODO est juste avant la dernière accolade](img/atelier01-16-nano-todo.png)
+![VersionController.java ouvert dans micro : la ligne // TODO (ligne 26) est juste avant la dernière accolade](img/atelier01-16-micro-todo.png)
 
 </details>
 
@@ -549,7 +549,7 @@ Le fichier doit ressembler à ceci : seule la première ligne est nouvelle.
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
-![La ligne de Javadoc ajoutée dans nano, juste au-dessus de @GetMapping ; l'astérisque en haut signale un fichier pas encore enregistré](img/atelier01-17-nano-javadoc.png)
+![La ligne de Javadoc ajoutée dans micro, juste au-dessus de @GetMapping ; le signe + après le nom du fichier, dans la barre du bas, signale un fichier pas encore enregistré (Ctrl+S)](img/atelier01-17-micro-javadoc.png)
 
 </details>
 

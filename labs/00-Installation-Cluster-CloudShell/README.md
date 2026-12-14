@@ -114,8 +114,8 @@ docker --version
 helm version --short
 # Version de Terraform
 terraform version
-# Version de Knative
-kn version
+# Version d'Ansible (première ligne)
+ansible --version
 # Affiche les adresses de GitLab et de son registre d'images
 echo "GitLab   : $GITLAB_URL"
 echo "Registre : $REGISTRE"
@@ -135,7 +135,8 @@ k8s-worker-2   Ready    <none>          11m   v1.30.x
 Docker version 29.x
 v3.x
 Terraform v1.x
-knative-serving v0.43.0
+ansible [core 2.16.x]
+  (… puis quelques lignes de configuration)
 GitLab   : https://gitlab.44-217-239-104.sslip.io
 Registre : registry.44-217-239-104.sslip.io
 ```
@@ -149,7 +150,7 @@ L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Vos adre
 
 * **Nœud `NotReady`** : attendez une minute et relancez `kubectl get nodes`. Si cela dure : `cluster-create` (il reprend là où il s'est arrêté).
 * **`echo` n'affiche rien** : fermez le terminal (`exit`), puis rouvrez-le avec `ssh bootstrap`.
-* **`terraform` ou `kn` introuvable** : relancez l'installation des outils, `bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh`.
+* **`terraform` ou `ansible` introuvable** : relancez l'installation des outils, `bash ~/labs/00-Installation-Cluster-CloudShell/scripts/outils-devops.sh`.
 
 </details>
 
@@ -358,7 +359,7 @@ source ~/.bashrc
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.
 * **Une seule commande** crée l'environnement, le redémarre chaque matin et, avec `--destroy`, le supprime.
-* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, Terraform, Ansible, `kn`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
+* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, Terraform, Ansible, Trivy, `micro`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
 * L'**usine partagée** du formateur (GitLab, registre d'images, GitLab Runner) sert à toute la session ; Git et Docker s'authentifient auprès de GitLab par **jeton d'accès**, jamais par mot de passe dans un fichier.
 * Les ressources AWS coûtent tant qu'elles tournent : **`cluster-stop --all`** chaque soir.
 
@@ -370,7 +371,7 @@ L'environnement est prêt, votre jeton aussi. L'Atelier 01 vous fait travailler 
 
 - [ ] Dans CloudShell, la commande de l'étape 2 s'est terminée par `==> Environnement prêt.`
 - [ ] Dans le terminal `bootstrap`, `kubectl get nodes` affiche `k8s-control`, `k8s-worker-1` et `k8s-worker-2` à l'état `Ready`.
-- [ ] Dans le terminal `bootstrap`, `terraform`, `helm` et `kn` affichent leur version, et `echo $GITLAB_URL` affiche l'adresse de GitLab.
+- [ ] Dans le terminal `bootstrap`, `terraform`, `helm` et `ansible` affichent leur version, et `echo $GITLAB_URL` affiche l'adresse de GitLab.
 - [ ] Vous vous connectez à GitLab, le projet `padel365/padel365` s'ouvre, et votre jeton GitLab est créé et noté.
 
 ---
