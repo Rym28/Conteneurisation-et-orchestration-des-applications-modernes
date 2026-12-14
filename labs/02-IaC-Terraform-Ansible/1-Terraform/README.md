@@ -165,7 +165,7 @@ Un module est un **dossier** de code. Ses **entrées** sont les blocs `variable 
 
 </div>
 
-### Étape 1 : Typer deux variables (`variables.tf`)
+### Étape 1 : Typer deux variables
 
 **À faire :** à la fin de `variables.tf`, complétez les trois `???` des variables `nb_nodes` et `instance_type`.
 
@@ -194,7 +194,7 @@ Regardez la variable `env`, plus haut dans le fichier : `type = string` pour un 
 
 </details>
 
-### Étape 2 : Étiqueter les ressources et décrire les machines (`main.tf`)
+### Étape 2 : Étiqueter les ressources et décrire les machines
 
 **Pourquoi ?** Une **étiquette** (*tag*) est une paire `nom = valeur` posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.
 
@@ -246,7 +246,7 @@ resource "aws_instance" "node" {
 | `instance_type` | `var.instance_type` | la variable `instance_type` de `variables.tf` |
 | `key_name` | `aws_key_pair.formation.key_name` | le nom de la paire de clés créée par le bloc `resource "aws_key_pair" "formation"` |
 
-### Étape 3 : La sortie et les valeurs (`outputs.tf`, `formation.tfvars`)
+### Étape 3 : Déclarer la sortie et donner les valeurs
 
 **À faire :** dans `outputs.tf`, complétez l'attribut qui donne l'**adresse IP publique** de chaque machine. Dans `formation.tfvars`, donnez les valeurs de l'environnement de la formation : `dev`, avec **2** machines.
 
