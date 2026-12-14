@@ -244,7 +244,7 @@ git push -u origin feature/ci-<prenom>
 
     ![Écran du stagiaire, tableau de bord Jenkins : le job padel365, encadré en rouge](img/atelier05bis-jenkins-tableau.png)
 
-2. En quelques secondes, votre branche `feature/ci-<prenom>` apparaît dans la liste (les branches barrées sont d'anciennes branches supprimées). Cliquez sur votre branche.
+2. En quelques secondes, votre branche `feature/ci-<prenom>` apparaît dans la liste. Cliquez sur votre branche.
 
     ![Écran du stagiaire, job padel365 : la liste des branches, feature/ci-testeur encadrée en rouge, avec son build #1 réussi](img/atelier05bis-jenkins-branches.png)
 

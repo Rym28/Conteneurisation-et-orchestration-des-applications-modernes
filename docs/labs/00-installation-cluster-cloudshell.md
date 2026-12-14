@@ -359,7 +359,7 @@ source ~/.bashrc
 
 * Tout se passe dans le navigateur : **CloudShell** → `ssh bootstrap` → le cluster. Votre poste n'a besoin de rien.
 * **Une seule commande** crée l'environnement, le redémarre chaque matin et, avec `--destroy`, le supprime.
-* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, Terraform, Ansible, Trivy, `micro`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
+* `bootstrap` porte **tous les outils** de la formation (Docker, kubectl, Helm, Terraform, Ansible, Trivy, Cosign, `micro`) et le dépôt de la formation dans `~/formation` (raccourci `~/labs/`).
 * L'**usine partagée** du formateur (GitLab, registre d'images, GitLab Runner) sert à toute la session ; Git et Docker s'authentifient auprès de GitLab par **jeton d'accès**, jamais par mot de passe dans un fichier.
 * Les ressources AWS coûtent tant qu'elles tournent : **`cluster-stop --all`** chaque soir.
 
