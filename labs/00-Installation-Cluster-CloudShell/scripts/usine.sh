@@ -71,6 +71,13 @@ runner() { # vérifie le GitLab Runner d'instance et l'installe s'il manque (ide
   chmod 600 "$CLE"
   local ssh_opts=(-i "$CLE" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10)
   local gitlab_url="https://gitlab.${IP_GITLAB//./-}.sslip.io" en_ligne jeton
+  # Le port 22 de l'usine n'est ouvert qu'à l'adresse du formateur (cidr_admin) : sans SSH, on ne touche à rien
+  if ! ssh "${ssh_opts[@]}" ubuntu@"$IP_GITLAB" true 2>/dev/null; then
+    echo "  Runner : non vérifié (SSH refusé depuis l'adresse $(curl -s --max-time 5 https://checkip.amazonaws.com || echo inconnue))."
+    echo "           Le runner redémarre seul avec usine-ci. Pour le vérifier, autorisez cette adresse sur le port 22"
+    echo "           (console EC2, groupe de sécurité usine-mg7080), puis : bash usine.sh runner"
+    return 0
+  fi
   # Runners en ligne, vus par l'API de GitLab (jeton root déposé sur usine-gitlab à sa création)
   en_ligne=$(ssh "${ssh_opts[@]}" ubuntu@"$IP_GITLAB" \
     "curl -sk -H \"PRIVATE-TOKEN: \$(sudo cat /opt/usine/.jeton-root)\" '$gitlab_url/api/v4/runners/all?status=online' \
