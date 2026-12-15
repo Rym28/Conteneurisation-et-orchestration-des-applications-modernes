@@ -1805,8 +1805,10 @@
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Ajoute toutes les clés du ConfigMap aux variables d'environnement du conteneur de l'API</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--from<span class="o">=</span>configmap/padel365-api-config
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Laisse 15 secondes à la passerelle pour envoyer les requêtes au nouveau pod</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>sleep<span class="w"> </span><span class="m">15</span>
 </span></code></pre></div>
-<p><strong>À faire :</strong> mesurez de nouveau le temps de réponse, <strong>trois fois de suite</strong> : rappelez la commande avec la flèche <code>↑</code>, puis <code>Entrée</code>. Juste après un redémarrage, l'API est lente quelques secondes : retenez la <strong>dernière</strong> mesure. Faites de même après chaque redémarrage.</p>
+<p><strong>À faire :</strong> mesurez de nouveau le temps de réponse, <strong>trois fois de suite</strong> : rappelez la commande avec la flèche <code>↑</code>, puis <code>Entrée</code>. Juste après un redémarrage, l'API est lente quelques secondes : retenez la <strong>dernière</strong> mesure. Faites de même après chaque redémarrage. Une mesure de 30 secondes veut dire que la passerelle visait encore l'ancien pod : relancez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Une mesure : relancez-la trois fois (↑ puis Entrée), retenez la dernière</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">time</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>http://<span class="nv">$HOTE</span>:30080/api/classement
@@ -1818,8 +1820,9 @@
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>edit<span class="w"> </span>configmap<span class="w"> </span>padel365-api-config
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Redémarre progressivement les pods de l'API (après la mesure sans redémarrage)</span>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deploy/padel365-api
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Attend la fin du redémarrage, puis mesurez avec ↑</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Attend la fin du redémarrage, puis 15 secondes pour la passerelle ; mesurez ensuite avec ↑</span>
 </span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>sleep<span class="w"> </span><span class="m">15</span>
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : voir la valeur vue par un pod</strong></summary>
