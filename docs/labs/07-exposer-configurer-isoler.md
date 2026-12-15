@@ -274,9 +274,11 @@ kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENC
 # Ajoute toutes les clés du ConfigMap aux variables d'environnement du conteneur de l'API
 kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
 kubectl rollout status deploy/padel365-api
+# Laisse 15 secondes à la passerelle pour envoyer les requêtes au nouveau pod
+sleep 15
 ```
 
-**À faire :** mesurez de nouveau le temps de réponse, **trois fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage.
+**À faire :** mesurez de nouveau le temps de réponse, **trois fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage. Une mesure de 30 secondes veut dire que la passerelle visait encore l'ancien pod : relancez-la.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
@@ -296,8 +298,9 @@ time curl -s -o /dev/null http://$HOTE:30080/api/classement
 kubectl edit configmap padel365-api-config
 # Redémarre progressivement les pods de l'API (après la mesure sans redémarrage)
 kubectl rollout restart deploy/padel365-api
-# Attend la fin du redémarrage, puis mesurez avec ↑
+# Attend la fin du redémarrage, puis 15 secondes pour la passerelle ; mesurez ensuite avec ↑
 kubectl rollout status deploy/padel365-api
+sleep 15
 ```
 
 <details class="tip" markdown>
