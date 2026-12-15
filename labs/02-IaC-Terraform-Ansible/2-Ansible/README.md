@@ -233,21 +233,18 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
         state: restarted
 ```
 
-| `???` | Ce qu'il faut obtenir |
+| `???` | Indice |
 | :--- | :--- |
-| `hosts` | le groupe de votre fichier `inventaire` |
-| `admin` | votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
-| `state` (paquets) | les paquets doivent être **présents** |
+| `hosts` | **Exemple :** `hosts: nodes`, le groupe écrit entre crochets dans votre fichier `inventaire` |
+| `admin` | **À vous :** votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
+| `state` (paquets) | **À vous :** les paquets doivent être **présents** ; l'encadré « Un playbook Ansible en deux minutes » montre le mot |
 | `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
-| `notify` | le **nom exact** du gestionnaire déclaré en bas du fichier |
+| `notify` | **À vous :** le `name:` du gestionnaire, en bas du fichier, recopié **mot pour mot** (accent compris) |
 
 <details class="tip" markdown>
-<summary><strong>Indice : les cinq valeurs</strong></summary>
+<summary><strong>Réponse : <code>groups</code></strong></summary>
 
-* Le groupe est entre crochets dans `inventaire` : `nodes`.
-* Pour un paquet installé, l'état s'écrit `present`.
-* Le groupe des administrateurs Ubuntu s'appelle `sudo`.
-* `notify` reprend mot pour mot le `name:` du handler : `Redémarrer SSH`.
+`groups: sudo`. Sous Ubuntu, les membres du groupe `sudo` peuvent lancer des commandes en administrateur.
 
 </details>
 
@@ -264,18 +261,16 @@ ansible-playbook ??? --???
 ansible-playbook ???
 ```
 
-| `???` | Ce qu'il faut mettre | Indice |
-| :--- | :--- | :--- |
-| le fichier (commandes 1 et 2) | le playbook à lancer | le fichier que vous venez de compléter |
-| l'option (commande 1) | l'option qui vérifie seulement l'écriture du fichier | `ansible-playbook --help \| grep syntax` |
+| `???` | Indice |
+| :--- | :--- |
+| le fichier (commande 2) | **Exemple :** `ansible-playbook socle.yml`, le playbook que vous venez de compléter |
+| le fichier (commande 1) | **À vous :** le même fichier |
+| l'option (commande 1) | l'option qui vérifie seulement l'écriture du fichier : cherchez-la avec `ansible-playbook --help \| grep syntax` |
 
 <details class="tip" markdown>
-<summary><strong>Réponse</strong></summary>
+<summary><strong>Réponse : l'option</strong></summary>
 
-```bash
-ansible-playbook socle.yml --syntax-check
-ansible-playbook socle.yml
-```
+`--syntax-check`
 
 </details>
 
