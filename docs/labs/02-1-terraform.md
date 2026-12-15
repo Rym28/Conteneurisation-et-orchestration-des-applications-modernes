@@ -342,7 +342,7 @@ terraform plan -var-file=formation.tfvars -out=plan.tfplan
 
 1. Combien de ressources le plan va-t-il créer (dernière ligne, `Plan: … to add`) ? Combien viennent du module réseau (lignes qui commencent par `# module.reseau`) ?
 2. Pourquoi l'adresse IP publique des machines est-elle `(known after apply)` ?
-3. Relancez le plan en ajoutant `-var nb_nodes=5`. Que se passe-t-il, et **avant** quel appel à AWS ?
+3. Relancez le plan en ajoutant `-var nb_nodes=5`. Que se passe-t-il ? Lisez la **dernière** ligne d'erreur : une machine a-t-elle été créée ?
 
 </div>
 
