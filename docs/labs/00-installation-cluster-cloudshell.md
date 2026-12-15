@@ -137,8 +137,8 @@ v3.x
 Terraform v1.x
 ansible [core 2.16.x]
   (… puis quelques lignes de configuration)
-GitLab   : https://gitlab.44-217-239-104.sslip.io
-Registre : registry.44-217-239-104.sslip.io
+GitLab   : https://gitlab.44-221-116-169.sslip.io
+Registre : registry.44-221-116-169.sslip.io
 ```
 
 L'invite `ubuntu@bootstrap:~$` confirme que vous êtes sur `bootstrap`. Vos adresses peuvent différer : elles contiennent les adresses IP de l'usine de votre session.
