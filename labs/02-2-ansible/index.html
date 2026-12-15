@@ -1615,21 +1615,21 @@
 <thead>
 <tr>
 <th style="text-align: left;"><code>???</code></th>
-<th style="text-align: left;">Ce qu'il faut obtenir</th>
+<th style="text-align: left;">Indice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>hosts</code></td>
-<td style="text-align: left;">le groupe de votre fichier <code>inventaire</code></td>
+<td style="text-align: left;"><strong>Exemple :</strong> <code>hosts: nodes</code>, le groupe écrit entre crochets dans votre fichier <code>inventaire</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>admin</code></td>
-<td style="text-align: left;">votre prénom, le même que le nom de votre fichier <code>cles/&lt;prenom&gt;.pub</code></td>
+<td style="text-align: left;"><strong>À vous :</strong> votre prénom, le même que le nom de votre fichier <code>cles/&lt;prenom&gt;.pub</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>state</code> (paquets)</td>
-<td style="text-align: left;">les paquets doivent être <strong>présents</strong></td>
+<td style="text-align: left;"><strong>À vous :</strong> les paquets doivent être <strong>présents</strong> ; l'encadré « Un playbook Ansible en deux minutes » montre le mot</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>groups</code> (compte)</td>
@@ -1637,18 +1637,13 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>notify</code></td>
-<td style="text-align: left;">le <strong>nom exact</strong> du gestionnaire déclaré en bas du fichier</td>
+<td style="text-align: left;"><strong>À vous :</strong> le <code>name:</code> du gestionnaire, en bas du fichier, recopié <strong>mot pour mot</strong> (accent compris)</td>
 </tr>
 </tbody>
 </table>
 <details class="tip">
-<summary><strong>Indice : les cinq valeurs</strong></summary>
-<ul>
-<li>Le groupe est entre crochets dans <code>inventaire</code> : <code>nodes</code>.</li>
-<li>Pour un paquet installé, l'état s'écrit <code>present</code>.</li>
-<li>Le groupe des administrateurs Ubuntu s'appelle <code>sudo</code>.</li>
-<li><code>notify</code> reprend mot pour mot le <code>name:</code> du handler : <code>Redémarrer SSH</code>.</li>
-</ul>
+<summary><strong>Réponse : <code>groups</code></strong></summary>
+<p><code>groups: sudo</code>. Sous Ubuntu, les membres du groupe <code>sudo</code> peuvent lancer des commandes en administrateur.</p>
 </details>
 <h3 id="etape-2-appliquer-deux-fois">Étape 2 : Appliquer, deux fois<a class="headerlink" href="#etape-2-appliquer-deux-fois" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> complétez les deux commandes, puis lancez-les dans l'ordre. Lancez la seconde <strong>deux fois</strong> de suite.</p>
@@ -1662,28 +1657,27 @@
 <thead>
 <tr>
 <th style="text-align: left;"><code>???</code></th>
-<th style="text-align: left;">Ce qu'il faut mettre</th>
 <th style="text-align: left;">Indice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">le fichier (commandes 1 et 2)</td>
-<td style="text-align: left;">le playbook à lancer</td>
-<td style="text-align: left;">le fichier que vous venez de compléter</td>
+<td style="text-align: left;">le fichier (commande 2)</td>
+<td style="text-align: left;"><strong>Exemple :</strong> <code>ansible-playbook socle.yml</code>, le playbook que vous venez de compléter</td>
+</tr>
+<tr>
+<td style="text-align: left;">le fichier (commande 1)</td>
+<td style="text-align: left;"><strong>À vous :</strong> le même fichier</td>
 </tr>
 <tr>
 <td style="text-align: left;">l'option (commande 1)</td>
-<td style="text-align: left;">l'option qui vérifie seulement l'écriture du fichier</td>
-<td style="text-align: left;"><code>ansible-playbook --help \| grep syntax</code></td>
+<td style="text-align: left;">l'option qui vérifie seulement l'écriture du fichier : cherchez-la avec <code>ansible-playbook --help \| grep syntax</code></td>
 </tr>
 </tbody>
 </table>
 <details class="tip">
-<summary><strong>Réponse</strong></summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ansible-playbook<span class="w"> </span>socle.yml
-</span></code></pre></div>
+<summary><strong>Réponse : l'option</strong></summary>
+<p><code>--syntax-check</code></p>
 </details>
 <details class="tip">
 <summary><strong>Indice : une erreur de verrou apt</strong></summary>
@@ -1701,8 +1695,8 @@
 <h3 id="etape-3-prevoir-avant-dagir">Étape 3 : Prévoir avant d'agir<a class="headerlink" href="#etape-3-prevoir-avant-dagir" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans <code>socle.yml</code>, ajoutez le paquet <code>tree</code> à la liste des paquets de base : <code>[curl, chrony, fail2ban, tree]</code>. Puis demandez à Ansible ce qui <strong>changerait</strong>, sans rien installer.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># --check : simule, sans rien modifier ; --diff : montre les différences</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--check<span class="w"> </span>--diff
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># --check : simule, sans rien modifier ; --diff : montre les différences</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--check<span class="w"> </span>--diff
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1715,10 +1709,10 @@
 <h3 id="etape-1-ajouter-une-troisieme-machine-terraform">Étape 1 : Ajouter une troisième machine (Terraform)<a class="headerlink" href="#etape-1-ajouter-une-troisieme-machine-terraform" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez une troisième machine, en remplaçant le nombre de machines le temps de cette commande. Dans un nouveau terminal, relancez d'abord <code>atelier 02-2</code> : elle redonne à Terraform vos valeurs personnelles, sans rien changer d'autre.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Dossier Terraform, là où se trouve l'état</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Une machine de plus : seule padel365-dev-3 est créée (répondez yes)</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Dossier Terraform, là où se trouve l'état</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Une machine de plus : seule padel365-dev-3 est créée (répondez yes)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span>
 </span></code></pre></div>
 <p>Résultat attendu : <code>Apply complete! Resources: 1 added, 0 changed, 0 destroyed.</code></p>
 <details class="tip">
@@ -1728,15 +1722,15 @@
 <h3 id="etape-2-le-meme-playbook-sans-rien-changer">Étape 2 : Le même playbook, sans rien changer<a class="headerlink" href="#etape-2-le-meme-playbook-sans-rien-changer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> ajoutez la nouvelle adresse à l'inventaire, puis relancez <strong>exactement</strong> le même playbook.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/terraform</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Dossier Ansible</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/ansible
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Les 3 adresses</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>ips
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Ajoutez la troisième adresse en dernière ligne (Ctrl+S, Ctrl+Q)</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>micro<span class="w"> </span>inventaire
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>cat<span class="w"> </span>inventaire
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Le même playbook, sans rien modifier</span>
-</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Dossier Ansible</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/ansible
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Les 3 adresses</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>ips
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Ajoutez la troisième adresse en dernière ligne (Ctrl+S, Ctrl+Q)</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>micro<span class="w"> </span>inventaire
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>cat<span class="w"> </span>inventaire
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Le même playbook, sans rien modifier</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : la nouvelle machine est <code>UNREACHABLE</code></strong></summary>
@@ -1758,19 +1752,19 @@
 <h2 id="exercice-5-detruire-lenvironnement">Exercice 5 : Détruire l'environnement<a class="headerlink" href="#exercice-5-detruire-lenvironnement" title="Permanent link">&para;</a></h2>
 <p><strong>À faire :</strong> supprimez tout l'environnement créé en partie 1, puis prouvez que l'état est vide. La destruction demande les mêmes variables que le plan : dans un nouveau terminal, relancez d'abord <code>atelier 02-2</code>.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Revient dans le dossier Terraform, là où se trouve l'état</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Détruit tout ce que l'état connaît (répondez yes)</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Liste les ressources connues de l'état : plus rien</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Revient dans le dossier Terraform, là où se trouve l'état</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Détruit tout ce que l'état connaît (répondez yes)</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Liste les ressources connues de l'état : plus rien</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
 </span></code></pre></div>
 <p>Terraform affiche la liste de ce qu'il va supprimer, puis demande une confirmation : seule la réponse <code>yes</code> est acceptée.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Do you really want to destroy all resources?
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  Terraform will destroy all your managed infrastructure, as shown above.
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  There is no undo. Only 'yes' will be accepted to confirm.
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  Enter a value: yes
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Do you really want to destroy all resources?
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  Terraform will destroy all your managed infrastructure, as shown above.
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  There is no undo. Only 'yes' will be accepted to confirm.
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  Enter a value: yes
 </span></code></pre></div>
 <p>Résultat attendu : <code>Destroy complete! Resources: 10 destroyed.</code> (les 9 ressources de la partie 1, plus la troisième machine), puis aucune ligne pour <code>terraform state list</code>.</p>
 <div class="admonition question">
