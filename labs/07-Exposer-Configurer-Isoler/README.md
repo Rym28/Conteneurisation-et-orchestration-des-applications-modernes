@@ -9,7 +9,7 @@
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Atelier 06 :** pas obligatoire. Si Padel365 ne tourne pas dans le namespace `padel365`, `atelier 07` le déploie (étape 0).
+* **Atelier 06 (parties 1 et 2) :** pas obligatoire. Si Padel365 ne tourne pas dans le namespace `padel365`, `atelier 07` le déploie (étape 0).
 * **Réseau des pods :** Calico, qui **applique** les NetworkPolicies (tous les plugins réseau ne le font pas).
 * **Navigateur :** les NodePorts `30000-32767` du cluster sont ouverts sur Internet (sinon, [Annexe de l'Atelier 00](../00-Installation-Cluster-CloudShell/README.md#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur)).
 * Deux terminaux `bootstrap`, comme à l'Atelier 06.
@@ -126,13 +126,10 @@ kubectl run dns --rm -it --restart=Never --image=busybox:1.36 -- nslookup padel3
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# La modification à appliquer : type NodePort, port 30088 ouvert sur les nœuds
-cat ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
-# Applique cette modification au Service
+# Applique la modification fournie (type NodePort, port 30088 ouvert sur les nœuds)
 kubectl patch svc padel365-web --patch-file ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
+# Colonne TYPE : NodePort ; colonne PORT(S) : 80:30088
 kubectl get svc padel365-web
-# Test depuis bootstrap, par l'adresse de k8s-control (la première ligne doit dire 200 OK)
-curl -I http://$HOTE:30088
 # L'adresse à ouvrir dans votre navigateur
 echo http://$HOTE:30088
 ```
@@ -147,6 +144,14 @@ echo http://$HOTE:30088
 3. Citez deux défauts du NodePort pour publier un site auprès du public.
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : questions 2 et 3</strong></summary>
+
+* Question 2 : sur **chaque** nœud tourne un composant réseau de Kubernetes dont le nom contient « proxy » (`kubectl get pods -n kube-system`) ; il renvoie le port vers un pod, où qu'il soit.
+* Question 3 : regardez l'adresse que vous avez ouverte : un numéro de port étrange, l'adresse d'**un** nœud (et s'il tombe ?), pas de HTTPS.
+
+</details>
 
 ---
 
@@ -164,21 +169,17 @@ echo http://$HOTE:30088
 
 Kubernetes ne contient que l'**API** de la Gateway : il faut installer ses définitions (CRD), puis un contrôleur qui l'implémente. Ici **Traefik**, installé avec Helm (étudié à l'Atelier 08), et exposé sur le NodePort `30080`.
 
-**À faire :** installez les CRD de la Gateway API, puis Traefik.
+**À faire :** lisez les réglages fournis, installez les CRD de la Gateway API, puis Traefik avec ces réglages.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
+# Les réglages de Traefik : Gateway API activée, GatewayClass « traefik », NodePort 30080
+cat ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
 # Définitions (CRD) standard de la Gateway API
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
-# Ajoute le dépôt du chart Traefik
-helm repo add traefik https://traefik.github.io/charts
-# Met à jour la liste de ses charts
-helm repo update traefik
-# Traefik : fournisseur Gateway API activé, GatewayClass « traefik », sans Gateway par défaut, NodePort 30080
-helm upgrade --install traefik traefik/traefik --version 39.0.9 -n traefik --create-namespace \
-  --set providers.kubernetesGateway.enabled=true --set gatewayClass.name=traefik --set gateway.enabled=false \
-  --set service.type=NodePort --set ports.web.nodePort=30080 --wait
+# Traefik, installé avec Helm depuis son registre, avec le fichier de réglages
+helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik --version 39.0.9 -n traefik --create-namespace -f ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml --wait
 # La GatewayClass doit être acceptée (ACCEPTED True)
 kubectl get gatewayclass
 ```
@@ -234,6 +235,15 @@ curl -s http://$HOTE:30080/api/version
 
 </div>
 
+<details class="tip" markdown>
+<summary><strong>Indice : questions 1 à 3</strong></summary>
+
+* Question 1 : relisez le cadre « Ce que vous allez comprendre » : deux équipes, plateforme et applicative.
+* Question 2 : avec l'Ingress, les réglages avancés (réécriture, en-têtes, partage du trafic entre deux versions) passent par des annotations différentes pour chaque contrôleur ; la Gateway API les décrit dans ses propres champs.
+* Question 3 : `kubectl get gateway -o yaml | grep hostname` : la Gateway n'accepte que les noms qui correspondent à ce champ.
+
+</details>
+
 ---
 
 ## Exercice 3 : ConfigMap et Secret
@@ -266,39 +276,28 @@ kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
 kubectl rollout status deploy/padel365-api
 ```
 
-**À faire :** mesurez de nouveau le temps de réponse, **cinq fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage.
+**À faire :** mesurez de nouveau le temps de réponse, **trois fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Une mesure : relancez-la cinq fois (↑ puis Entrée), retenez la dernière
+# Une mesure : relancez-la trois fois (↑ puis Entrée), retenez la dernière
 time curl -s -o /dev/null http://$HOTE:30080/api/classement
 ```
 
 ### Étape 2 : Modifier le ConfigMap
 
-**À faire :** passez la latence à `500` dans le ConfigMap, puis mesurez tout de suite, **sans redémarrer**.
+**À faire :** passez la latence à `500` dans le ConfigMap, puis mesurez tout de suite, **sans redémarrer** (flèche `↑` pour rappeler la mesure). Redémarrez ensuite l'API, attendez la fin du redémarrage, et mesurez encore.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
 # Ouvre le ConfigMap dans micro : remplacez 2000 par 500, puis Ctrl+S et Ctrl+Q
 kubectl edit configmap padel365-api-config
-# Mesure tout de suite, sans redémarrer l'API (cinq fois, retenez la dernière)
-time curl -s -o /dev/null http://$HOTE:30080/api/classement
-```
-
-**À faire :** redémarrez l'API, puis mesurez encore.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Redémarre progressivement les pods de l'API
+# Redémarre progressivement les pods de l'API (après la mesure sans redémarrage)
 kubectl rollout restart deploy/padel365-api
-# Attend la fin du redémarrage
+# Attend la fin du redémarrage, puis mesurez avec ↑
 kubectl rollout status deploy/padel365-api
-# Mesure après le redémarrage (cinq fois, retenez la dernière)
-time curl -s -o /dev/null http://$HOTE:30080/api/classement
 ```
 
 <details class="tip" markdown>
@@ -413,6 +412,14 @@ kubectl run intrus -l app=padel365-api --rm -it --restart=Never --image=postgres
 3. Ici, c'est **Calico** qui applique ces règles. **Cilium** fait de même avec eBPF, filtre aussi selon les URL HTTP et montre les flux (Hubble). À quel besoin de l'équipe sécurité cela répond-il ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : questions 1 et 3</strong></summary>
+
+* Question 1 : la règle autorise un pod d'après ses **étiquettes**, que n'importe qui peut poser ; ce sont les droits d'accès (RBAC, vus avec les Secrets à l'exercice 3) qui décident qui peut créer des pods.
+* Question 3 : pensez à ce qu'une règle par adresse et par port ne voit pas : quelle URL est appelée, et qui parle à qui en ce moment.
+
+</details>
 
 **À faire :** libérez le cluster pour les ateliers suivants : supprimez le namespace `padel365`, puis revenez au namespace `default`. Traefik peut rester installé.
 

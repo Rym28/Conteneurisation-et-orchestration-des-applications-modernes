@@ -6,8 +6,8 @@
 # Chaque atelier devient indépendant : la commande met à jour le dépôt de la formation,
 # clone Padel365 si besoin, range les modifications en cours (git stash), place le dépôt
 # sur la branche de départ de l'atelier et recrée ce que l'atelier suppose déjà là
-# (machines de la partie 1 pour l'Atelier 02-2, Padel365 déployé pour l'Atelier 07,
-# cluster libre pour les Ateliers 06 et 08). Elle se termine dans ~/padel365.
+# (machines de la partie 1 pour l'Atelier 02-2, Padel365 déployé pour les Ateliers 06-2 et 07,
+# cluster libre pour les Ateliers 06-1 et 08). Elle se termine dans ~/padel365.
 # C'est une fonction (et non un script) : elle peut définir HOTE et changer de dossier.
 # ==============================================================================
 
@@ -20,10 +20,11 @@ atelier() {
     04|4)          n=04;   branche=pratique-3.1-depart ;;
     05|5|05-1|5-1) n=05-1; branche=main ;;
     05-2|5-2)      n=05-2; branche=pratique-5.1-depart ;;
-    06|6)          n=06;   branche=main ;;
+    06|6|06-1|6-1) n=06-1; branche=main ;;
+    06-2|6-2)      n=06-2; branche=main ;;
     07|7)          n=07;   branche=main ;;
     08|8)          n=08;   branche=main ;;
-    *) echo "Usage : atelier <numéro>   (02-1, 02-2, 03, 04, 05-1, 05-2, 06, 07, 08)"; return 1 ;;
+    *) echo "Usage : atelier <numéro>   (02-1, 02-2, 03, 04, 05-1, 05-2, 06-1, 06-2, 07, 08)"; return 1 ;;
   esac
   [ -n "${GITLAB_URL:-}" ] || { echo "GITLAB_URL est vide : fermez puis rouvrez le terminal bootstrap (Atelier 00)."; return 1; }
 
@@ -62,8 +63,9 @@ atelier() {
     04)
       git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)." ;;
     02-2) _atelier_machines || return 1 ;;
-    06) _atelier_vider_cluster ;;
-    07) _atelier_hote; _atelier_padel365 || return 1 ;;
+    06-1) _atelier_vider_cluster ;;
+    06-2) _atelier_padel365 1.4.0 || return 1 ;;
+    07) _atelier_hote; _atelier_padel365 1.4.1 || return 1 ;;
     08) _atelier_vider_cluster; _atelier_hote ;;
   esac
   echo "==> Prêt pour l'Atelier $n (dossier : $(pwd))"
@@ -94,14 +96,17 @@ _atelier_vider_cluster() {
   echo "    Cluster libre."
 }
 
-# Atelier 07 : Padel365 1.4.1 doit tourner dans le namespace padel365 (fin de l'Atelier 06)
+# Ateliers 06-2 et 07 : Padel365 doit tourner dans le namespace padel365
+# (fin de l'Atelier 06-1 pour 06-2 : version 1.4.0 ; fin de l'Atelier 06-2 pour 07 : version 1.4.1)
 _atelier_padel365() {
-  if [ "$(kubectl get deploy -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; then
+  local version="${1:-1.4.1}"
+  # api et web (Deployments) + db (StatefulSet)
+  if [ "$(kubectl get deploy,statefulset -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; then
     kubectl config set-context --current --namespace=padel365 >/dev/null
-    echo "    Padel365 tourne déjà dans le namespace padel365 (Atelier 06) : conservé."
+    echo "    Padel365 tourne déjà dans le namespace padel365 : conservé."
     return 0
   fi
-  echo "    Padel365 n'est pas déployé : déploiement de la version 1.4.1 (2 à 3 minutes)."
+  echo "    Padel365 n'est pas déployé : déploiement de la version $version (2 à 3 minutes)."
   local ident jeton
   read -rp  "    Votre identifiant GitLab : " ident
   read -rsp "    Votre jeton GitLab (rien ne s'affiche) : " jeton; echo
@@ -112,8 +117,8 @@ _atelier_padel365() {
     --docker-username="$ident" \
     --docker-password="$jeton" >/dev/null
   kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}' >/dev/null
-  sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:1.4.1#" ~/padel365/k8s/*.yaml | kubectl apply -f - >/dev/null
-  kubectl rollout status deploy/padel365-api --timeout=5m >/dev/null && echo "    Padel365 1.4.1 déployé." \
+  sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:$version#" ~/padel365/k8s/*.yaml | kubectl apply -f - >/dev/null
+  kubectl rollout status deploy/padel365-api --timeout=5m >/dev/null && echo "    Padel365 $version déployé." \
     || { echo "    L'API ne démarre pas : kubectl get pods (jeton incorrect ? ErrImagePull)"; return 1; }
 }
 

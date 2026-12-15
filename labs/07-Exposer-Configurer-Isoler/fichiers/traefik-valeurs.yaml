@@ -1,0 +1,13 @@
+# Réglages de Traefik pour l'Atelier 07 (rôle plateforme)
+providers:
+  kubernetesGateway:
+    enabled: true        # Traefik implémente la Gateway API
+gatewayClass:
+  name: traefik          # nom de la GatewayClass créée
+gateway:
+  enabled: false         # pas de Gateway par défaut : vous écrivez la vôtre
+service:
+  type: NodePort         # Traefik joignable sur un port des nœuds
+ports:
+  web:
+    nodePort: 30080      # le port ouvert sur chaque nœud

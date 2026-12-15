@@ -117,7 +117,7 @@ flowchart LR
 
 | Atelier | Titre | Notions clés |
 | :---: | :--- | :--- |
-| **[06](06-kubernetes-deployer-reparer.md)** | **Kubernetes déploie et répare** | Plan de contrôle, pods, labels, Deployment, auto-réparation, requests, rolling update, `rollout undo` |
+| **06** | **Kubernetes déploie et répare** | [Partie 1](06-1-kubernetes-deployer-reparer.md) : plan de contrôle, pods, labels, Deployment, auto-réparation, requests · [Partie 2](06-2-kubernetes-livrer-decouper.md) : rolling update, `rollout undo`, panne isolée, composants indépendants |
 | **[07](07-exposer-configurer-isoler.md)** | **Exposer, configurer, isoler** | ClusterIP, NodePort, DNS, Gateway API (Traefik), ConfigMap, Secret, NetworkPolicy |
 | **[08](08-helm-packager.md)** | **Helm et sidecar** | Chart, values, `template`, `lint`, release, `upgrade`, `rollback`, `dev` / `prod`, sidecar, service mesh |
 | **[09](09-migrer-docker-aws-academy.md)** | **Migrer une application web vers des conteneurs (AWS Academy)** | Dockerfile, `docker build` / `run` / `exec`, Amazon ECR, `aws ecr get-login-password`, `docker push` |

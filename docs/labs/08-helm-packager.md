@@ -245,45 +245,47 @@ kubectl get deploy padel365-api -n padel365-dev -o wide
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
 * Un environnement = un namespace + un **empilement de fichiers de valeurs** ; le dernier fichier l'emporte, puis les `--set`.
-* En production, le mot de passe ne vient pas du chart : il est fourni par un Secret **existant**, créé hors de Git.
+* En production, le mot de passe n'est **jamais écrit dans Git** : il est fourni au moment de l'installation.
 
 </div>
 
-**À faire :** lisez les surcharges de production, créez le namespace `padel365-prod`, son secret de registre et le Secret de la base, puis installez en empilant vos valeurs et celles de production.
+**À faire :** lisez les surcharges de production, créez le namespace `padel365-prod` et son secret de registre, puis installez en empilant trois fichiers de valeurs et un mot de passe tiré au hasard.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Ce que la production change
 cat charts/padel365/values-prod.yaml
-# Namespace, accès au registre, mot de passe de la base (hors de Git)
+# Namespace et accès au registre
 kubectl create namespace padel365-prod
 kubectl create secret docker-registry gitlab-registry -n padel365-prod --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
-# Tire un mot de passe au hasard
-openssl rand -base64 18
-# Le range dans un Secret (remplacez <mot-de-passe> par celui affiché)
-kubectl create secret generic padel365-db-prod -n padel365-prod --from-literal=password=<mot-de-passe>
-# Installation : vos valeurs, puis celles de prod, puis les adaptations au cluster de formation
-helm install padel365 charts/padel365 -n padel365-prod -f ~/valeurs-formation.yaml -f charts/padel365/values-prod.yaml \
-  --set web.service.nodePort=30366 --set ingress.enabled=false \
-  --set api.metrics.serviceMonitor.enabled=false --set api.metrics.prometheusRule.enabled=false --wait --timeout 6m
-# Les Deployments de dev
-kubectl get deploy -n padel365-dev
-# Les Deployments de prod : comparez
+# Vos valeurs, puis celles de prod, puis l'adaptation au cluster de formation (le dernier -f l'emporte) ;
+# le mot de passe de la base est tiré au hasard par openssl, il n'est écrit dans aucun fichier
+helm install padel365 charts/padel365 -n padel365-prod -f ~/valeurs-formation.yaml -f charts/padel365/values-prod.yaml -f ~/labs/08-Helm-Packager/fichiers/prod-formation.yaml --set db.password=$(openssl rand -base64 18) --wait --timeout 6m
+# Les Deployments de prod : comparez les répliques avec dev (exercice 2)
 kubectl get deploy -n padel365-prod
 ```
 
-Les deux `--set api.metrics…` désactivent la supervision : le cluster de formation n'a pas Prometheus.
+Le troisième fichier, `prod-formation.yaml`, change seulement le port (`30366`), pour que dev et prod cohabitent sur le même cluster.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Combien de répliques de l'API et du web en `prod` ? D'où vient chaque valeur (`values.yaml`, votre fichier, `values-prod.yaml`, `--set`) ?
-2. Inversez mentalement les deux `-f` : quelle valeur de `api.replicas` obtiendrait-on ? Pourquoi ?
-3. Le Secret `padel365-db` existe-t-il dans `padel365-prod` ? Quel mot de passe utilise la base de prod, et qui le connaît ?
+2. Inversez mentalement les deux premiers `-f` : quelle valeur de `api.replicas` obtiendrait-on ? Pourquoi ?
+3. Le mot de passe de la base de prod est-il dans Git ? Où Kubernetes l'a-t-il rangé (`kubectl get secret -n padel365-prod`) ? Qui le connaît ?
 4. Dans une chaîne GitOps (Argo CD, Flux), qu'est-ce qui lancerait `helm upgrade` à votre place ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : questions 1, 2 et 4</strong></summary>
+
+* Questions 1 et 2 : `helm get values padel365 -n padel365-prod --all` montre les valeurs finales ; quand deux fichiers donnent la même clé, c'est le **dernier** `-f` qui gagne.
+* Question 3 : le chart range `db.password` dans le Secret `padel365-db` ; `openssl` l'a tiré au hasard et ne l'a affiché nulle part.
+* Question 4 : en GitOps, la source de vérité est le dépôt Git ; un outil installé **dans le cluster** compare en permanence ce dépôt à ce qui tourne.
+
+</details>
 
 ---
 
@@ -297,21 +299,32 @@ Les deux `--set api.metrics…` désactivent la supervision : le cluster de form
 
 </div>
 
-**À faire :** dans `padel365-dev`, ajoutez au pod web un conteneur `sonde` qui interroge `localhost:8080/healthz` toutes les 5 secondes, puis lisez ses journaux.
+**À faire :** dans `padel365-dev`, ajoutez au pod web un conteneur `sonde` qui interroge nginx (`/healthz`, port `8080`) toutes les 5 secondes : copiez le fichier fourni, complétez ses deux `???`, appliquez-le, puis lisez les journaux de la sonde.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Le conteneur à ajouter : lisez-le
-cat ~/labs/08-Helm-Packager/fichiers/sonde.yaml
+# Copie le conteneur à ajouter, puis complétez les deux ??? (Ctrl+S, Ctrl+Q)
+cp ~/labs/08-Helm-Packager/fichiers/sonde.yaml ~/sonde.yaml
+micro ~/sonde.yaml
 # Ajoute ce second conteneur au pod web
-kubectl patch deploy padel365-web -n padel365-dev --patch-file ~/labs/08-Helm-Packager/fichiers/sonde.yaml
+kubectl patch deploy padel365-web -n padel365-dev --patch-file ~/sonde.yaml
 kubectl rollout status deploy/padel365-web -n padel365-dev
-# READY affiche maintenant 2/2
-kubectl get pods -n padel365-dev -l app=padel365-web
-# Journaux du conteneur sonde (-c choisit le conteneur)
+# Journaux du conteneur sonde (-c choisit le conteneur) : healthz 200
 kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 ```
+
+| `???` | Indice |
+| :--- | :--- |
+| `name` | le nom que `kubectl logs … -c` attend, dans la dernière commande |
+| l'hôte joint par `curl` | les conteneurs d'un même pod partagent la même adresse réseau : quel nom désigne « cette machine-ci » ? |
+
+<details class="tip" markdown>
+<summary><strong>Réponse : l'hôte</strong></summary>
+
+`localhost` : la sonde et nginx sont dans le même pod, donc sur la même adresse.
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -342,6 +355,14 @@ helm get manifest padel365 -n padel365-dev | grep sonde
 
 </div>
 
+<details class="tip" markdown>
+<summary><strong>Indice : questions 3 et 4</strong></summary>
+
+* Question 3 : relancez `helm get manifest … | grep sonde` ; si Helm ne connaît pas la sonde, que se passera-t-il en installant ce chart sur un nouveau cluster ?
+* Question 4 : quand un pod est créé, Kubernetes peut le faire modifier par un programme du maillage avant de le lancer : un *webhook d'admission*. Le namespace porte une étiquette qui l'active.
+
+</details>
+
 **À faire :** libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
@@ -363,7 +384,7 @@ kubectl delete namespace padel365-prod padel365-dev
 * `helm template` et `helm lint` vérifient **avant** d'installer ; `helm get values` montre ce qui a été fourni.
 * Un environnement se décrit par un **empilement de valeurs** (`-f` puis `--set`, le dernier l'emporte) : même chart, mêmes images, réglages différents.
 * `helm upgrade` / `helm rollback` versionnent **toute** l'application, pas seulement une image.
-* Les secrets de production restent **hors du chart** (`existingSecret`), créés par un coffre (Vault, SOPS, External Secrets).
+* Les secrets de production ne sont **jamais dans Git** : fournis à l'installation, ou mieux, créés par un coffre (Vault, SOPS, External Secrets) et seulement référencés par le chart.
 * Un pod peut contenir plusieurs conteneurs qui partagent `localhost` : le **sidecar** ajoute une fonction (proxy, journaux, sonde) sans toucher à l'application ; un **service mesh** en injecte un dans chaque pod.
 
 Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il tout opérer soi-même ? L'Atelier 09 passe chez un fournisseur cloud : migrer une application installée sur des VM vers des conteneurs, et publier son image dans le registre managé d'AWS (Amazon ECR).
@@ -375,7 +396,7 @@ Padel365 s'installe maintenant en une commande. Reste une question d'exploitatio
 - [ ] `helm lint charts/padel365` : `0 chart(s) failed`, et vous savez lire un gabarit `{{ .Values… }}`.
 - [ ] `helm list -n padel365-dev` montre la release `padel365`, et Padel365 s'ouvre sur `http://<IP d'un nœud>:30365`.
 - [ ] `helm history` montre 3 révisions : installation, mise à jour (1.4.1, 2 répliques), retour arrière.
-- [ ] En `prod`, l'API tourne en 3 répliques avec le mot de passe du Secret `padel365-db-prod`.
+- [ ] En `prod`, l'API tourne en 3 répliques, avec un mot de passe de base tiré au hasard, écrit dans aucun fichier.
 - [ ] Le pod web de `padel365-dev` a affiché `2/2` et les journaux du conteneur `sonde` montraient `healthz 200`.
 - [ ] Les deux releases sont désinstallées et leurs namespaces supprimés.
 

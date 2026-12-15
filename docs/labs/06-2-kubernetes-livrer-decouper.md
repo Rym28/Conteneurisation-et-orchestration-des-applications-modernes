@@ -1,0 +1,258 @@
+# Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe
+
+### Objectifs Pédagogiques :
+* **Livrer** une nouvelle version sans coupure, **subir** une livraison défectueuse et **revenir en arrière** en une commande.
+* **Évaluer** ce qu'apporte et ce que coûte le découpage d'une application en services : panne isolée, livraison et mise à l'échelle indépendantes.
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+
+* **[Partie 1](06-1-kubernetes-deployer-reparer.md) :** pas obligatoire. Si Padel365 ne tourne pas dans le namespace `padel365`, `atelier 06-2` la déploie en version `1.4.0` (étape 0).
+* **Environnement :** celui de l'[Atelier 00](00-installation-cluster-cloudshell.md) : `ssh bootstrap`, cluster `k8s-control`, `k8s-worker-1`, `k8s-worker-2` à l'état `Ready`.
+* **Créé à l'Atelier 00 :** votre jeton d'accès GitLab (portée `read_registry`).
+* **Images :** `api` et `web` en versions `1.4.0` et `1.4.1`, publiées par le formateur dans le registre de l'usine.
+* Vous aurez besoin de **deux** terminaux `bootstrap` (deux onglets CloudShell, `ssh bootstrap` dans chacun).
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
+
+</div>
+
+---
+
+## Contexte Métier
+
+Padel365 tourne dans Kubernetes, se répare seule et monte en charge. Samedi, elle passe à la télévision ; vendredi soir, l'équipe doit encore livrer la version `1.4.1` de l'API. Hors de question de couper le service, ni de rester bloqué si la livraison échoue.
+
+Le Deployment sait remplacer ses pods **progressivement**, et garder de quoi **revenir en arrière** en une commande. Et parce que Padel365 est découpée en composants (frontend, API, base), chacun peut tomber, se livrer et grandir **de son côté** : voyons ce que cela change vraiment.
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Mode d'emploi</strong></p>
+
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
+* Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**. `kubectl <commande> --help` donne toujours des exemples.
+* Dans CloudShell, collez avec `Ctrl+Maj+V`.
+
+</div>
+
+---
+
+## Étape 0 : Préparer le terminal `bootstrap`
+
+**À faire :** ouvrez `bootstrap`, vérifiez le cluster et préparez l'atelier.
+
+**AWS CloudShell, dossier `~`**
+
+```bash
+# Ouvre un terminal sur la machine bootstrap
+ssh bootstrap
+```
+
+**Terminal `bootstrap`, dossier `~`**
+
+```bash
+# Les trois nœuds doivent être Ready (sinon : relancez le cluster, « Reprendre le travail » de l'Atelier 00)
+kubectl get nodes
+# Prépare le terminal pour cet atelier (Padel365 déployée en 1.4.0 si besoin)
+atelier 06-2
+# Les trois composants de Padel365 et leur image
+kubectl get deploy,statefulset -o wide
+```
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>atelier 06-2</code> ?</strong></summary>
+
+Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait la partie 1.
+
+1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
+2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver), et place le dépôt sur `main`, à jour.
+3. Si Padel365 tourne déjà dans le namespace `padel365` (fin de la partie 1), elle la garde telle quelle. Sinon, elle la déploie en version `1.4.0` : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.
+
+Elle vous laisse dans `~/padel365`, avec `padel365` comme namespace par défaut de `kubectl`.
+
+</details>
+
+<details class="warning" markdown>
+<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Supprime le namespace de l'atelier et tout ce qu'il contient
+kubectl delete namespace padel365 --wait=true
+# Redéploie Padel365 en 1.4.0
+atelier 06-2
+```
+
+</details>
+
+---
+
+## Exercice 1 : Livrer sans coupure, puis revenir en arrière
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un Deployment met à jour **progressivement** (*rolling update*) : un nouveau pod doit être **prêt** avant qu'un ancien soit arrêté.
+* Chaque mise à jour crée une **révision** ; `rollout undo` revient à la précédente en quelques secondes.
+
+</div>
+
+### Étape 1 : Une sonde qui appelle l'API sans arrêt
+
+**À faire :** ouvrez un second terminal `bootstrap` (un nouvel onglet CloudShell, puis `ssh bootstrap`) et lancez-y une sonde : un pod qui appelle l'API par son Service deux fois par seconde et affiche le code HTTP.
+
+**Terminal `bootstrap` (second terminal), dossier `~`**
+
+```bash
+# Pod jetable qui interroge le Service de l'API en boucle (Ctrl+C pour l'arrêter et le supprimer)
+kubectl run sonde --rm -it --restart=Never --image=curlimages/curl:8.11.1 -- \
+  sh -c 'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'
+```
+
+Une suite de `200` s'affiche : l'API répond.
+
+### Étape 2 : Livrer la version 1.4.1
+
+**À faire :** dans le premier terminal, changez l'image de l'API pour la version `1.4.1`, suivez le déploiement, puis affichez l'historique.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Change l'image du conteneur « api » du Deployment
+kubectl set image deploy/padel365-api api=$REGISTRE/padel365/padel365/api:1.4.1
+# Note la raison du changement dans l'historique
+kubectl annotate deploy/padel365-api kubernetes.io/change-cause="livraison 1.4.1" --overwrite
+# Attend la fin du déploiement progressif
+kubectl rollout status deploy/padel365-api
+# Les révisions du Deployment, et les ReplicaSets (ancien et nouveau)
+kubectl rollout history deploy/padel365-api
+kubectl get rs -l app=padel365-api -o wide
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. La sonde a-t-elle affiché autre chose que `200` pendant la livraison ?
+2. Combien de ReplicaSets existent maintenant ? Combien de pods chacun pilote-t-il ? Pourquoi garder l'ancien ?
+3. Avec Docker Compose (Atelier 04), que se serait-il passé pendant cette mise à jour de l'API ?
+
+</div>
+
+### Étape 3 : Une livraison défectueuse
+
+**À faire :** livrez une image qui n'existe pas (tag `1.4.2-introuvable`), observez les pods et la sonde, puis revenez à la révision précédente.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Livre une image introuvable dans le registre
+kubectl set image deploy/padel365-api api=$REGISTRE/padel365/padel365/api:1.4.2-introuvable
+# Attend 15 secondes
+sleep 15
+# Les pods de l'API : anciens et nouveau
+kubectl get pods -l app=padel365-api
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice : revenir en arrière</strong></summary>
+
+`kubectl rollout --help` : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec `kubectl rollout status` et l'image du Deployment : `kubectl describe deploy padel365-api | grep Image`.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quel statut prend le nouveau pod ? Les anciens pods tournent-ils encore ? La sonde affiche-t-elle des erreurs ?
+2. Combien de temps a pris le retour arrière ? Comparez avec le retour arrière d'une application installée à la main sur une VM.
+
+</div>
+
+**À faire :** arrêtez la sonde (`Ctrl+C` dans le second terminal).
+
+---
+
+## Exercice 2 : Découper l'application, ça change quoi ?
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Des composants séparés **tombent**, **montent en charge** et **se livrent** chacun de leur côté : c'est le bénéfice d'une architecture en services.
+* En échange, il y a plus d'objets à surveiller, des appels réseau entre services et des équipes à coordonner : c'est son coût.
+
+</div>
+
+### Étape 1 : Une panne isolée
+
+**À faire :** dans le second terminal, ouvrez un tunnel vers le frontend. Dans le premier, arrêtez **toute** l'API (0 réplique), puis interrogez le frontend et l'API à travers lui.
+
+Le tunnel ouvre le port `8080` **sur `bootstrap`**, pas sur votre poste : `http://localhost:8080` ne s'ouvre pas dans votre navigateur. Vérifiez avec `curl` et les codes HTTP.
+
+**Terminal `bootstrap` (second terminal), dossier `~`**
+
+```bash
+# Tunnel vers le frontend (laisser ouvert)
+kubectl port-forward -n padel365 svc/padel365-web 8080:80
+```
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Arrête toutes les répliques de l'API
+kubectl scale deploy/padel365-api --replicas=0
+# Attend 10 secondes
+sleep 10
+# Le frontend répond-il encore ? Et l'API, à travers lui ?
+curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
+curl -s -o /dev/null -w "API      : %{http_code}\n" localhost:8080/api/version
+```
+
+Résultat attendu : `frontend : 200` et `API      : 502`. Dans un navigateur, la page ressemblerait à ceci (pour l'ouvrir vraiment, voir le NodePort de l'Atelier 07) :
+
+![Ce que montrerait un navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
+
+### Étape 2 : Chaque composant à son rythme
+
+**À faire :** relancez l'API avec **3** répliques en gardant **1** frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# L'API seule monte à 3 répliques
+kubectl scale deploy/padel365-api --replicas=3
+# Attend que les 3 répliques soient prêtes
+kubectl rollout status deploy/padel365-api
+# Image et répliques de chaque composant
+kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,REPLIQUES:.spec.replicas
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?
+2. L'API tourne en 1.4.1 et le frontend en 1.4.0 : est-ce un problème ? Quelle règle faut-il respecter entre services qui évoluent séparément ?
+3. Loi de Conway : « une organisation produit des architectures qui copient ses circuits de communication ». Pour une équipe de 5 personnes, découper Padel365 en dix microservices serait-il un bon choix ? Pourquoi ?
+
+</div>
+
+**À faire :** arrêtez le tunnel (`Ctrl+C`). Gardez le namespace `padel365` : l'Atelier 07 en repart.
+
+---
+
+## À retenir
+
+* Le **rolling update** livre sans coupure ; une livraison défectueuse ne casse pas le service, et `rollout undo` revient en arrière en secondes.
+* **Découper** en services isole les pannes et permet de livrer et de dimensionner chaque composant séparément ; le prix : plus d'objets, d'appels réseau et de coordination entre équipes.
+
+Padel365 se répare, monte en charge et se livre sans coupure. Mais elle n'est joignable que par un tunnel, son mot de passe est en clair dans un manifeste, et n'importe quel pod du cluster peut joindre la base. L'Atelier 07 l'**expose** proprement, **externalise** sa configuration et **isole** sa base.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] La sonde n'a affiché que des `200` pendant la livraison 1.4.1 ; après la livraison défectueuse, `rollout undo` a rétabli l'image `1.4.1`.
+- [ ] API à 0 réplique : le frontend répondait `200` et `/api` `502`.
+- [ ] L'API est repartie avec 3 répliques, le frontend avec 1.
+
+---
+
+👉 Rendez-vous à l'[Atelier 07 : Exposer, configurer et isoler Padel365](07-exposer-configurer-isoler.md).

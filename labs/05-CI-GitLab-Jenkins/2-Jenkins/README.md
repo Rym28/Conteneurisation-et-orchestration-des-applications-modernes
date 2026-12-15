@@ -557,7 +557,7 @@ Que le pipeline soit GitLab CI ou Jenkins, l'image publiée est la même. Reste 
 
 ---
 
-👉 Retour au parcours : [Atelier 06 : Kubernetes déploie, répare et met à l'échelle](../../06-Kubernetes-Deployer-Reparer/README.md).
+👉 Retour au parcours : [Atelier 06, partie 1 : Kubernetes déploie, répare et met à l'échelle](../../06-Kubernetes-Deployer-Reparer/1-Deployer-Reparer/README.md).
 
 ---
 

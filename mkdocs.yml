@@ -104,7 +104,8 @@ nav:
           - "Atelier 05, partie 1 : CI avec GitLab": labs/05-1-gitlab-ci.md
           - "Atelier 05, partie 2 : CI avec Jenkins (facultative)": labs/05-2-jenkins.md
       - "Jour 2":
-          - "Atelier 06 : Kubernetes déploie et répare": labs/06-kubernetes-deployer-reparer.md
+          - "Atelier 06, partie 1 : Kubernetes déploie et répare": labs/06-1-kubernetes-deployer-reparer.md
+          - "Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe": labs/06-2-kubernetes-livrer-decouper.md
           - "Atelier 07 : Exposer, configurer, isoler": labs/07-exposer-configurer-isoler.md
           - "Atelier 08 : Helm et sidecar": labs/08-helm-packager.md
           - "Atelier 09 : Migrer vers Docker (AWS Academy)": labs/09-migrer-docker-aws-academy.md

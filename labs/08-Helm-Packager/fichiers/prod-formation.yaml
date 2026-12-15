@@ -1,0 +1,3 @@
+# Atelier 08 : adaptation de la prod au cluster de formation (le dernier -f l'emporte)
+web:
+  service: { nodePort: 30366 }       # un autre port que dev (30365)

@@ -114,26 +114,15 @@ docker compose down -v
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Liste les réseaux existants : bridge, host, none
-docker network ls
 # Lance une base sur le réseau par défaut
 docker run -d --name db -e POSTGRES_PASSWORD=atelier postgres:17-alpine
 # Depuis un conteneur jetable, tente de joindre la base par son nom
 docker run --rm postgres:17-alpine pg_isready -h db -t 3
-# Adresse IP de la base sur le réseau par défaut
-docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db
+# Supprime la base : elle sera recréée sur un autre réseau
+docker rm -f db
 ```
 
-**À faire :** refaites le test `pg_isready` en remplaçant `db` par l'adresse IP affichée, puis supprimez la base.
-
-<details class="tip" markdown>
-<summary><strong>Indice : « no response », puis le test par l'adresse</strong></summary>
-
-* `db:5432 - no response` est normal : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.
-* Même commande `pg_isready`, avec `-h` suivi de l'adresse affichée (par exemple `172.17.0.2`) : la réponse attendue est `accepting connections`.
-* Pour supprimer la base : `docker rm -f db`.
-
-</details>
+`db:5432 - no response` est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.
 
 ### Étape 2 : Un réseau personnalisé
 
@@ -152,21 +141,22 @@ docker run --rm --network padel-net postgres:17-alpine pg_isready -h db -t 3
 docker run --rm --network none alpine:3.21 ip -o addr
 ```
 
-<details class="tip" markdown>
-<summary><strong>Indice : « db » existe déjà</strong></summary>
-
-Un nom de conteneur est unique : supprimez d'abord l'ancien `db` avec `docker rm -f db`.
-
-</details>
-
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Sur le réseau par défaut, `pg_isready -h db` a-t-il réussi ? Et avec l'adresse IP ? Pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?
+1. Sur le réseau par défaut, `pg_isready -h db` a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?
 2. Sur `padel-net`, que répond `pg_isready -h db` ? Quel composant a résolu le nom ?
 3. Le réseau `host` partage la pile réseau de l'hôte. Quel avantage, quel risque ? Dans quel cas utiliser `none` ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : questions 1 et 3</strong></summary>
+
+* Question 1 : relisez le cadre « Ce que vous allez comprendre » ; que devient l'adresse d'un conteneur supprimé puis recréé ?
+* Question 3 : avec `host`, le conteneur utilise directement les ports de la machine (pas de `-p`) ; avec `none`, il n'a que sa boucle locale, comme l'a montré la dernière commande.
+
+</details>
 
 ---
 
@@ -271,16 +261,12 @@ curl -s localhost:8081/api/matchs | jq length
 
 </details>
 
-**À faire :** regardez où Docker range réellement ce volume sur `bootstrap`.
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin (facultatif) : où Docker range-t-il ce volume ?</strong></summary>
 
-**Terminal `bootstrap`, dossier `~/padel365`**
+`docker volume inspect pgdata` : la ligne `Mountpoint` donne son emplacement sur le disque de `bootstrap`. Puis `sudo ls /var/lib/docker/volumes/pgdata/_data` montre les fichiers de PostgreSQL, vus depuis l'hôte.
 
-```bash
-# Fiche du volume : la ligne Mountpoint donne son emplacement sur le disque de l'hôte
-docker volume inspect pgdata
-# Les fichiers de PostgreSQL, vus depuis l'hôte (le Mountpoint affiché)
-sudo ls /var/lib/docker/volumes/pgdata/_data
-```
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -411,23 +397,21 @@ La commande `curl -X POST` de l'exercice 3 sur le port 8080, `jq length` pour co
 
 </details>
 
-**À faire :** essayez de lancer deux copies de l'API.
-
-**Terminal `bootstrap`, dossier `~/padel365`**
-
-```bash
-# Demande deux instances du service api
-docker compose up -d --scale api=2
-```
-
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Pourquoi `--scale api=2` échoue-t-il ? Que faudrait-il changer dans `compose.yaml` ?
+1. Relisez la ligne `ports:` du service `api` dans `compose.yaml`. Si l'on demandait deux copies de l'API (`docker compose up -d --scale api=2`), pourquoi la seconde ne pourrait-elle pas démarrer ?
 2. Si `bootstrap` tombe, que devient Padel365 ? Qui relance les conteneurs sur une autre machine ?
 3. Samedi, Padel365 passe à la télévision : dix fois plus de visiteurs. Qu'est-ce que Compose ne sait pas faire ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : question 1</strong></summary>
+
+Sur une même machine, un port de l'hôte (le nombre **avant** les deux-points) ne peut être ouvert que par un seul conteneur à la fois.
+
+</details>
 
 **À faire :** arrêtez l'application et supprimez son volume.
 
@@ -451,7 +435,7 @@ Padel365 se lance partout en une commande. Reste un geste manuel : construire et
 - [ ] `curl -s localhost:8081/api/classement` renvoyait le classement, et `docker exec api id -u` affichait `10001`.
 - [ ] Un match enregistré survivait à la recréation de `db` **avec** le volume `pgdata`, pas sans.
 - [ ] `docker compose ps` montrait `db`, `api` et `web` en `healthy`, et `/api/version` affichait votre commit.
-- [ ] Vous savez expliquer pourquoi `--scale api=2` échoue et ce que Compose ne fait pas.
+- [ ] Vous savez expliquer pourquoi deux copies de l'API ne peuvent pas publier le même port, et ce que Compose ne fait pas.
 
 ---
 

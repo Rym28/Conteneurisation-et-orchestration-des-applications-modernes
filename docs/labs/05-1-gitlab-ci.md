@@ -389,4 +389,4 @@ Si le formateur a mis Jenkins en service, la [partie 2 (facultative)](05-2-jenki
 
 </div>
 
-👉 Rendez-vous à l'[Atelier 06 : Kubernetes déploie, répare et met à l'échelle](06-kubernetes-deployer-reparer.md).
+👉 Rendez-vous à l'[Atelier 06, partie 1 : Kubernetes déploie, répare et met à l'échelle](06-1-kubernetes-deployer-reparer.md).

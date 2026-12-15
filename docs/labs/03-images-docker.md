@@ -93,25 +93,12 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Le client et le serveur (démon) ont chacun leur version
-docker version --format 'Client {{.Client.Version}} / Serveur {{.Server.Version}} / containerd {{range .Server.Components}}{{if eq .Name "containerd"}}{{.Version}}{{end}}{{end}}'
-# Runtime bas niveau et pilote de stockage utilisés par le démon
-docker info --format 'Runtime : {{.DefaultRuntime}} · Stockage : {{.Driver}} · Cgroups : {{.CgroupVersion}}'
+# Deux blocs : Client (la commande docker) et Server (le démon, avec containerd et runc)
+docker version
 # Lance un conteneur Nginx qui attend
 docker run -d --name capot nginx:1.27-alpine
 # La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)
 ps -ef --forest | grep -A2 containerd-shim
-```
-
-**À faire :** redémarrez le démon Docker et vérifiez si le conteneur tourne encore.
-
-**Terminal `bootstrap`, dossier `~/padel365`**
-
-```bash
-# Redémarre le démon dockerd (pas containerd)
-sudo systemctl restart docker
-# Le conteneur tourne-t-il toujours ? (colonne STATUS)
-docker ps --filter name=capot
 # Nettoie
 docker rm -f capot
 ```
@@ -119,8 +106,8 @@ docker rm -f capot
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Quel est le processus **parent** de `nginx: master process` ? Quel composant de l'architecture de Docker est-ce ?
-2. Après le redémarrage de `dockerd`, le conteneur était-il encore `Up` ? Quelle option de `docker run` (`--restart`) le ferait repartir tout seul ?
+1. Dans `docker version`, quels composants le bloc `Server` cite-t-il, en plus du moteur Docker ?
+2. Quel est le processus **parent** de `nginx: master process` ? Quel composant de l'architecture de Docker est-ce ?
 3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
 
 </div>
@@ -129,6 +116,13 @@ docker rm -f capot
 <summary><strong>Indice : lire l'arborescence</strong></summary>
 
 `ps -ef --forest` dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : dans la sortie déjà affichée, repérez la ligne `nginx: master process` ; son parent est la ligne juste au-dessus.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : question 3</strong></summary>
+
+Relisez le cadre « Ce que vous allez comprendre » : quel composant Kubernetes utilise-t-il directement sur ses nœuds ? Et une image construite ici suit un format standard, nommé par trois lettres que la diapo du cours cite (O… C… I…).
 
 </details>
 
@@ -367,6 +361,14 @@ docker image inspect nginx:1.27-alpine --format '{{index .RepoDigests 0}}'
 2. Quelle différence entre `nginx:1.27-alpine` et `nginx@sha256:…` si l'éditeur republie un correctif sous le même tag ?
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>Indice : questions 1 et 2</strong></summary>
+
+* Question 1 : un nom complet se lit `registre/espace-de-noms/dépôt`. Quand on n'écrit que `nginx`, Docker complète avec ses valeurs par défaut : le registre `docker.io` et l'espace `library`.
+* Question 2 : un tag est une étiquette qu'on peut déplacer ; le `sha256` est l'empreinte du contenu exact.
+
+</details>
 
 ### Étape 2 : Publier dans le registre de l'usine
 

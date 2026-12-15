@@ -2,7 +2,7 @@
 
 ### Objectifs Pédagogiques :
 * **Relier** Terraform et Ansible : l'inventaire s'écrit à partir de la sortie `ips`.
-* **Ressentir** le coût d'une installation à la main, puis **réutiliser** le même playbook sur une nouvelle machine, sans rien réécrire.
+* **Réutiliser** le même playbook sur une nouvelle machine, sans rien réécrire.
 * **Compléter** un playbook Ansible, l'**appliquer** et **prouver l'idempotence** : une seconde exécution ne change rien.
 * **Détruire** l'environnement sans rien oublier.
 
@@ -11,7 +11,7 @@
 
 * **[Partie 1](../1-Terraform/README.md) :** pas obligatoire. Vos deux machines `padel365-dev-1` et `padel365-dev-2` sont celles de la partie 1 ; si elles n'existent pas, `atelier 02-2` les crée (étape 0).
 * **Branche :** celle de la partie 1 (`pratique-iac-depart`), ou `pratique-ansible-depart` si vous commencez ici. Le dossier `ansible/` est à compléter dans cette partie.
-* **Coût :** l'exercice 4 ajoute une troisième machine ; le dernier exercice détruit toutes les machines : ne le sautez pas.
+* **Coût :** l'exercice 3 ajoute une troisième machine ; le dernier exercice détruit toutes les machines : ne le sautez pas.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer.
 
 </div>
@@ -137,35 +137,7 @@ Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE
 
 ---
 
-## Exercice 2 : D'abord à la main
-
-**Le but :** sentir ce qu'Ansible va vous éviter.
-
-**À faire :** connectez-vous à la **première** machine et installez-y à la main les paquets de base du socle.
-
-**Terminal `bootstrap`, dossier `~/padel365/ansible`**
-
-```bash
-# Les adresses : la première machine est sous [nodes]
-cat inventaire
-# Met à jour la liste des paquets de la première machine (remplacez <ip1> ; attend jusqu'à 5 min si apt est occupé)
-time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 update -q
-# Installe les paquets de base à la main
-time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q curl chrony fail2ban
-```
-
-<div class="admonition question" markdown>
-<p class="admonition-title"><strong>À vous de répondre</strong></p>
-
-1. Combien de temps a pris cette installation, pour **une** machine et **trois** paquets ?
-2. Le socle complet prévoit aussi un compte administrateur, sa clé SSH, un SSH durci et Docker. Combien de commandes faudrait-il pour tout faire à la main sur 2 machines ? Sur 30 ?
-3. Dans six mois, comment être sûr que toutes les machines ont été installées de la même façon ?
-
-</div>
-
----
-
-## Exercice 3 : Compléter et appliquer le socle
+## Exercice 2 : Compléter et appliquer le socle
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
@@ -235,11 +207,11 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
 
 | `???` | Indice |
 | :--- | :--- |
-| `hosts` | **Exemple :** `hosts: nodes`, le groupe écrit entre crochets dans votre fichier `inventaire` |
-| `admin` | **À vous :** votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
-| `state` (paquets) | **À vous :** les paquets doivent être **présents** ; l'encadré « Un playbook Ansible en deux minutes » montre le mot |
+| `hosts` | le nom écrit entre crochets dans votre fichier `inventaire` (`cat inventaire`) |
+| `admin` | votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
+| `state` (paquets) | les paquets doivent être **présents** : le mot anglais est dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé |
 | `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
-| `notify` | **À vous :** le `name:` du gestionnaire, en bas du fichier, recopié **mot pour mot** (accent compris) |
+| `notify` | le `name:` du gestionnaire, en bas du fichier, recopié **mot pour mot** (accent compris) |
 
 <details class="tip" markdown>
 <summary><strong>Réponse : <code>groups</code></strong></summary>
@@ -263,8 +235,7 @@ ansible-playbook ???
 
 | `???` | Indice |
 | :--- | :--- |
-| le fichier (commande 2) | **Exemple :** `ansible-playbook socle.yml`, le playbook que vous venez de compléter |
-| le fichier (commande 1) | **À vous :** le même fichier |
+| le fichier (commandes 1 et 2) | le playbook que vous venez de compléter : `ls *.yml` |
 | l'option (commande 1) | l'option qui vérifie seulement l'écriture du fichier : cherchez-la avec `ansible-playbook --help \| grep syntax` |
 
 <details class="tip" markdown>
@@ -287,33 +258,27 @@ Au premier démarrage, Ubuntu installe ses mises à jour en tâche de fond. Le p
 1. Que valent `ok`, `changed` et `failed` dans le récapitulatif (`PLAY RECAP`) de la **première** exécution ? Et de la **seconde** ?
 2. Le gestionnaire « Redémarrer SSH » s'est-il exécuté la seconde fois ? Pourquoi ?
 3. Connectez-vous avec **votre** compte : `ssh -i ~/.ssh/padel365 <prenom>@<une IP de l'inventaire> docker --version`. Qui a créé ce compte, et qui a installé Docker sur cette machine ?
-4. Pour la tâche « Paquets de base », qu'a affiché Ansible pour la machine où vous aviez installé les paquets à la main (exercice 2) ? Et pour l'autre ?
+4. À la main, combien de commandes faudrait-il pour obtenir le même résultat sur 2 machines ? Sur 30 ? Et dans six mois, comment être sûr qu'elles sont toutes installées de la même façon ?
 
 </div>
-
-### Étape 3 : Prévoir avant d'agir
-
-**À faire :** dans `socle.yml`, ajoutez le paquet `tree` à la liste des paquets de base : `[curl, chrony, fail2ban, tree]`. Puis demandez à Ansible ce qui **changerait**, sans rien installer.
-
-**Terminal `bootstrap`, dossier `~/padel365/ansible`**
-
-```bash
-# --check : simule, sans rien modifier ; --diff : montre les différences
-ansible-playbook socle.yml --check --diff
-```
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
-Première application : plusieurs tâches `changed` (en jaune). Seconde : tout est `ok` (en vert) et `changed=0`. Avec `--check --diff`, rien n'est installé : Ansible annonce seulement que `tree` serait ajouté (`changed=1`).
+Première application : plusieurs tâches `changed` (en jaune). Seconde : tout est `ok` (en vert) et `changed=0`.
 
 </details>
 
-**Puis retirez `tree`** de la liste des paquets : il servait seulement à cette simulation.
+<details class="tip" markdown>
+<summary><strong>Pour aller plus loin (facultatif) : prévoir avant d'agir</strong></summary>
+
+Dans `socle.yml`, ajoutez le paquet `tree` à la liste des paquets de base : `[curl, chrony, fail2ban, tree]`. Puis demandez à Ansible ce qui **changerait**, sans rien installer : `ansible-playbook socle.yml --check --diff`. Rien n'est installé : Ansible annonce seulement que `tree` serait ajouté (`changed=1`). Retirez ensuite `tree` de la liste.
+
+</details>
 
 ---
 
-## Exercice 4 : Une nouvelle machine arrive
+## Exercice 3 : Une nouvelle machine arrive
 
 **Le but :** voir le vrai gain d'Ansible : une machine de plus, et rien à réécrire.
 
@@ -382,7 +347,7 @@ Les deux anciennes machines : `changed=0`. La nouvelle : plusieurs tâches `chan
 
 ---
 
-## Exercice 5 : Détruire l'environnement
+## Exercice 4 : Détruire l'environnement
 
 **À faire :** supprimez tout l'environnement créé en partie 1, puis prouvez que l'état est vide. La destruction demande les mêmes variables que le plan : dans un nouveau terminal, relancez d'abord `atelier 02-2`.
 
@@ -430,7 +395,7 @@ Résultat attendu : `Destroy complete! Resources: 10 destroyed.` (les 9 ressourc
 
 * Terraform **crée** (partie 1), Ansible **configure** : la sortie `ips` de l'un devient l'inventaire de l'autre.
 * Ansible, c'est l'installation **écrite une fois** : la même commande configure 2, 3 ou 100 machines à l'identique, et ne refait que ce qui manque.
-* Un playbook décrit un **état voulu** : relancé, il ne change rien (`changed=0`) ; `--check --diff` montre ce qui changerait, sans agir ; un *handler* ne s'exécute que si une tâche a changé quelque chose.
+* Un playbook décrit un **état voulu** : relancé, il ne change rien (`changed=0`) ; un *handler* ne s'exécute que si une tâche a changé quelque chose.
 * `terraform destroy` supprime tout ce que l'état connaît, et rien d'autre.
 
 L'infrastructure se recrée en quelques minutes. Mais l'application, elle, s'installe encore différemment sur chaque machine (« Java 21 chez Léa, Java 17 sur le serveur ») : l'Atelier 03 l'emballe dans des **images de conteneur**.
