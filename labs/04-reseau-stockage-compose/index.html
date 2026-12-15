@@ -1046,6 +1046,8 @@
       
         
       
+        
+      
     
     
     
@@ -1101,14 +1103,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../06-kubernetes-deployer-reparer/" class="md-nav__link">
+      <a href="../06-1-kubernetes-deployer-reparer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 06 : Kubernetes déploie et répare
+    Atelier 06, partie 1 : Kubernetes déploie et répare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-2-kubernetes-livrer-decouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe
   
 
     
@@ -1573,24 +1603,14 @@
 <h3 id="etape-1-le-reseau-par-defaut">Étape 1 : Le réseau par défaut<a class="headerlink" href="#etape-1-le-reseau-par-defaut" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lancez une base sur le réseau par défaut, puis essayez de la joindre par son nom depuis un second conteneur.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Liste les réseaux existants : bridge, host, none</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>network<span class="w"> </span>ls
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Lance une base sur le réseau par défaut</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>db<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>atelier<span class="w"> </span>postgres:17-alpine
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Depuis un conteneur jetable, tente de joindre la base par son nom</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>postgres:17-alpine<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Adresse IP de la base sur le réseau par défaut</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>docker<span class="w"> </span>inspect<span class="w"> </span>-f<span class="w"> </span><span class="s1">'{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'</span><span class="w"> </span>db
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Lance une base sur le réseau par défaut</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>db<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>atelier<span class="w"> </span>postgres:17-alpine
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Depuis un conteneur jetable, tente de joindre la base par son nom</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>postgres:17-alpine<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Supprime la base : elle sera recréée sur un autre réseau</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>db
 </span></code></pre></div>
-<p><strong>À faire :</strong> refaites le test <code>pg_isready</code> en remplaçant <code>db</code> par l'adresse IP affichée, puis supprimez la base.</p>
-<details class="tip">
-<summary><strong>Indice : « no response », puis le test par l'adresse</strong></summary>
-<ul>
-<li><code>db:5432 - no response</code> est normal : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.</li>
-<li>Même commande <code>pg_isready</code>, avec <code>-h</code> suivi de l'adresse affichée (par exemple <code>172.17.0.2</code>) : la réponse attendue est <code>accepting connections</code>.</li>
-<li>Pour supprimer la base : <code>docker rm -f db</code>.</li>
-</ul>
-</details>
+<p><code>db:5432 - no response</code> est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.</p>
 <h3 id="etape-2-un-reseau-personnalise">Étape 2 : Un réseau personnalisé<a class="headerlink" href="#etape-2-un-reseau-personnalise" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le réseau <code>padel-net</code>, relancez la base dessus, et testez de nouveau par le nom, depuis ce réseau.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
@@ -1603,18 +1623,21 @@
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Un conteneur sans aucun réseau ne voit que sa boucle locale</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>none<span class="w"> </span>alpine:3.21<span class="w"> </span>ip<span class="w"> </span>-o<span class="w"> </span>addr
 </span></code></pre></div>
-<details class="tip">
-<summary><strong>Indice : « db » existe déjà</strong></summary>
-<p>Un nom de conteneur est unique : supprimez d'abord l'ancien <code>db</code> avec <code>docker rm -f db</code>.</p>
-</details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Sur le réseau par défaut, <code>pg_isready -h db</code> a-t-il réussi ? Et avec l'adresse IP ? Pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?</li>
+<li>Sur le réseau par défaut, <code>pg_isready -h db</code> a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?</li>
 <li>Sur <code>padel-net</code>, que répond <code>pg_isready -h db</code> ? Quel composant a résolu le nom ?</li>
 <li>Le réseau <code>host</code> partage la pile réseau de l'hôte. Quel avantage, quel risque ? Dans quel cas utiliser <code>none</code> ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 1 et 3</strong></summary>
+<ul>
+<li>Question 1 : relisez le cadre « Ce que vous allez comprendre » ; que devient l'adresse d'un conteneur supprimé puis recréé ?</li>
+<li>Question 3 : avec <code>host</code>, le conteneur utilise directement les ports de la machine (pas de <code>-p</code>) ; avec <code>none</code>, il n'a que sa boucle locale, comme l'a montré la dernière commande.</li>
+</ul>
+</details>
 <hr />
 <h2 id="exercice-2-relier-lapi-a-sa-base-a-la-main">Exercice 2 : Relier l'API à sa base, à la main<a class="headerlink" href="#exercice-2-relier-lapi-a-sa-base-a-la-main" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1690,13 +1713,10 @@
 <summary><strong>Indice : les commandes</strong></summary>
 <p><code>docker volume create pgdata</code>, puis la commande <code>docker run … postgres:17-alpine</code> de l'étape 1 avec l'option <code>-v pgdata:/var/lib/postgresql/data</code>. Après chaque recréation de <code>db</code> : <code>docker restart api</code>, puis attendre une vingtaine de secondes.</p>
 </details>
-<p><strong>À faire :</strong> regardez où Docker range réellement ce volume sur <code>bootstrap</code>.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Fiche du volume : la ligne Mountpoint donne son emplacement sur le disque de l'hôte</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>volume<span class="w"> </span>inspect<span class="w"> </span>pgdata
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Les fichiers de PostgreSQL, vus depuis l'hôte (le Mountpoint affiché)</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>sudo<span class="w"> </span>ls<span class="w"> </span>/var/lib/docker/volumes/pgdata/_data
-</span></code></pre></div>
+<details class="tip">
+<summary><strong>Pour aller plus loin (facultatif) : où Docker range-t-il ce volume ?</strong></summary>
+<p><code>docker volume inspect pgdata</code> : la ligne <code>Mountpoint</code> donne son emplacement sur le disque de <code>bootstrap</code>. Puis <code>sudo ls /var/lib/docker/volumes/pgdata/_data</code> montre les fichiers de PostgreSQL, vus depuis l'hôte.</p>
+</details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
@@ -1718,35 +1738,35 @@
 <h3 id="etape-1-completer-composeyaml">Étape 1 : Compléter <code>compose.yaml</code><a class="headerlink" href="#etape-1-completer-composeyaml" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lisez le <code>compose.yaml</code> de départ et créez le fichier <code>.env</code>, jamais versionné, qui porte le mot de passe de la base.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Le compose.yaml de départ : seul le service db est décrit</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>cat<span class="w"> </span>compose.yaml
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Le modèle du fichier d'environnement</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>cat<span class="w"> </span>.env.example
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Sa copie locale (ignorée par Git)</span>
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Le compose.yaml de départ : seul le service db est décrit</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cat<span class="w"> </span>compose.yaml
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Le modèle du fichier d'environnement</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>cat<span class="w"> </span>.env.example
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Sa copie locale (ignorée par Git)</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
 </span></code></pre></div>
 <p><strong>À faire :</strong> ouvrez <code>compose.yaml</code> et collez le squelette ci-dessous <strong>entre</strong> le service <code>db</code> et la clé <code>volumes:</code>, en gardant l'indentation (deux espaces avant <code>api:</code> et <code>web:</code>). Remplacez ensuite chaque <code>???</code>.</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="w">  </span><span class="nt">api</span><span class="p">:</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">???</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> condition</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">???</span><span class="w"> </span><span class="p p-Indicator">}</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
-</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jdbc:postgresql://db:5432/padel365</span>
-</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
-</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DB_PASSWORD}</span>
-</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">      </span><span class="nt">GIT_COMMIT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${GIT_COMMIT:-local}</span>
-</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
-</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"???:???"</span>
-</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">  </span><span class="nt">web</span><span class="p">:</span>
-</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
-</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
-</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[???]</span>
-</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
-</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="w">      </span><span class="nt">API_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
-</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
-</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"???:???"</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="w">  </span><span class="nt">api</span><span class="p">:</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">???</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> condition</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">???</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jdbc:postgresql://db:5432/padel365</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">      </span><span class="nt">SPRING_DATASOURCE_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DB_PASSWORD}</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">      </span><span class="nt">GIT_COMMIT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${GIT_COMMIT:-local}</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"???:???"</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
+</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[???]</span>
+</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">      </span><span class="nt">API_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span>
+</span><span id="__span-10-20"><a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"???:???"</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -1780,18 +1800,18 @@
 <h3 id="etape-2-lancer-lapplication">Étape 2 : Lancer l'application<a class="headerlink" href="#etape-2-lancer-lapplication" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lancez l'application complète en passant le commit Git à l'API, puis vérifiez l'état des services et interrogez l'API <strong>à travers le frontend</strong>.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Le commit courant, en abrégé : il sera écrit dans l'image de l'API</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>git<span class="w"> </span>rev-parse<span class="w"> </span>--short<span class="w"> </span>HEAD
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Construit les images manquantes et lance db, api et web (remplacez &lt;commit&gt; par la valeur affichée)</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="nv">GIT_COMMIT</span><span class="o">=</span>&lt;commit&gt;<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># État des services (relancez tant que l'API est en « health: starting »)</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># L'API, à travers le frontend (port 8080) : version et commit</span>
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8080/api/version
-</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Le réseau créé par Compose</span>
-</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>docker<span class="w"> </span>network<span class="w"> </span>ls<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>padel365
-</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># Le volume créé par Compose</span>
-</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>docker<span class="w"> </span>volume<span class="w"> </span>ls<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>padel365
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Le commit courant, en abrégé : il sera écrit dans l'image de l'API</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>git<span class="w"> </span>rev-parse<span class="w"> </span>--short<span class="w"> </span>HEAD
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Construit les images manquantes et lance db, api et web (remplacez &lt;commit&gt; par la valeur affichée)</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">GIT_COMMIT</span><span class="o">=</span>&lt;commit&gt;<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># État des services (relancez tant que l'API est en « health: starting »)</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># L'API, à travers le frontend (port 8080) : version et commit</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8080/api/version
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Le réseau créé par Compose</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>docker<span class="w"> </span>network<span class="w"> </span>ls<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>padel365
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Le volume créé par Compose</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>docker<span class="w"> </span>volume<span class="w"> </span>ls<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>padel365
 </span></code></pre></div>
 <p>La première construction du frontend prend une à deux minutes.</p>
 <p><img alt="Padel365 servie par Compose : le frontend affiche le classement calculé par l'API à partir de la base" src="../img/atelier04-padel365-compose.png" /></p>
@@ -1809,19 +1829,18 @@
 <summary><strong>Indice : les commandes</strong></summary>
 <p>La commande <code>curl -X POST</code> de l'exercice 3 sur le port 8080, <code>jq length</code> pour compter, puis <code>docker compose down</code>, <code>docker compose up -d</code>, et <code>sleep 25</code> avant de recompter. Pour les volumes : <code>docker compose down --help</code>.</p>
 </details>
-<p><strong>À faire :</strong> essayez de lancer deux copies de l'API.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Demande deux instances du service api</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--scale<span class="w"> </span><span class="nv">api</span><span class="o">=</span><span class="m">2</span>
-</span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Pourquoi <code>--scale api=2</code> échoue-t-il ? Que faudrait-il changer dans <code>compose.yaml</code> ?</li>
+<li>Relisez la ligne <code>ports:</code> du service <code>api</code> dans <code>compose.yaml</code>. Si l'on demandait deux copies de l'API (<code>docker compose up -d --scale api=2</code>), pourquoi la seconde ne pourrait-elle pas démarrer ?</li>
 <li>Si <code>bootstrap</code> tombe, que devient Padel365 ? Qui relance les conteneurs sur une autre machine ?</li>
 <li>Samedi, Padel365 passe à la télévision : dix fois plus de visiteurs. Qu'est-ce que Compose ne sait pas faire ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : question 1</strong></summary>
+<p>Sur une même machine, un port de l'hôte (le nombre <strong>avant</strong> les deux-points) ne peut être ouvert que par un seul conteneur à la fois.</p>
+</details>
 <p><strong>À faire :</strong> arrêtez l'application et supprimez son volume.</p>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
@@ -1840,7 +1859,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>curl -s localhost:8081/api/classement</code> renvoyait le classement, et <code>docker exec api id -u</code> affichait <code>10001</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Un match enregistré survivait à la recréation de <code>db</code> <strong>avec</strong> le volume <code>pgdata</code>, pas sans.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker compose ps</code> montrait <code>db</code>, <code>api</code> et <code>web</code> en <code>healthy</code>, et <code>/api/version</code> affichait votre commit.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous savez expliquer pourquoi <code>--scale api=2</code> échoue et ce que Compose ne fait pas.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous savez expliquer pourquoi deux copies de l'API ne peuvent pas publier le même port, et ce que Compose ne fait pas.</li>
 </ul>
 <hr />
 <p>👉 Rendez-vous à l'<a href="../05-1-gitlab-ci/">Atelier 05 : La CI construit et publie l'image</a>.</p>

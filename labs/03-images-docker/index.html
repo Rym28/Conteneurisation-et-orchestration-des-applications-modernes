@@ -1029,6 +1029,8 @@
       
         
       
+        
+      
     
     
     
@@ -1084,14 +1086,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../06-kubernetes-deployer-reparer/" class="md-nav__link">
+      <a href="../06-1-kubernetes-deployer-reparer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 06 : Kubernetes déploie et répare
+    Atelier 06, partie 1 : Kubernetes déploie et répare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-2-kubernetes-livrer-decouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe
   
 
     
@@ -1522,35 +1552,30 @@
 </div>
 <p><strong>À faire :</strong> observez le client et le serveur, puis la chaîne de processus d'un conteneur en marche.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Le client et le serveur (démon) ont chacun leur version</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>version<span class="w"> </span>--format<span class="w"> </span><span class="s1">'Client {{.Client.Version}} / Serveur {{.Server.Version}} / containerd {{range .Server.Components}}{{if eq .Name "containerd"}}{{.Version}}{{end}}{{end}}'</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Runtime bas niveau et pilote de stockage utilisés par le démon</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>docker<span class="w"> </span>info<span class="w"> </span>--format<span class="w"> </span><span class="s1">'Runtime : {{.DefaultRuntime}} · Stockage : {{.Driver}} · Cgroups : {{.CgroupVersion}}'</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Lance un conteneur Nginx qui attend</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>capot<span class="w"> </span>nginx:1.27-alpine
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ps<span class="w"> </span>-ef<span class="w"> </span>--forest<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span>containerd-shim
-</span></code></pre></div>
-<p><strong>À faire :</strong> redémarrez le démon Docker et vérifiez si le conteneur tourne encore.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Redémarre le démon dockerd (pas containerd)</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>docker
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Le conteneur tourne-t-il toujours ? (colonne STATUS)</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>ps<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>capot
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Nettoie</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>capot
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Deux blocs : Client (la commande docker) et Server (le démon, avec containerd et runc)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>version
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Lance un conteneur Nginx qui attend</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>capot<span class="w"> </span>nginx:1.27-alpine
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ps<span class="w"> </span>-ef<span class="w"> </span>--forest<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span>containerd-shim
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Nettoie</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>capot
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
+<li>Dans <code>docker version</code>, quels composants le bloc <code>Server</code> cite-t-il, en plus du moteur Docker ?</li>
 <li>Quel est le processus <strong>parent</strong> de <code>nginx: master process</code> ? Quel composant de l'architecture de Docker est-ce ?</li>
-<li>Après le redémarrage de <code>dockerd</code>, le conteneur était-il encore <code>Up</code> ? Quelle option de <code>docker run</code> (<code>--restart</code>) le ferait repartir tout seul ?</li>
 <li>Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : lire l'arborescence</strong></summary>
 <p><code>ps -ef --forest</code> dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : dans la sortie déjà affichée, repérez la ligne <code>nginx: master process</code> ; son parent est la ligne juste au-dessus.</p>
+</details>
+<details class="tip">
+<summary><strong>Indice : question 3</strong></summary>
+<p>Relisez le cadre « Ce que vous allez comprendre » : quel composant Kubernetes utilise-t-il directement sur ses nœuds ? Et une image construite ici suit un format standard, nommé par trois lettres que la diapo du cours cite (O… C… I…).</p>
 </details>
 <hr />
 <h2 id="exercice-2-ecrire-le-dockerfile-de-lapi">Exercice 2 : Écrire le Dockerfile de l'API<a class="headerlink" href="#exercice-2-ecrire-le-dockerfile-de-lapi" title="Permanent link">&para;</a></h2>
@@ -1565,10 +1590,10 @@
 <p>Pas besoin de savoir programmer en Java : voici ce qu'il faut savoir de l'API pour la mettre en conteneur.</p>
 <div class="admonition info">
 <p class="admonition-title"><strong>Fiche de l'application : API Padel365</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a> CE QUE L'ÉQUIPE ÉCRIT          CE QUI LE FABRIQUE         CE QUI EST LIVRÉ          CE QUI LE FAIT TOURNER
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a> code source (.java)  ───────►  Maven + JDK      ───────►  padel365-api.jar  ──────► JRE  (java -jar …)
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a> + pom.xml                      télécharge les             un seul fichier           l'API écoute
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>   (liste des bibliothèques)    bibliothèques, compile     qui contient tout         sur le port 8080
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a> CE QUE L'ÉQUIPE ÉCRIT          CE QUI LE FABRIQUE         CE QUI EST LIVRÉ          CE QUI LE FAIT TOURNER
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a> code source (.java)  ───────►  Maven + JDK      ───────►  padel365-api.jar  ──────► JRE  (java -jar …)
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a> + pom.xml                      télécharge les             un seul fichier           l'API écoute
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>   (liste des bibliothèques)    bibliothèques, compile     qui contient tout         sur le port 8080
 </span></code></pre></div>
 <table>
 <thead>
@@ -1610,11 +1635,11 @@
 <p>L'équipe a déjà écrit <code>api/Dockerfile.simple</code>, en <strong>une seule étape</strong> : il construit et lance l'application dans la même image.</p>
 <p><strong>À faire :</strong> affichez-le, puis lancez sa construction <strong>en arrière-plan</strong> : elle prend plusieurs minutes. Vous écrirez votre Dockerfile pendant ce temps.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Affiche le Dockerfile en une seule étape</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>cat<span class="w"> </span>api/Dockerfile.simple
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>api/Dockerfile.simple<span class="w"> </span>-t<span class="w"> </span>padel365/api:simple<span class="w"> </span>api<span class="w"> </span>&gt;<span class="w"> </span>/tmp/simple.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Affiche le Dockerfile en une seule étape</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>api/Dockerfile.simple
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>api/Dockerfile.simple<span class="w"> </span>-t<span class="w"> </span>padel365/api:simple<span class="w"> </span>api<span class="w"> </span>&gt;<span class="w"> </span>/tmp/simple.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
 </span></code></pre></div>
 <p>Le terminal affiche <code>[1]</code> et un numéro, puis vous rend la main : c'est normal, la construction tourne en arrière-plan. Pour la suivre : <code>tail -f /tmp/simple.log</code> (<code>Ctrl+C</code> arrête l'affichage, pas la construction). <strong>Gardez ce terminal ouvert</strong> jusqu'à l'étape 4.</p>
 <div class="admonition question">
@@ -1631,23 +1656,23 @@
 <p>Un motif par ligne, comme dans un <code>.gitignore</code> : un nom (<code>.env</code>), un dossier, ou un joker <code>*</code> (<code>Dockerfile*</code>). Les lignes <code>.idea</code>, <code>*.iml</code> et <code>.vscode</code> écartent les fichiers des éditeurs.</p>
 </details>
 <p><strong>À faire :</strong> créez <code>api/Dockerfile</code> (<code>micro api/Dockerfile</code>), collez-y le squelette ci-dessous, puis remplacez chaque <code>???</code> et chaque ligne <code># À ÉCRIRE</code> par <strong>une instruction</strong> Docker.</p>
-<div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># --- Étape 1 : construction (la cuisine : Maven + JDK) ---</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">???</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/src</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">COPY</span><span class="w"> </span>pom.xml<span class="w"> </span>.
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">RUN</span><span class="w"> </span>mvn<span class="w"> </span>-B<span class="w"> </span>-q<span class="w"> </span>dependency:go-offline
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="k">COPY</span><span class="w"> </span>src<span class="w"> </span>./src
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">RUN</span><span class="w"> </span>mvn<span class="w"> </span>-B<span class="w"> </span>-q<span class="w"> </span>package<span class="w"> </span>-DskipTests
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c"># --- Étape 2 : exécution (le plat : JRE + JAR, utilisateur non root) ---</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="k">FROM</span><span class="w"> </span><span class="s">???</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="k">RUN</span><span class="w"> </span>addgroup<span class="w"> </span>-S<span class="w"> </span>-g<span class="w"> </span><span class="m">10001</span><span class="w"> </span>app<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>adduser<span class="w"> </span>-S<span class="w"> </span>-u<span class="w"> </span><span class="m">10001</span><span class="w"> </span>-G<span class="w"> </span>app<span class="w"> </span>app
-</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c"># À ÉCRIRE : copier le JAR fabriqué par l'étape « build » dans l'image, sous le nom app.jar</span>
-</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c"># À ÉCRIRE : faire tourner la suite sous l'utilisateur d'UID 10001</span>
-</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c"># À ÉCRIRE : documenter le port d'écoute de l'application</span>
-</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="k">HEALTHCHECK</span><span class="w"> </span>--interval<span class="o">=</span>30s<span class="w"> </span>--timeout<span class="o">=</span>3s<span class="w"> </span><span class="k">CMD</span><span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>http://127.0.0.1:8080/actuator/health<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"java"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-XX:MaxRAMPercentage=75"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-jar"</span><span class="p">,</span><span class="w"> </span><span class="s2">"app.jar"</span><span class="p">]</span>
+<div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># --- Étape 1 : construction (la cuisine : Maven + JDK) ---</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">???</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/src</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">COPY</span><span class="w"> </span>pom.xml<span class="w"> </span>.
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">RUN</span><span class="w"> </span>mvn<span class="w"> </span>-B<span class="w"> </span>-q<span class="w"> </span>dependency:go-offline
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">COPY</span><span class="w"> </span>src<span class="w"> </span>./src
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">RUN</span><span class="w"> </span>mvn<span class="w"> </span>-B<span class="w"> </span>-q<span class="w"> </span>package<span class="w"> </span>-DskipTests
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c"># --- Étape 2 : exécution (le plat : JRE + JAR, utilisateur non root) ---</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="k">FROM</span><span class="w"> </span><span class="s">???</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">RUN</span><span class="w"> </span>addgroup<span class="w"> </span>-S<span class="w"> </span>-g<span class="w"> </span><span class="m">10001</span><span class="w"> </span>app<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>adduser<span class="w"> </span>-S<span class="w"> </span>-u<span class="w"> </span><span class="m">10001</span><span class="w"> </span>-G<span class="w"> </span>app<span class="w"> </span>app
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># À ÉCRIRE : copier le JAR fabriqué par l'étape « build » dans l'image, sous le nom app.jar</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c"># À ÉCRIRE : faire tourner la suite sous l'utilisateur d'UID 10001</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c"># À ÉCRIRE : documenter le port d'écoute de l'application</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="k">HEALTHCHECK</span><span class="w"> </span>--interval<span class="o">=</span>30s<span class="w"> </span>--timeout<span class="o">=</span>3s<span class="w"> </span><span class="k">CMD</span><span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>http://127.0.0.1:8080/actuator/health<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"java"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-XX:MaxRAMPercentage=75"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-jar"</span><span class="p">,</span><span class="w"> </span><span class="s2">"app.jar"</span><span class="p">]</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -1691,26 +1716,26 @@
 <p><strong>À faire :</strong> construisez votre Dockerfile sous le nom <code>padel365/api:dev</code>, au premier plan (commande de l'étape 2, sans <code>-f</code>, sans redirection ni <code>&amp;</code>). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.</p>
 <p><strong>À faire :</strong> attendez la fin de la construction en arrière-plan, puis comparez les deux images.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Attend la fin de la construction lancée à l'étape 2</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">wait</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Affiche les deux dernières lignes de son journal</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span>/tmp/simple.log
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Attend la fin de la construction lancée à l'étape 2</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">wait</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Affiche les deux dernières lignes de son journal</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span>/tmp/simple.log
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>REPOSITORY     TAG      SIZE
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>padel365/api   dev      ≈ 400MB
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>padel365/api   simple   ≈ 1.1GB
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>uid=0(root) gid=0(root) groups=0(root)
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>uid=10001(app) gid=10001(app) groups=10001(app)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>REPOSITORY     TAG      SIZE
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>padel365/api   dev      ≈ 400MB
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>padel365/api   simple   ≈ 1.1GB
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uid=0(root) gid=0(root) groups=0(root)
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>uid=10001(app) gid=10001(app) groups=10001(app)
 </span></code></pre></div>
 <p><code>docker history</code> ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur <code>app</code> et <code>app.jar</code>.</p>
 </details>
@@ -1733,10 +1758,10 @@
 </div>
 <p><strong>À faire :</strong> modifiez une ligne de code Java sans toucher au <code>pom.xml</code>, puis reconstruisez en affichant le détail des étapes.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1761,8 +1786,8 @@
 <h3 id="etape-1-lire-un-nom-dimage">Étape 1 : Lire un nom d'image<a class="headerlink" href="#etape-1-lire-un-nom-dimage" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> affichez le nom complet, tel que Docker le comprend, d'une image dont vous n'avez donné que le nom court.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>nginx:1.27-alpine<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{index .RepoDigests 0}}'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>nginx:1.27-alpine<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{index .RepoDigests 0}}'</span>
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1771,15 +1796,22 @@
 <li>Quelle différence entre <code>nginx:1.27-alpine</code> et <code>nginx@sha256:…</code> si l'éditeur republie un correctif sous le même tag ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 1 et 2</strong></summary>
+<ul>
+<li>Question 1 : un nom complet se lit <code>registre/espace-de-noms/dépôt</code>. Quand on n'écrit que <code>nginx</code>, Docker complète avec ses valeurs par défaut : le registre <code>docker.io</code> et l'espace <code>library</code>.</li>
+<li>Question 2 : un tag est une étiquette qu'on peut déplacer ; le <code>sha256</code> est l'empreinte du contenu exact.</li>
+</ul>
+</details>
 <h3 id="etape-2-publier-dans-le-registre-de-lusine">Étape 2 : Publier dans le registre de l'usine<a class="headerlink" href="#etape-2-publier-dans-le-registre-de-lusine" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> connectez-vous au registre, donnez à votre image son nom dans le registre avec votre prénom comme tag, puis publiez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
 </span></code></pre></div>
 <p><strong>À faire :</strong> dans GitLab, ouvrez le projet <code>padel365/padel365</code> → <strong>Deploy</strong> → <strong>Container Registry</strong> → <code>api</code> et retrouvez votre tag.</p>
 <p><img alt="Registre GitLab, dépôt api : le tag lea publié par une stagiaire, à côté des tags 1.4.0 et 1.4.1 et des tags de commit publiés par la CI" src="../img/atelier03-gitlab-registre-tag.png" /></p>
@@ -1794,9 +1826,9 @@
 <details class="tip">
 <summary><strong>Pour aller plus loin : analyser les vulnérabilités de l'image</strong></summary>
 <p>Trivy, installé sur <code>bootstrap</code>, compare les paquets d'une image à une base de vulnérabilités connues (CVE).</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <p>Comparez la colonne <code>Vulnerabilities</code> : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.</p>
 </details>

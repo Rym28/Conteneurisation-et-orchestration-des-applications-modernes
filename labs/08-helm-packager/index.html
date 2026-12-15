@@ -805,6 +805,8 @@
       
         
       
+        
+      
     
     
     
@@ -860,14 +862,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../06-kubernetes-deployer-reparer/" class="md-nav__link">
+      <a href="../06-1-kubernetes-deployer-reparer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 06 : Kubernetes déploie et répare
+    Atelier 06, partie 1 : Kubernetes déploie et répare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-2-kubernetes-livrer-decouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe
   
 
     
@@ -1561,39 +1591,40 @@
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 <ul>
 <li>Un environnement = un namespace + un <strong>empilement de fichiers de valeurs</strong> ; le dernier fichier l'emporte, puis les <code>--set</code>.</li>
-<li>En production, le mot de passe ne vient pas du chart : il est fourni par un Secret <strong>existant</strong>, créé hors de Git.</li>
+<li>En production, le mot de passe n'est <strong>jamais écrit dans Git</strong> : il est fourni au moment de l'installation.</li>
 </ul>
 </div>
-<p><strong>À faire :</strong> lisez les surcharges de production, créez le namespace <code>padel365-prod</code>, son secret de registre et le Secret de la base, puis installez en empilant vos valeurs et celles de production.</p>
+<p><strong>À faire :</strong> lisez les surcharges de production, créez le namespace <code>padel365-prod</code> et son secret de registre, puis installez en empilant trois fichiers de valeurs et un mot de passe tiré au hasard.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Ce que la production change</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cat<span class="w"> </span>charts/padel365/values-prod.yaml
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Namespace, accès au registre, mot de passe de la base (hors de Git)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Namespace et accès au registre</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365-prod
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Tire un mot de passe au hasard</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">18</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Le range dans un Secret (remplacez &lt;mot-de-passe&gt; par celui affiché)</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>padel365-db-prod<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span>&lt;mot-de-passe&gt;
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Installation : vos valeurs, puis celles de prod, puis les adaptations au cluster de formation</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>-f<span class="w"> </span>charts/padel365/values-prod.yaml<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--set<span class="w"> </span>web.service.nodePort<span class="o">=</span><span class="m">30366</span><span class="w"> </span>--set<span class="w"> </span>ingress.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--set<span class="w"> </span>api.metrics.serviceMonitor.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--set<span class="w"> </span>api.metrics.prometheusRule.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>6m
-</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Les Deployments de dev</span>
-</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Les Deployments de prod : comparez</span>
-</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-prod
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Vos valeurs, puis celles de prod, puis l'adaptation au cluster de formation (le dernier -f l'emporte) ;</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># le mot de passe de la base est tiré au hasard par openssl, il n'est écrit dans aucun fichier</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>helm<span class="w"> </span>install<span class="w"> </span>padel365<span class="w"> </span>charts/padel365<span class="w"> </span>-n<span class="w"> </span>padel365-prod<span class="w"> </span>-f<span class="w"> </span>~/valeurs-formation.yaml<span class="w"> </span>-f<span class="w"> </span>charts/padel365/values-prod.yaml<span class="w"> </span>-f<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/prod-formation.yaml<span class="w"> </span>--set<span class="w"> </span>db.password<span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">18</span><span class="k">)</span><span class="w"> </span>--wait<span class="w"> </span>--timeout<span class="w"> </span>6m
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Les Deployments de prod : comparez les répliques avec dev (exercice 2)</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-n<span class="w"> </span>padel365-prod
 </span></code></pre></div>
-<p>Les deux <code>--set api.metrics…</code> désactivent la supervision : le cluster de formation n'a pas Prometheus.</p>
+<p>Le troisième fichier, <code>prod-formation.yaml</code>, change seulement le port (<code>30366</code>), pour que dev et prod cohabitent sur le même cluster.</p>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Combien de répliques de l'API et du web en <code>prod</code> ? D'où vient chaque valeur (<code>values.yaml</code>, votre fichier, <code>values-prod.yaml</code>, <code>--set</code>) ?</li>
-<li>Inversez mentalement les deux <code>-f</code> : quelle valeur de <code>api.replicas</code> obtiendrait-on ? Pourquoi ?</li>
-<li>Le Secret <code>padel365-db</code> existe-t-il dans <code>padel365-prod</code> ? Quel mot de passe utilise la base de prod, et qui le connaît ?</li>
+<li>Inversez mentalement les deux premiers <code>-f</code> : quelle valeur de <code>api.replicas</code> obtiendrait-on ? Pourquoi ?</li>
+<li>Le mot de passe de la base de prod est-il dans Git ? Où Kubernetes l'a-t-il rangé (<code>kubectl get secret -n padel365-prod</code>) ? Qui le connaît ?</li>
 <li>Dans une chaîne GitOps (Argo CD, Flux), qu'est-ce qui lancerait <code>helm upgrade</code> à votre place ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 1, 2 et 4</strong></summary>
+<ul>
+<li>Questions 1 et 2 : <code>helm get values padel365 -n padel365-prod --all</code> montre les valeurs finales ; quand deux fichiers donnent la même clé, c'est le <strong>dernier</strong> <code>-f</code> qui gagne.</li>
+<li>Question 3 : le chart range <code>db.password</code> dans le Secret <code>padel365-db</code> ; <code>openssl</code> l'a tiré au hasard et ne l'a affiché nulle part.</li>
+<li>Question 4 : en GitOps, la source de vérité est le dépôt Git ; un outil installé <strong>dans le cluster</strong> compare en permanence ce dépôt à ce qui tourne.</li>
+</ul>
+</details>
 <hr />
 <h2 id="exercice-5-un-sidecar-dans-le-pod-web-composant-complementaire">Exercice 5 : Un sidecar dans le pod web (composant complémentaire)<a class="headerlink" href="#exercice-5-un-sidecar-dans-le-pod-web-composant-complementaire" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1603,18 +1634,39 @@
 <li>C'est le motif <strong>sidecar</strong> : un conteneur d'appoint (proxy, collecte de journaux, sonde) à côté de l'application, sans la modifier.</li>
 </ul>
 </div>
-<p><strong>À faire :</strong> dans <code>padel365-dev</code>, ajoutez au pod web un conteneur <code>sonde</code> qui interroge <code>localhost:8080/healthz</code> toutes les 5 secondes, puis lisez ses journaux.</p>
+<p><strong>À faire :</strong> dans <code>padel365-dev</code>, ajoutez au pod web un conteneur <code>sonde</code> qui interroge nginx (<code>/healthz</code>, port <code>8080</code>) toutes les 5 secondes : copiez le fichier fourni, complétez ses deux <code>???</code>, appliquez-le, puis lisez les journaux de la sonde.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Le conteneur à ajouter : lisez-le</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cat<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/sonde.yaml
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Ajoute ce second conteneur au pod web</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>deploy<span class="w"> </span>padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--patch-file<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/sonde.yaml
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># READY affiche maintenant 2/2</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-web
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Journaux du conteneur sonde (-c choisit le conteneur)</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-c<span class="w"> </span>sonde<span class="w"> </span>--tail<span class="o">=</span><span class="m">5</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Copie le conteneur à ajouter, puis complétez les deux ??? (Ctrl+S, Ctrl+Q)</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cp<span class="w"> </span>~/labs/08-Helm-Packager/fichiers/sonde.yaml<span class="w"> </span>~/sonde.yaml
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>micro<span class="w"> </span>~/sonde.yaml
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Ajoute ce second conteneur au pod web</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>deploy<span class="w"> </span>padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>--patch-file<span class="w"> </span>~/sonde.yaml
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-n<span class="w"> </span>padel365-dev
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Journaux du conteneur sonde (-c choisit le conteneur) : healthz 200</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>padel365-dev<span class="w"> </span>deploy/padel365-web<span class="w"> </span>-c<span class="w"> </span>sonde<span class="w"> </span>--tail<span class="o">=</span><span class="m">5</span>
 </span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><code>???</code></th>
+<th style="text-align: left;">Indice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>name</code></td>
+<td style="text-align: left;">le nom que <code>kubectl logs … -c</code> attend, dans la dernière commande</td>
+</tr>
+<tr>
+<td style="text-align: left;">l'hôte joint par <code>curl</code></td>
+<td style="text-align: left;">les conteneurs d'un même pod partagent la même adresse réseau : quel nom désigne « cette machine-ci » ?</td>
+</tr>
+</tbody>
+</table>
+<details class="tip">
+<summary><strong>Réponse : l'hôte</strong></summary>
+<p><code>localhost</code> : la sonde et nginx sont dans le même pod, donc sur la même adresse.</p>
+</details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
@@ -1638,6 +1690,13 @@
 <li>Dans un maillage de services (Istio, Linkerd), qui injecte le proxy <em>sidecar</em> dans chaque pod, sans toucher au chart ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 3 et 4</strong></summary>
+<ul>
+<li>Question 3 : relancez <code>helm get manifest … | grep sonde</code> ; si Helm ne connaît pas la sonde, que se passera-t-il en installant ce chart sur un nouveau cluster ?</li>
+<li>Question 4 : quand un pod est créé, Kubernetes peut le faire modifier par un programme du maillage avant de le lancer : un <em>webhook d'admission</em>. Le namespace porte une étiquette qui l'active.</li>
+</ul>
+</details>
 <p><strong>À faire :</strong> libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Désinstalle la release de prod</span>
@@ -1654,7 +1713,7 @@
 <li><code>helm template</code> et <code>helm lint</code> vérifient <strong>avant</strong> d'installer ; <code>helm get values</code> montre ce qui a été fourni.</li>
 <li>Un environnement se décrit par un <strong>empilement de valeurs</strong> (<code>-f</code> puis <code>--set</code>, le dernier l'emporte) : même chart, mêmes images, réglages différents.</li>
 <li><code>helm upgrade</code> / <code>helm rollback</code> versionnent <strong>toute</strong> l'application, pas seulement une image.</li>
-<li>Les secrets de production restent <strong>hors du chart</strong> (<code>existingSecret</code>), créés par un coffre (Vault, SOPS, External Secrets).</li>
+<li>Les secrets de production ne sont <strong>jamais dans Git</strong> : fournis à l'installation, ou mieux, créés par un coffre (Vault, SOPS, External Secrets) et seulement référencés par le chart.</li>
 <li>Un pod peut contenir plusieurs conteneurs qui partagent <code>localhost</code> : le <strong>sidecar</strong> ajoute une fonction (proxy, journaux, sonde) sans toucher à l'application ; un <strong>service mesh</strong> en injecte un dans chaque pod.</li>
 </ul>
 <p>Padel365 s'installe maintenant en une commande. Reste une question d'exploitation : qui gère le cluster, et faut-il tout opérer soi-même ? L'Atelier 09 passe chez un fournisseur cloud : migrer une application installée sur des VM vers des conteneurs, et publier son image dans le registre managé d'AWS (Amazon ECR).</p>
@@ -1664,7 +1723,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>helm lint charts/padel365</code> : <code>0 chart(s) failed</code>, et vous savez lire un gabarit <code>{{ .Values… }}</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>helm list -n padel365-dev</code> montre la release <code>padel365</code>, et Padel365 s'ouvre sur <code>http://&lt;IP d'un nœud&gt;:30365</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>helm history</code> montre 3 révisions : installation, mise à jour (1.4.1, 2 répliques), retour arrière.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> En <code>prod</code>, l'API tourne en 3 répliques avec le mot de passe du Secret <code>padel365-db-prod</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> En <code>prod</code>, l'API tourne en 3 répliques, avec un mot de passe de base tiré au hasard, écrit dans aucun fichier.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Le pod web de <code>padel365-dev</code> a affiché <code>2/2</code> et les journaux du conteneur <code>sonde</code> montraient <code>healthz 200</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Les deux releases sont désinstallées et leurs namespaces supprimés.</li>
 </ul>

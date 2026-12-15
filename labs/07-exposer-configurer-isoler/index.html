@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/07-exposer-configurer-isoler/">
       
       
-        <link rel="prev" href="../06-kubernetes-deployer-reparer/">
+        <link rel="prev" href="../06-2-kubernetes-livrer-decouper/">
       
       
         <link rel="next" href="../08-helm-packager/">
@@ -805,6 +805,8 @@
       
         
       
+        
+      
     
     
     
@@ -860,14 +862,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../06-kubernetes-deployer-reparer/" class="md-nav__link">
+      <a href="../06-1-kubernetes-deployer-reparer/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Atelier 06 : Kubernetes déploie et répare
+    Atelier 06, partie 1 : Kubernetes déploie et répare
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-2-kubernetes-livrer-decouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atelier 06, partie 2 : Kubernetes livre sans coupure, puis découpe
   
 
     
@@ -1577,7 +1607,7 @@
 <div class="admonition note">
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 <ul>
-<li><strong>Atelier 06 :</strong> pas obligatoire. Si Padel365 ne tourne pas dans le namespace <code>padel365</code>, <code>atelier 07</code> le déploie (étape 0).</li>
+<li><strong>Atelier 06 (parties 1 et 2) :</strong> pas obligatoire. Si Padel365 ne tourne pas dans le namespace <code>padel365</code>, <code>atelier 07</code> le déploie (étape 0).</li>
 <li><strong>Réseau des pods :</strong> Calico, qui <strong>applique</strong> les NetworkPolicies (tous les plugins réseau ne le font pas).</li>
 <li><strong>Navigateur :</strong> les NodePorts <code>30000-32767</code> du cluster sont ouverts sur Internet (sinon, <a href="../00-installation-cluster-cloudshell/#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur">Annexe de l'Atelier 00</a>).</li>
 <li>Deux terminaux <code>bootstrap</code>, comme à l'Atelier 06.</li>
@@ -1662,15 +1692,12 @@
 <h3 id="etape-2-passer-le-frontend-en-nodeport">Étape 2 : Passer le frontend en NodePort<a class="headerlink" href="#etape-2-passer-le-frontend-en-nodeport" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> changez le type du Service <code>padel365-web</code> en <code>NodePort</code>, sur le port <code>30088</code>, puis ouvrez dans votre navigateur l'adresse affichée par la dernière commande.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># La modification à appliquer : type NodePort, port 30088 ouvert sur les nœuds</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cat<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Applique cette modification au Service</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>svc<span class="w"> </span>padel365-web<span class="w"> </span>--patch-file<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>padel365-web
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Test depuis bootstrap, par l'adresse de k8s-control (la première ligne doit dire 200 OK)</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>curl<span class="w"> </span>-I<span class="w"> </span>http://<span class="nv">$HOTE</span>:30088
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># L'adresse à ouvrir dans votre navigateur</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">echo</span><span class="w"> </span>http://<span class="nv">$HOTE</span>:30088
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Applique la modification fournie (type NodePort, port 30088 ouvert sur les nœuds)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>svc<span class="w"> </span>padel365-web<span class="w"> </span>--patch-file<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Colonne TYPE : NodePort ; colonne PORT(S) : 80:30088</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>padel365-web
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># L'adresse à ouvrir dans votre navigateur</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">echo</span><span class="w"> </span>http://<span class="nv">$HOTE</span>:30088
 </span></code></pre></div>
 <p><img alt="Padel365 ouverte dans le navigateur sur le NodePort 30088 d'un nœud du cluster" src="../img/atelier07-navigateur-nodeport.png" /></p>
 <div class="admonition question">
@@ -1681,6 +1708,13 @@
 <li>Citez deux défauts du NodePort pour publier un site auprès du public.</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 2 et 3</strong></summary>
+<ul>
+<li>Question 2 : sur <strong>chaque</strong> nœud tourne un composant réseau de Kubernetes dont le nom contient « proxy » (<code>kubectl get pods -n kube-system</code>) ; il renvoie le port vers un pod, où qu'il soit.</li>
+<li>Question 3 : regardez l'adresse que vous avez ouverte : un numéro de port étrange, l'adresse d'<strong>un</strong> nœud (et s'il tombe ?), pas de HTTPS.</li>
+</ul>
+</details>
 <hr />
 <h2 id="exercice-2-publier-sous-un-nom-avec-la-gateway-api">Exercice 2 : Publier sous un nom avec la Gateway API<a class="headerlink" href="#exercice-2-publier-sous-un-nom-avec-la-gateway-api" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1692,20 +1726,16 @@
 </div>
 <h3 id="etape-1-installer-le-controleur-role-plateforme">Étape 1 : Installer le contrôleur (rôle plateforme)<a class="headerlink" href="#etape-1-installer-le-controleur-role-plateforme" title="Permanent link">&para;</a></h3>
 <p>Kubernetes ne contient que l'<strong>API</strong> de la Gateway : il faut installer ses définitions (CRD), puis un contrôleur qui l'implémente. Ici <strong>Traefik</strong>, installé avec Helm (étudié à l'Atelier 08), et exposé sur le NodePort <code>30080</code>.</p>
-<p><strong>À faire :</strong> installez les CRD de la Gateway API, puis Traefik.</p>
+<p><strong>À faire :</strong> lisez les réglages fournis, installez les CRD de la Gateway API, puis Traefik avec ces réglages.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Définitions (CRD) standard de la Gateway API</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Ajoute le dépôt du chart Traefik</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>traefik<span class="w"> </span>https://traefik.github.io/charts
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Met à jour la liste de ses charts</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>helm<span class="w"> </span>repo<span class="w"> </span>update<span class="w"> </span>traefik
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Traefik : fournisseur Gateway API activé, GatewayClass « traefik », sans Gateway par défaut, NodePort 30080</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>--install<span class="w"> </span>traefik<span class="w"> </span>traefik/traefik<span class="w"> </span>--version<span class="w"> </span><span class="m">39</span>.0.9<span class="w"> </span>-n<span class="w"> </span>traefik<span class="w"> </span>--create-namespace<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>--set<span class="w"> </span>providers.kubernetesGateway.enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--set<span class="w"> </span>gatewayClass.name<span class="o">=</span>traefik<span class="w"> </span>--set<span class="w"> </span>gateway.enabled<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>--set<span class="w"> </span>service.type<span class="o">=</span>NodePort<span class="w"> </span>--set<span class="w"> </span>ports.web.nodePort<span class="o">=</span><span class="m">30080</span><span class="w"> </span>--wait
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># La GatewayClass doit être acceptée (ACCEPTED True)</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>kubectl<span class="w"> </span>get<span class="w"> </span>gatewayclass
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Les réglages de Traefik : Gateway API activée, GatewayClass « traefik », NodePort 30080</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Définitions (CRD) standard de la Gateway API</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Traefik, installé avec Helm depuis son registre, avec le fichier de réglages</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>helm<span class="w"> </span>upgrade<span class="w"> </span>--install<span class="w"> </span>traefik<span class="w"> </span>oci://ghcr.io/traefik/helm/traefik<span class="w"> </span>--version<span class="w"> </span><span class="m">39</span>.0.9<span class="w"> </span>-n<span class="w"> </span>traefik<span class="w"> </span>--create-namespace<span class="w"> </span>-f<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml<span class="w"> </span>--wait
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># La GatewayClass doit être acceptée (ACCEPTED True)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>kubectl<span class="w"> </span>get<span class="w"> </span>gatewayclass
 </span></code></pre></div>
 <h3 id="etape-2-ecrire-la-gateway-et-la-route-role-applicatif">Étape 2 : Écrire la Gateway et la route (rôle applicatif)<a class="headerlink" href="#etape-2-ecrire-la-gateway-et-la-route-role-applicatif" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> copiez le squelette fourni, puis remplacez les <code>???</code> : la GatewayClass créée à l'étape 1 (<code>kubectl get gatewayclass</code> affiche son nom), le port d'écoute interne de Traefik (<code>8000</code>, et non <code>30080</code>, qui est le port ouvert sur les nœuds), votre nom de domaine (<code>echo $HOTE</code>, deux fois), et les Services et ports visés par chaque chemin (<code>kubectl get svc</code>).</p>
@@ -1746,6 +1776,14 @@
 <li>Pour publier <code>classement.padel365.&lt;IP&gt;.sslip.io</code> vers un autre Service, faut-il une seconde Gateway, ou une HTTPRoute de plus ? La Gateway actuelle peut-elle rester telle quelle (regardez son <code>hostname</code>) ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 1 à 3</strong></summary>
+<ul>
+<li>Question 1 : relisez le cadre « Ce que vous allez comprendre » : deux équipes, plateforme et applicative.</li>
+<li>Question 2 : avec l'Ingress, les réglages avancés (réécriture, en-têtes, partage du trafic entre deux versions) passent par des annotations différentes pour chaque contrôleur ; la Gateway API les décrit dans ses propres champs.</li>
+<li>Question 3 : <code>kubectl get gateway -o yaml | grep hostname</code> : la Gateway n'accepte que les noms qui correspondent à ce champ.</li>
+</ul>
+</details>
 <hr />
 <h2 id="exercice-3-configmap-et-secret">Exercice 3 : ConfigMap et Secret<a class="headerlink" href="#exercice-3-configmap-et-secret" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1768,27 +1806,20 @@
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--from<span class="o">=</span>configmap/padel365-api-config
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
 </span></code></pre></div>
-<p><strong>À faire :</strong> mesurez de nouveau le temps de réponse, <strong>cinq fois de suite</strong> : rappelez la commande avec la flèche <code>↑</code>, puis <code>Entrée</code>. Juste après un redémarrage, l'API est lente quelques secondes : retenez la <strong>dernière</strong> mesure. Faites de même après chaque redémarrage.</p>
+<p><strong>À faire :</strong> mesurez de nouveau le temps de réponse, <strong>trois fois de suite</strong> : rappelez la commande avec la flèche <code>↑</code>, puis <code>Entrée</code>. Juste après un redémarrage, l'API est lente quelques secondes : retenez la <strong>dernière</strong> mesure. Faites de même après chaque redémarrage.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Une mesure : relancez-la cinq fois (↑ puis Entrée), retenez la dernière</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Une mesure : relancez-la trois fois (↑ puis Entrée), retenez la dernière</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">time</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>http://<span class="nv">$HOTE</span>:30080/api/classement
 </span></code></pre></div>
 <h3 id="etape-2-modifier-le-configmap">Étape 2 : Modifier le ConfigMap<a class="headerlink" href="#etape-2-modifier-le-configmap" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> passez la latence à <code>500</code> dans le ConfigMap, puis mesurez tout de suite, <strong>sans redémarrer</strong>.</p>
+<p><strong>À faire :</strong> passez la latence à <code>500</code> dans le ConfigMap, puis mesurez tout de suite, <strong>sans redémarrer</strong> (flèche <code>↑</code> pour rappeler la mesure). Redémarrez ensuite l'API, attendez la fin du redémarrage, et mesurez encore.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Ouvre le ConfigMap dans micro : remplacez 2000 par 500, puis Ctrl+S et Ctrl+Q</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>edit<span class="w"> </span>configmap<span class="w"> </span>padel365-api-config
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Mesure tout de suite, sans redémarrer l'API (cinq fois, retenez la dernière)</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>http://<span class="nv">$HOTE</span>:30080/api/classement
-</span></code></pre></div>
-<p><strong>À faire :</strong> redémarrez l'API, puis mesurez encore.</p>
-<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Redémarre progressivement les pods de l'API</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deploy/padel365-api
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Attend la fin du redémarrage</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Mesure après le redémarrage (cinq fois, retenez la dernière)</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nb">time</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>http://<span class="nv">$HOTE</span>:30080/api/classement
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Redémarre progressivement les pods de l'API (après la mesure sans redémarrage)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deploy/padel365-api
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Attend la fin du redémarrage, puis mesurez avec ↑</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : voir la valeur vue par un pod</strong></summary>
@@ -1805,10 +1836,10 @@
 <h3 id="etape-3-ce-que-vaut-un-secret">Étape 3 : Ce que vaut un Secret<a class="headerlink" href="#etape-3-ce-que-vaut-un-secret" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> affichez le Secret de la base, copiez la valeur du champ <code>password</code>, puis décodez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Le Secret tel que le stocke le cluster</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>padel365-db<span class="w"> </span>-o<span class="w"> </span>yaml
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Décode le mot de passe (remplacez &lt;valeur&gt; par la valeur copiée)</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="nb">echo</span><span class="w"> </span>&lt;valeur&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Le Secret tel que le stocke le cluster</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>padel365-db<span class="w"> </span>-o<span class="w"> </span>yaml
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Décode le mot de passe (remplacez &lt;valeur&gt; par la valeur copiée)</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nb">echo</span><span class="w"> </span>&lt;valeur&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1829,18 +1860,18 @@
 <h3 id="etape-1-un-intrus-joint-la-base">Étape 1 : Un intrus joint la base<a class="headerlink" href="#etape-1-un-intrus-joint-la-base" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lancez un pod « intrus » et testez s'il joint la base de données.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Un pod quelconque teste la base (accepting connections = joignable)</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>intrus<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>postgres:17-alpine<span class="w"> </span>--<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>padel365-db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Un pod quelconque teste la base (accepting connections = joignable)</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>intrus<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>postgres:17-alpine<span class="w"> </span>--<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>padel365-db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
 </span></code></pre></div>
 <h3 id="etape-2-ecrire-la-regle">Étape 2 : Écrire la règle<a class="headerlink" href="#etape-2-ecrire-la-regle" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> copiez le squelette de la NetworkPolicy, remplacez les <code>???</code> (les pods protégés, les pods autorisés, le port de PostgreSQL), puis appliquez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Copie le squelette : seuls les pods de l'API entrent dans les pods de la base</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>cp<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/netpol-db.yaml<span class="w"> </span>.
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Complète les ???</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>micro<span class="w"> </span>netpol-db.yaml
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Envoie la règle au cluster</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>netpol-db.yaml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Copie le squelette : seuls les pods de l'API entrent dans les pods de la base</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cp<span class="w"> </span>~/labs/07-Exposer-Configurer-Isoler/fichiers/netpol-db.yaml<span class="w"> </span>.
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Complète les ???</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>micro<span class="w"> </span>netpol-db.yaml
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Envoie la règle au cluster</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>netpol-db.yaml
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : où trouver les valeurs</strong></summary>
@@ -1857,8 +1888,8 @@
 <h3 id="etape-3-usurper-letiquette">Étape 3 : Usurper l'étiquette<a class="headerlink" href="#etape-3-usurper-letiquette" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> relancez l'intrus, cette fois en lui donnant l'étiquette de l'API.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Le même intrus, avec l'étiquette de l'API</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>intrus<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>postgres:17-alpine<span class="w"> </span>--<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>padel365-db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Le même intrus, avec l'étiquette de l'API</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>intrus<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>padel365-api<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>postgres:17-alpine<span class="w"> </span>--<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>padel365-db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1868,12 +1899,19 @@
 <li>Ici, c'est <strong>Calico</strong> qui applique ces règles. <strong>Cilium</strong> fait de même avec eBPF, filtre aussi selon les URL HTTP et montre les flux (Hubble). À quel besoin de l'équipe sécurité cela répond-il ?</li>
 </ol>
 </div>
+<details class="tip">
+<summary><strong>Indice : questions 1 et 3</strong></summary>
+<ul>
+<li>Question 1 : la règle autorise un pod d'après ses <strong>étiquettes</strong>, que n'importe qui peut poser ; ce sont les droits d'accès (RBAC, vus avec les Secrets à l'exercice 3) qui décident qui peut créer des pods.</li>
+<li>Question 3 : pensez à ce qu'une règle par adresse et par port ne voit pas : quelle URL est appelée, et qui parle à qui en ce moment.</li>
+</ul>
+</details>
 <p><strong>À faire :</strong> libérez le cluster pour les ateliers suivants : supprimez le namespace <code>padel365</code>, puis revenez au namespace <code>default</code>. Traefik peut rester installé.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Supprime Padel365 et tous ses objets (Gateway, route, ConfigMap, NetworkPolicy...)</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Le namespace par défaut de kubectl ne doit plus viser un namespace supprimé</span>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>default
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Supprime Padel365 et tous ses objets (Gateway, route, ConfigMap, NetworkPolicy...)</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Le namespace par défaut de kubectl ne doit plus viser un namespace supprimé</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>default
 </span></code></pre></div>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
