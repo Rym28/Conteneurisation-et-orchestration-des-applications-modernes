@@ -7,8 +7,6 @@
 * **Livrer** une nouvelle version sans coupure, **subir** une livraison défectueuse et **revenir en arrière** en une commande.
 * **Évaluer** ce qu'apporte et ce que coûte le découpage d'une application en services : panne isolée, livraison et mise à l'échelle indépendantes.
 
-> Programme MG918 : chapitre 3 « Orchestration » (concepts et architecture de Kubernetes ; nodes, pods, labels ; mise à l'échelle) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation », « Évaluer les bénéfices et les impacts des architectures microservices » et « Situer les acteurs majeurs et les usages actuels »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

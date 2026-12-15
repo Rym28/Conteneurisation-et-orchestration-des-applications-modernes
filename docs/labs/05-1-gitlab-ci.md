@@ -6,8 +6,6 @@
 * **Tracer** une image du registre jusqu'au commit qui l'a produite.
 * **Constater** qu'un test en échec **bloque** la publication de l'image.
 
-> Programme MG918 : chapitre 2 « Conteneurs » (intégration avec les outils de CI : GitLab CI, GitHub Actions, Jenkins ; registres ; agilité ; organisation des équipes de développement et d'infrastructure) · Objectifs « Évaluer les bénéfices et les impacts des architectures microservices » et « Situer les acteurs majeurs et les usages actuels »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

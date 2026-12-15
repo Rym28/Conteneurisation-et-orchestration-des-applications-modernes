@@ -7,8 +7,6 @@
 * **Mettre à jour**, consulter l'**historique** et **revenir en arrière** d'une release.
 * **Ajouter** un conteneur *sidecar* à un pod, et **situer** le maillage de services (Istio) qui en injecte un dans chaque pod.
 
-> Programme MG918 : chapitre 3 « Orchestration » (composants complémentaires : Helm, sidecar proxy ; vers le service mesh : Istio) · Objectifs « Situer les acteurs majeurs et les usages actuels » et « Évaluer les bénéfices et les impacts des architectures microservices »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

@@ -6,8 +6,6 @@
 * **Prouver** que les données survivent au conteneur grâce à un **volume**, et situer *bind mount* et `tmpfs`.
 * **Décrire** l'application complète dans `compose.yaml`, la **lancer** en une commande, et **identifier** la limite de Compose : un seul hôte.
 
-> Programme MG918 : chapitre 2 « Conteneurs » (gestion du réseau et du stockage ; automatisation avec Docker Compose ; reproductibilité) · Objectif « Comprendre les principes fondamentaux de la conteneurisation »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

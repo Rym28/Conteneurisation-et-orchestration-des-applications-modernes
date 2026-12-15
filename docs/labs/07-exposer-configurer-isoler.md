@@ -6,8 +6,6 @@
 * **Externaliser** la configuration dans un **ConfigMap** et **mesurer** ce que vaut réellement un **Secret**.
 * **Isoler** la base de données par une **NetworkPolicy**, et **situer** ce que Cilium apporte au réseau du cluster.
 
-> Programme MG918 : chapitre 3 « Orchestration » (services, Ingress Controller et load balancer : Gateway API ; gestion de configuration et des secrets : ConfigMap, Secret, Vault ; service discovery ; sécurité réseau) · Objectif « Situer les acteurs majeurs et les usages actuels »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

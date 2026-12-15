@@ -5,8 +5,6 @@
 * **Déclencher** automatiquement le pipeline lors d'un push Git.
 * **Publier** l'image Docker construite dans un registre de conteneurs.
 
-> Programme MG918 : chapitre 2 « Conteneurs », point « Intégration avec la CI (GitLab CI, GitHub Actions, Jenkins) et les registres » · Objectifs **Situer** (O3) et **Évaluer** (O2) · Atelier **facultatif** (1 h), qui prolonge l'Atelier 05
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

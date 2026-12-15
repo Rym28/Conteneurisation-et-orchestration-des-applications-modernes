@@ -6,8 +6,6 @@
 * **Exploiter** le cache de construction en ordonnant les instructions.
 * **Nommer** une image selon la convention registre / espace de noms / dépôt / tag, et la **publier** dans le registre privé de l'usine.
 
-> Programme MG918 : chapitre 2 « Conteneurs » (concepts et architecture de Docker ; automatisation avec Dockerfile ; registres) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Situer les acteurs majeurs et les usages actuels »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

@@ -5,8 +5,6 @@
 * **Se connecter** à l'usine partagée du formateur : GitLab, son registre d'images et son exécuteur de pipelines (GitLab Runner).
 * **Maîtriser** le coût de l'environnement : arrêt le soir, reprise le matin, suppression en fin de formation.
 
-> Programme MG918 : préparation de l'environnement des ateliers 02 à 10 (chapitres 1 à 4)
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

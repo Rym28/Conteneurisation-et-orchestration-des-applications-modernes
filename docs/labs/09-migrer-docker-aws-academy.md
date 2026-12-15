@@ -7,8 +7,6 @@
 * **Créer** un dépôt **Amazon ECR** (*Elastic Container Registry*), le registre d'images managé d'AWS.
 * **Authentifier** le client Docker auprès d'Amazon ECR, puis **pousser** l'image dans ce dépôt.
 
-> Programme MG918 : chapitre 4 « Service de conteneurisation » (Container as a Service dans le cloud : AWS ; registres managés) et chapitre 2 « Conteneurs » (Dockerfile, registres) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Situer les acteurs majeurs et les usages actuels »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 

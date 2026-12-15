@@ -6,8 +6,6 @@
 * **Ouvrir** une Merge Request, **relire** celle d'un collègue et **intégrer** une demande de correction issue de la revue.
 * **Distinguer** le workflow par branches de fonctionnalité du trunk-based development, et **expliquer** le rôle de la Merge Request dans l'intégration continue.
 
-> Programme MG918 : chapitre 1 « Concepts introductifs » (intégration et déploiement continus : la Merge Request, porte d'entrée de la CI ; agilité) · Objectif « Évaluer les bénéfices et les impacts des architectures microservices » (impacts organisationnels : revue, travail en équipe)
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
