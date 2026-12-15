@@ -6,8 +6,6 @@
 * **Prévoir** avec `terraform plan` ce qui va être créé, **avant** d'agir, puis **créer** les machines sur AWS.
 * **Modifier** le code pour voir le plus petit écart, et **détecter** une dérive (modification manuelle).
 
-> Programme MG918 : chapitre 1 « Concepts introductifs » (architecture élastique : « pets » et « cattle », Infrastructure as Code et gestion de configuration : Terraform / OpenTofu, Ansible) · Objectifs « Comprendre les principes fondamentaux de la conteneurisation » et « Évaluer les bénéfices et les impacts des architectures microservices »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
