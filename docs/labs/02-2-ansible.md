@@ -6,8 +6,6 @@
 * **Compléter** un playbook Ansible, l'**appliquer** et **prouver l'idempotence** : une seconde exécution ne change rien.
 * **Détruire** l'environnement sans rien oublier.
 
-> Programme MG918 : chapitre 1 « Concepts introductifs » (Infrastructure as Code et gestion de configuration : Terraform / OpenTofu, Ansible) · Objectif « Comprendre les principes fondamentaux de la conteneurisation »
-
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
