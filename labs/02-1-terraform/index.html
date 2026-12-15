@@ -1690,8 +1690,11 @@
 </span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">}</span>
 </span></code></pre></div>
 <details class="tip">
-<summary><strong>Indice : les types</strong></summary>
-<p>Regardez la variable <code>env</code>, plus haut dans le fichier : <code>type = string</code> pour un texte. Pour un nombre : <code>number</code>.</p>
+<summary><strong>Indice : les types (un exemple, puis à vous)</strong></summary>
+<ul>
+<li><strong>Exemple :</strong> <code>nb_nodes</code> est un nombre, donc <code>type = number</code>.</li>
+<li><strong>À vous :</strong> <code>instance_type</code> est un texte. Regardez la variable <code>env</code>, plus haut dans le fichier : elle aussi est un texte.</li>
+</ul>
 </details>
 <h3 id="etape-2-etiqueter-les-ressources-et-decrire-les-machines">Étape 2 : Étiqueter les ressources et décrire les machines<a class="headerlink" href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines" title="Permanent link">&para;</a></h3>
 <p><strong>Pourquoi ?</strong> Une <strong>étiquette</strong> (<em>tag</em>) est une paire <code>nom = valeur</code> posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.</p>
@@ -1749,33 +1752,36 @@
 <thead>
 <tr>
 <th style="text-align: left;"><code>???</code></th>
-<th style="text-align: left;">Valeur</th>
 <th style="text-align: left;">Indice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>count</code></td>
-<td style="text-align: left;"><code>var.nb_nodes</code></td>
-<td style="text-align: left;">la variable <code>nb_nodes</code> de <code>variables.tf</code></td>
+<td style="text-align: left;"><strong>Exemple :</strong> <code>count = var.nb_nodes</code>. Une variable de <code>variables.tf</code> se lit <code>var.&lt;nom&gt;</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ami</code></td>
-<td style="text-align: left;"><code>data.aws_ami.ubuntu.id</code></td>
-<td style="text-align: left;">l'identifiant de l'image lue par le bloc <code>data "aws_ami" "ubuntu"</code></td>
+<td style="text-align: left;">l'identifiant (<code>id</code>) de l'image lue par le bloc <code>data "aws_ami" "ubuntu"</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>instance_type</code></td>
-<td style="text-align: left;"><code>var.instance_type</code></td>
-<td style="text-align: left;">la variable <code>instance_type</code> de <code>variables.tf</code></td>
+<td style="text-align: left;"><strong>À vous</strong>, sur le même modèle que <code>count</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>key_name</code></td>
-<td style="text-align: left;"><code>aws_key_pair.formation.key_name</code></td>
-<td style="text-align: left;">le nom de la paire de clés créée par le bloc <code>resource "aws_key_pair" "formation"</code></td>
+<td style="text-align: left;">le nom (<code>key_name</code>) de la paire de clés créée par le bloc <code>resource "aws_key_pair" "formation"</code></td>
 </tr>
 </tbody>
 </table>
+<details class="tip">
+<summary><strong>Réponse : <code>ami</code> et <code>key_name</code></strong></summary>
+<p>Une référence s'écrit <code>&lt;type&gt;.&lt;nom&gt;.&lt;attribut&gt;</code>, précédée de <code>data.</code> pour un bloc <code>data</code> :</p>
+<ul>
+<li><code>ami = data.aws_ami.ubuntu.id</code></li>
+<li><code>key_name = aws_key_pair.formation.key_name</code></li>
+</ul>
+</details>
 <h3 id="etape-3-declarer-la-sortie-et-donner-les-valeurs">Étape 3 : Déclarer la sortie et donner les valeurs<a class="headerlink" href="#etape-3-declarer-la-sortie-et-donner-les-valeurs" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans <code>outputs.tf</code>, complétez l'attribut qui donne l'<strong>adresse IP publique</strong> de chaque machine. Dans <code>formation.tfvars</code>, donnez les valeurs de l'environnement de la formation : <code>dev</code>, avec <strong>2</strong> machines.</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># outputs.tf</span>
@@ -1792,25 +1798,21 @@
 <thead>
 <tr>
 <th style="text-align: left;"><code>???</code></th>
-<th style="text-align: left;">Valeur</th>
 <th style="text-align: left;">Indice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>outputs.tf</code> : l'attribut</td>
-<td style="text-align: left;"><code>public_ip</code></td>
-<td style="text-align: left;">l'adresse IP publique d'une machine (la privée s'appelle <code>private_ip</code>)</td>
+<td style="text-align: left;">l'adresse IP <strong>publique</strong> d'une machine ; la privée s'appelle <code>private_ip</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>formation.tfvars</code> : <code>env</code></td>
-<td style="text-align: left;"><code>dev</code></td>
-<td style="text-align: left;">un texte : il s'écrit entre guillemets, déjà présents dans le fichier (<code>"???"</code> devient <code>"dev"</code>)</td>
+<td style="text-align: left;"><strong>Exemple :</strong> <code>env = "dev"</code>. Un texte s'écrit entre guillemets, déjà présents dans le fichier</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>formation.tfvars</code> : <code>nb_nodes</code></td>
-<td style="text-align: left;"><code>2</code></td>
-<td style="text-align: left;">un nombre : sans guillemets</td>
+<td style="text-align: left;"><strong>À vous :</strong> un nombre, sans guillemets</td>
 </tr>
 </tbody>
 </table>
