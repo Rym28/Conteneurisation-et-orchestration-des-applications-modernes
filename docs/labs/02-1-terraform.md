@@ -186,9 +186,10 @@ variable "instance_type" {
 ```
 
 <details class="tip" markdown>
-<summary><strong>Indice : les types</strong></summary>
+<summary><strong>Indice : les types (un exemple, puis à vous)</strong></summary>
 
-Regardez la variable `env`, plus haut dans le fichier : `type = string` pour un texte. Pour un nombre : `number`.
+* **Exemple :** `nb_nodes` est un nombre, donc `type = number`.
+* **À vous :** `instance_type` est un texte. Regardez la variable `env`, plus haut dans le fichier : elle aussi est un texte.
 
 </details>
 
@@ -237,12 +238,22 @@ resource "aws_instance" "node" {
 }
 ```
 
-| `???` | Valeur | Indice |
-| :--- | :--- | :--- |
-| `count` | `var.nb_nodes` | la variable `nb_nodes` de `variables.tf` |
-| `ami` | `data.aws_ami.ubuntu.id` | l'identifiant de l'image lue par le bloc `data "aws_ami" "ubuntu"` |
-| `instance_type` | `var.instance_type` | la variable `instance_type` de `variables.tf` |
-| `key_name` | `aws_key_pair.formation.key_name` | le nom de la paire de clés créée par le bloc `resource "aws_key_pair" "formation"` |
+| `???` | Indice |
+| :--- | :--- |
+| `count` | **Exemple :** `count = var.nb_nodes`. Une variable de `variables.tf` se lit `var.<nom>` |
+| `ami` | l'identifiant (`id`) de l'image lue par le bloc `data "aws_ami" "ubuntu"` |
+| `instance_type` | **À vous**, sur le même modèle que `count` |
+| `key_name` | le nom (`key_name`) de la paire de clés créée par le bloc `resource "aws_key_pair" "formation"` |
+
+<details class="tip" markdown>
+<summary><strong>Réponse : <code>ami</code> et <code>key_name</code></strong></summary>
+
+Une référence s'écrit `<type>.<nom>.<attribut>`, précédée de `data.` pour un bloc `data` :
+
+* `ami = data.aws_ami.ubuntu.id`
+* `key_name = aws_key_pair.formation.key_name`
+
+</details>
 
 ### Étape 3 : Déclarer la sortie et donner les valeurs
 
@@ -262,11 +273,11 @@ env      = "???"
 nb_nodes = ???
 ```
 
-| `???` | Valeur | Indice |
-| :--- | :--- | :--- |
-| `outputs.tf` : l'attribut | `public_ip` | l'adresse IP publique d'une machine (la privée s'appelle `private_ip`) |
-| `formation.tfvars` : `env` | `dev` | un texte : il s'écrit entre guillemets, déjà présents dans le fichier (`"???"` devient `"dev"`) |
-| `formation.tfvars` : `nb_nodes` | `2` | un nombre : sans guillemets |
+| `???` | Indice |
+| :--- | :--- |
+| `outputs.tf` : l'attribut | l'adresse IP **publique** d'une machine ; la privée s'appelle `private_ip` |
+| `formation.tfvars` : `env` | **Exemple :** `env = "dev"`. Un texte s'écrit entre guillemets, déjà présents dans le fichier |
+| `formation.tfvars` : `nb_nodes` | **À vous :** un nombre, sans guillemets |
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
