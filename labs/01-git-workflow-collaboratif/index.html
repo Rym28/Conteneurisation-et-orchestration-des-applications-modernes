@@ -774,6 +774,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#etape-5-creer-votre-branche-dintegration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 5 : Créer votre branche d'intégration
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -897,10 +908,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-4-verifier-et-approuver-relecteur" class="md-nav__link">
+  <a href="#etape-4-verifier-approuver-et-fusionner-relecteur" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 4 : Vérifier et approuver (relecteur)
+        Étape 4 : Vérifier, approuver et fusionner (relecteur)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-5-recuperer-la-fusion-auteur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 5 : Récupérer la fusion (auteur)
       
     </span>
   </a>
@@ -1472,6 +1494,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#etape-5-creer-votre-branche-dintegration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 5 : Créer votre branche d'intégration
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1595,10 +1628,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-4-verifier-et-approuver-relecteur" class="md-nav__link">
+  <a href="#etape-4-verifier-approuver-et-fusionner-relecteur" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 4 : Vérifier et approuver (relecteur)
+        Étape 4 : Vérifier, approuver et fusionner (relecteur)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#etape-5-recuperer-la-fusion-auteur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Étape 5 : Récupérer la fusion (auteur)
       
     </span>
   </a>
@@ -1666,7 +1710,7 @@
 <li><strong>Environnement :</strong> celui de l'<a href="../00-installation-cluster-cloudshell/">Atelier 00</a>. <strong>Créé à l'Atelier 00 :</strong> votre jeton d'accès GitLab. Les commandes se tapent dans le <strong>Terminal <code>bootstrap</code></strong> (ouvert depuis AWS CloudShell avec <code>ssh bootstrap</code>), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.</li>
 <li><strong>Fournis par le formateur :</strong> votre identifiant GitLab, le nom de votre <strong>relecteur</strong> (il relira votre Merge Request) et celui de la personne dont vous relirez la Merge Request. À deux, c'est la même personne ; à trois, les relectures tournent (A relit B, B relit C, C relit A) et, si le serveur utilise un certificat interne, le fichier de ce certificat.</li>
 <li>Les adresses de l'usine (<code>$GITLAB_URL</code>, <code>$REGISTRE</code>) ont été enregistrées à l'<a href="../00-installation-cluster-cloudshell/">Atelier 00</a> ; si <code>echo $GITLAB_URL</code> n'affiche rien, fermez puis rouvrez le terminal <code>bootstrap</code>.</li>
-<li><strong>Branche de départ :</strong> <code>pratique-2.1-depart</code>.</li>
+<li><strong>Branches :</strong> vous partez de <code>pratique-2.1-depart</code>, protégée (personne n'y pousse ni n'y fusionne). Vous en tirez <strong>votre branche d'intégration</strong>, <code>integration-&lt;prenom&gt;</code> : c'est elle que votre Merge Request visera, et votre relecteur la fusionnera.</li>
 </ul>
 </div>
 <hr />
@@ -1687,6 +1731,7 @@
 <li><strong>C'est vous qui écrivez.</strong> Un tableau vous dit ce qu'il faut obtenir ; les encadrés <strong>« Indice »</strong> vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec <code>--help</code>.</li>
 <li>Remplacez partout <code>&lt;prenom&gt;</code> par votre prénom en minuscules, sans accent (exemple : <code>lea</code>).</li>
 <li>Les captures suivent <strong>Léa</strong>, qui travaille à deux avec <strong>Hugo</strong> (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (<code>http://gitlab.local</code>). Vos numéros de commit et l'adresse de votre serveur seront différents.</li>
+<li>Dans les captures de GitLab, la Merge Request vise encore <code>pratique-2.1-depart</code> : chez vous, elle vise <strong>votre</strong> branche <code>integration-&lt;prenom&gt;</code>.</li>
 </ul>
 </div>
 <hr />
@@ -1829,6 +1874,19 @@
 <li>Padel365 comprend une <strong>API</strong> (la partie serveur, en Java) et un <strong>frontend</strong> (les pages affichées dans le navigateur, en React). À la racine du dépôt, quel dossier contient le code de l'API ? Et quel dossier contient celui du frontend ? Affichez le <code>README.md</code> avec <code>less README.md</code>, cherchez la section « Arborescence », puis quittez avec la touche <code>q</code>.</li>
 </ol>
 </div>
+<h3 id="etape-5-creer-votre-branche-dintegration">Étape 5 : Créer votre branche d'intégration<a class="headerlink" href="#etape-5-creer-votre-branche-dintegration" title="Permanent link">&para;</a></h3>
+<p><strong>Pourquoi ?</strong> Dans une vraie équipe, tout le monde fusionne dans <strong>la même</strong> branche principale. Ici, chaque stagiaire écrit le même point d'entrée, à la même ligne : vos fusions entreraient en conflit les unes avec les autres. Chacun a donc <strong>sa propre</strong> branche principale, <code>integration-&lt;prenom&gt;</code>, copie de <code>pratique-2.1-depart</code>. Elle joue pour vous le rôle de <code>main</code> : on n'y pousse pas son travail directement, on y fusionne par Merge Request.</p>
+<p><strong>À faire :</strong> à partir de <code>pratique-2.1-depart</code>, où vous êtes, créez votre branche d'intégration et publiez-la sur GitLab.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Crée la branche integration-&lt;prenom&gt; à partir de la branche courante, et s'y place</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>integration-&lt;prenom&gt;
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># La publie sur GitLab ; -u relie la branche locale à origin/integration-&lt;prenom&gt;</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>integration-&lt;prenom&gt;
+</span></code></pre></div>
+<details class="tip">
+<summary><strong>Indice : le push est refusé (« rejected »)</strong></summary>
+<p>Une branche <code>integration-&lt;prenom&gt;</code> existe déjà sur GitLab, laissée par un essai précédent. Prévenez le formateur : il la supprime, puis relancez le <code>git push</code>.</p>
+</details>
 <hr />
 <h2 id="exercice-2-creer-une-branche-de-fonctionnalite-et-committer">Exercice 2 : Créer une branche de fonctionnalité et committer<a class="headerlink" href="#exercice-2-creer-une-branche-de-fonctionnalite-et-committer" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1839,12 +1897,12 @@
 </ul>
 </div>
 <h3 id="etape-1-creer-la-branche-de-fonctionnalite">Étape 1 : Créer la branche de fonctionnalité<a class="headerlink" href="#etape-1-creer-la-branche-de-fonctionnalite" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> créez votre branche de fonctionnalité et vérifiez que vous êtes dessus.</p>
+<p><strong>À faire :</strong> créez votre branche de fonctionnalité et vérifiez que vous êtes dessus. Vous êtes sur <code>integration-&lt;prenom&gt;</code> : la nouvelle branche part de là.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Crée la branche feature/version-&lt;prenom&gt; et s'y place</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/version-&lt;prenom&gt;
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Liste les branches locales : l'astérisque marque la branche courante</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>git<span class="w"> </span>branch
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Crée la branche feature/version-&lt;prenom&gt; à partir de integration-&lt;prenom&gt;, et s'y place</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/version-&lt;prenom&gt;
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Liste les branches locales : l'astérisque marque la branche courante</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>git<span class="w"> </span>branch
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1857,14 +1915,14 @@
 <h3 id="etape-2-ecrire-le-point-dentree">Étape 2 : Écrire le point d'entrée<a class="headerlink" href="#etape-2-ecrire-le-point-dentree" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> ouvrez <code>VersionController.java</code> et remplacez la ligne du commentaire <code>TODO</code> par le bloc ci-dessous.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Ouvre le contrôleur dans micro</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Ouvre le contrôleur dans micro</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
 </span></code></pre></div>
 <p>Code à écrire à la place du <code>TODO</code> :</p>
-<div class="language-java highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="p">}</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="p">}</span>
 </span></code></pre></div>
 <p>Enregistrez avec <code>Ctrl+S</code>, et quittez avec <code>Ctrl+Q</code>.</p>
 <h3 id="etape-3-inspecter-la-modification-avant-de-la-committer">Étape 3 : Inspecter la modification avant de la committer<a class="headerlink" href="#etape-3-inspecter-la-modification-avant-de-la-committer" title="Permanent link">&para;</a></h3>
@@ -1892,14 +1950,14 @@
 <h3 id="etape-4-preparer-et-creer-le-commit">Étape 4 : Préparer et créer le commit<a class="headerlink" href="#etape-4-preparer-et-creer-le-commit" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> préparez le fichier modifié, créez le commit avec un message conforme à la convention, puis vérifiez l'historique.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Place le fichier dans la zone de préparation (staging area)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Vérifie que le fichier est bien « to be committed »</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>git<span class="w"> </span>status
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Crée le commit avec son message</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat(api): ajouter GET /api/version"</span>
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Affiche les 3 derniers commits : le vôtre est en tête</span>
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Place le fichier dans la zone de préparation (staging area)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Vérifie que le fichier est bien « to be committed »</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>git<span class="w"> </span>status
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Crée le commit avec son message</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat(api): ajouter GET /api/version"</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Affiche les 3 derniers commits : le vôtre est en tête</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1912,8 +1970,8 @@
 <h3 id="etape-5-pousser-la-branche-sur-gitlab">Étape 5 : Pousser la branche sur GitLab<a class="headerlink" href="#etape-5-pousser-la-branche-sur-gitlab" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> envoyez votre branche sur GitLab.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Envoie la branche sur le serveur et la relie à origin/feature/version-&lt;prenom&gt;</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/version-&lt;prenom&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Envoie la branche sur le serveur et la relie à origin/feature/version-&lt;prenom&gt;</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/version-&lt;prenom&gt;
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1939,15 +1997,15 @@
 <p>Dans GitLab, ouvrez le projet Padel365 → <em>Merge requests</em> → <em>New merge request</em> :</p>
 <ul>
 <li><strong>Source branch :</strong> <code>feature/version-&lt;prenom&gt;</code></li>
-<li><strong>Target branch :</strong> <code>pratique-2.1-depart</code> (attention : <strong>pas</strong> <code>main</code>)</li>
+<li><strong>Target branch :</strong> <code>integration-&lt;prenom&gt;</code>, <strong>votre</strong> branche d'intégration (attention : ni <code>main</code>, ni <code>pratique-2.1-depart</code>)</li>
 <li><strong>Title :</strong> <code>feat(api): ajouter GET /api/version (&lt;prenom&gt;)</code></li>
 <li><strong>Description :</strong> une phrase sur le <em>quoi</em> et le <em>pourquoi</em>, puis la façon de tester (<code>curl http://localhost:8080/api/version</code>).</li>
 <li><strong>Reviewer :</strong> votre relecteur. Le champ est <strong>plus bas dans le formulaire</strong>, sous <em>Assignee</em> : cliquez dessus, tapez son identifiant, puis sélectionnez son nom.</li>
 </ul>
-<p><img alt="Formulaire de nouvelle Merge Request : de feature/version-lea vers pratique-2.1-depart, titre, description et reviewer" src="../img/atelier01-11-gitlab-nouvelle-mr-branches.png" /></p>
+<p><img alt="Formulaire de nouvelle Merge Request : branches source et cible, titre, description et reviewer (sur la capture, la cible est l'ancienne pratique-2.1-depart)" src="../img/atelier01-11-gitlab-nouvelle-mr-branches.png" /></p>
 <p>Le champ <em>Reviewer</em>, encadré en rouge :</p>
 <p><img alt="Bas du formulaire : le champ Reviewer, sous Assignee, contient le nom du relecteur" src="../img/atelier01-18-gitlab-reviewer-creation.png" /></p>
-<p>Cliquez sur <em>Create merge request</em>. <strong>Ne fusionnez pas.</strong></p>
+<p>Cliquez sur <em>Create merge request</em>. <strong>Ne fusionnez pas vous-même :</strong> c'est votre relecteur qui fusionnera, après sa revue.</p>
 <details class="warning">
 <summary><strong>Vous avez oublié le relecteur ?</strong></summary>
 <p>Inutile de recréer la MR : ouvrez-la et, dans la colonne de droite, cliquez sur <em>Edit</em> à côté de <em>Reviewer</em>, puis choisissez votre relecteur.</p>
@@ -1955,7 +2013,7 @@
 </details>
 <div class="admonition warning">
 <p class="admonition-title"><strong>Piège : la branche cible</strong></p>
-<p>GitLab propose <code>main</code> par défaut. Une MR vers la mauvaise branche embarque tous les écarts entre les deux branches : vérifiez l'onglet <em>Changes</em>, qui ne doit montrer <strong>qu'un seul fichier</strong> et quelques lignes.</p>
+<p>GitLab propose <code>main</code> par défaut : choisissez <code>integration-&lt;prenom&gt;</code>. Une MR vers la mauvaise branche embarque tous les écarts entre les deux branches : vérifiez l'onglet <em>Changes</em>, qui ne doit montrer <strong>qu'un seul fichier</strong> et quelques lignes.</p>
 </div>
 <p><img alt="Onglet Changes : un seul fichier modifié, 4 lignes ajoutées et 1 supprimée" src="../img/atelier01-12-gitlab-mr-changes.png" /></p>
 <p>Vous jouez maintenant <strong>deux rôles</strong>, sur deux MR différentes :</p>
@@ -1985,7 +2043,13 @@
 <td style="text-align: left;">4</td>
 <td style="text-align: left;"><strong>Relecteur</strong></td>
 <td style="text-align: left;">celle de votre collègue</td>
-<td style="text-align: left;">vérifier la correction, puis approuver</td>
+<td style="text-align: left;">vérifier la correction, approuver, puis fusionner</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><strong>Auteur</strong></td>
+<td style="text-align: left;">la vôtre</td>
+<td style="text-align: left;">récupérer la fusion sur votre branche d'intégration</td>
 </tr>
 </tbody>
 </table>
@@ -1994,15 +2058,14 @@
 <p>Les captures de cet exercice portent un titre qui dit <strong>de quel côté</strong> elles sont prises :</p>
 <ul>
 <li><strong>Écran du relecteur</strong> : ce que voit le collègue qui relit (ici Hugo relit la MR de Léa) ;</li>
-<li><strong>Écran de l'auteur</strong> : ce que voit celui qui a écrit le code (ici Léa, sur sa propre MR) ;</li>
-<li><strong>Écran du formateur</strong> : la fusion, réservée à ceux qui peuvent écrire sur la branche cible.</li>
+<li><strong>Écran de l'auteur</strong> : ce que voit celui qui a écrit le code (ici Léa, sur sa propre MR).</li>
 </ul>
 <p>Le bouton à cliquer est encadré en rouge.</p>
 </div>
 <h3 id="etape-2-relire-une-merge-request-relecteur">Étape 2 : Relire une Merge Request (relecteur)<a class="headerlink" href="#etape-2-relire-une-merge-request-relecteur" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans GitLab, ouvrez <em>Merge requests</em>, puis la MR de votre collègue (son prénom est dans le titre) et l'onglet <em>Changes</em>. Vérifiez :</p>
 <ul>
-<li>la branche cible est <code>pratique-2.1-depart</code> ;</li>
+<li>la branche cible est <code>integration-&lt;prenom de votre collègue&gt;</code> ;</li>
 <li>un seul fichier est modifié, sans fichier parasite ;</li>
 <li>le titre et le message de commit respectent la convention ;</li>
 <li>le code correspond à ce qui est demandé.</li>
@@ -2030,17 +2093,17 @@
 <li>Juste <strong>au-dessus</strong> de la ligne <code>@GetMapping("/api/version")</code>, ajoutez une ligne de Javadoc. Enregistrez et quittez.</li>
 </ol>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Affiche la branche courante</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>branch<span class="w"> </span>--show-current
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Ouvre le contrôleur dans micro (Ctrl+S pour enregistrer, Ctrl+Q pour quitter)</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Affiche la branche courante</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>git<span class="w"> </span>branch<span class="w"> </span>--show-current
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Ouvre le contrôleur dans micro (Ctrl+S pour enregistrer, Ctrl+Q pour quitter)</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
 </span></code></pre></div>
 <p>Le fichier doit ressembler à ceci : seule la première ligne est nouvelle.</p>
-<div class="language-java highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="w">    </span><span class="cm">/** Version et commit en cours d'exécution : témoin de chaque déploiement. */</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">    </span><span class="p">}</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="w">    </span><span class="cm">/** Version et commit en cours d'exécution : témoin de chaque déploiement. */</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="p">}</span>
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -2071,7 +2134,7 @@
 <summary><strong>Résultat attendu</strong></summary>
 <p><img alt="MR de Léa : 2 commits, fil de discussion résolu, nouveau commit visible dans l'activité" src="../img/atelier01-14-gitlab-mr-fil-resolu.png" /></p>
 </details>
-<h3 id="etape-4-verifier-et-approuver-relecteur">Étape 4 : Vérifier et approuver (relecteur)<a class="headerlink" href="#etape-4-verifier-et-approuver-relecteur" title="Permanent link">&para;</a></h3>
+<h3 id="etape-4-verifier-approuver-et-fusionner-relecteur">Étape 4 : Vérifier, approuver et fusionner (relecteur)<a class="headerlink" href="#etape-4-verifier-approuver-et-fusionner-relecteur" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> lorsque votre collègue a poussé sa correction, revenez sur <strong>sa</strong> MR.</p>
 <ol>
 <li>Rechargez la page et ouvrez l'onglet <em>Commits</em> : il contient maintenant 2 commits.</li>
@@ -2085,15 +2148,28 @@
 <p><img alt="Écran du relecteur : onglet Changes, la ligne /** … */ ajoutée au-dessus de @GetMapping est encadrée" src="../img/atelier01-25-relecteur-changes-javadoc.png" /></p>
 <p><strong>Écran du relecteur, point 4 :</strong> le bouton <em>Approve</em> est en haut de l'onglet <em>Overview</em>. <em>Approval is optional</em> signifie qu'ici GitLab n'exige pas d'approbation pour fusionner : c'est l'équipe qui en fait sa règle.</p>
 <p><img alt="Écran du relecteur : le bouton Approve, encadré, en haut de l'onglet Overview" src="../img/atelier01-26-relecteur-approuver.png" /></p>
-<p>Le formateur fusionnera une MR en démonstration.</p>
 <p><img alt="MR de Hugo approuvée par Léa : « Approved by you »" src="../img/atelier01-15-gitlab-mr-approuvee.png" /></p>
-<details class="example">
-<summary><strong>Écran du formateur : la fusion</strong></summary>
-<p>Un stagiaire (rôle <em>Developer</em>) ne voit pas de bouton <em>Merge</em> : la branche cible est protégée, seuls ceux qui ont le droit d'y écrire peuvent fusionner (« <em>Ready to merge by members who can write to the target branch</em> »). Le formateur, lui, voit le bouton <em>Merge</em>. La case <em>Delete source branch</em> supprime la branche de fonctionnalité après la fusion.</p>
-<p><img alt="Écran du formateur : MR approuvée, case Delete source branch cochée, bouton Merge encadré" src="../img/atelier01-27-formateur-fusion.png" /></p>
-<p>Après la fusion, la MR passe à l'état <em>Merged</em> : le commit de fusion est ajouté à <code>pratique-2.1-depart</code> et la branche <code>feature/version-lea</code> est supprimée.</p>
-<p><img alt="Écran du formateur : MR à l'état Merged, « Merged by Formateur », branche source supprimée" src="../img/atelier01-28-mr-fusionnee.png" /></p>
-</details>
+<p><strong>À faire :</strong> une fois la MR approuvée, fusionnez-la. Laissez cochée la case <em>Delete source branch</em> : la branche de fonctionnalité, devenue inutile, sera supprimée de GitLab. Cliquez sur <em>Merge</em>.</p>
+<p><strong>Écran du relecteur, point 5 :</strong> le bouton <em>Merge</em>, sous <em>Ready to merge!</em>. La ligne au-dessus annonce ce qui sera ajouté à la branche cible : 2 commits et 1 commit de fusion.</p>
+<p><img alt="Écran du relecteur : MR approuvée, case Delete source branch cochée, bouton Merge encadré (sur la capture, la cible est l'ancienne pratique-2.1-depart)" src="../img/atelier01-27-formateur-fusion.png" /></p>
+<p>La MR passe à l'état <em>Merged</em>. Vous pouvez fusionner ici parce que la cible, <code>integration-&lt;prenom&gt;</code>, n'est pas protégée ; sur <code>pratique-2.1-depart</code> ou <code>main</code>, protégées, le bouton <em>Merge</em> serait remplacé par « <em>Ready to merge by members who can write to the target branch</em> ».</p>
+<h3 id="etape-5-recuperer-la-fusion-auteur">Étape 5 : Récupérer la fusion (auteur)<a class="headerlink" href="#etape-5-recuperer-la-fusion-auteur" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> quand votre relecteur a fusionné <strong>votre</strong> MR, mettez à jour votre branche d'intégration et regardez son historique.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Revient sur votre branche d'intégration</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>git<span class="w"> </span>switch<span class="w"> </span>integration-&lt;prenom&gt;
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Récupère et applique ce que GitLab a ajouté (la fusion de votre MR)</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>git<span class="w"> </span>pull
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Les trois derniers commits, le plus récent en haut</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+<ol>
+<li>Quel est le commit le plus récent ? Qui l'a créé : vous, votre relecteur ou GitLab ?</li>
+<li>Vous n'avez rien poussé sur <code>integration-&lt;prenom&gt;</code> depuis sa création. Comment votre code y est-il arrivé ?</li>
+</ol>
+</div>
 <div class="admonition info">
 <p class="admonition-title"><strong>Git et intégration continue</strong></p>
 <p>Dans l'Atelier 05, chaque <code>git push</code> sur une branche déclenchera automatiquement un <strong>pipeline GitLab CI</strong> (tests, puis image Docker taguée par le commit). Son résultat s'affichera dans la MR : le reviewer ne relira plus que du code qui compile et dont les tests passent. Sur un vrai projet, la branche principale est <strong>protégée</strong> : personne ne peut y pousser directement, et la fusion exige une approbation et un pipeline vert.</p>
@@ -2111,7 +2187,7 @@
 <li>Un <code>git clone</code> rapatrie tout l'historique ; <code>origin/…</code> désigne l'état d'une branche sur le serveur lors du dernier échange.</li>
 <li>Une évolution = une <strong>branche de fonctionnalité</strong> courte, des commits au message explicite (<code>type(périmètre): description</code>).</li>
 <li>La <strong>Merge Request</strong> est le lieu de la revue ; un nouveau push la met à jour, on n'en recrée pas une.</li>
-<li>La branche principale est <strong>protégée</strong> : personne n'y pousse directement, la fusion exige une revue (et bientôt un pipeline vert, Atelier 05).</li>
+<li>La branche principale est <strong>protégée</strong> : personne n'y pousse directement, la fusion exige une revue (et bientôt un pipeline vert, Atelier 05). Ici, <code>integration-&lt;prenom&gt;</code> joue ce rôle : votre code n'y entre que par la MR fusionnée par votre relecteur.</li>
 </ul>
 <p>Votre code passe désormais par une branche, une Merge Request et une revue. Reste l'infrastructure, installée à la main et différente d'un environnement à l'autre : l'Atelier 02 la décrit <strong>elle aussi en code</strong>, relu et versionné comme l'application, puis compare une VM à un conteneur.</p>
 <hr />
@@ -2120,8 +2196,9 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>git config --global user.name</code> et <code>git config --global user.email</code> affichent votre identité.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>git branch</code> affiche <code>feature/version-&lt;prenom&gt;</code>, et <code>git branch -r</code> affiche <code>origin/feature/version-&lt;prenom&gt;</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>git log --oneline pratique-2.1-depart..feature/version-&lt;prenom&gt;</code> affiche vos <strong>2 commits</strong>, aux messages conformes à la convention.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Votre MR cible <code>pratique-2.1-depart</code>, ne modifie qu'un fichier et a son fil de discussion résolu.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous avez relu, commenté puis approuvé la MR qui vous est confiée.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Votre MR cible <code>integration-&lt;prenom&gt;</code>, ne modifie qu'un fichier, a son fil de discussion résolu et est à l'état <em>Merged</em>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous avez relu, commenté, approuvé puis fusionné la MR qui vous est confiée.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Après <code>git pull</code>, <code>git log --oneline -3 integration-&lt;prenom&gt;</code> montre le commit de fusion en haut.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous savez expliquer la différence entre feature branches et trunk-based development.</li>
 </ul>
 <details class="example">
