@@ -39,8 +39,10 @@ Un playbook est un fichier YAML (l'indentation compte : deux espaces par niveau)
     - name: Paquets de base        # une tâche = un module + l'état voulu
       ansible.builtin.apt:         # le module : gérer des paquets
         name: [curl, chrony]
-        state: present             # « présents », pas « installe-les »
+        state: present             # l'état voulu : les paquets sont installés
 ```
+
+`state` décrit l'**état voulu**, pas une action. Pour un paquet, `present` veut dire « il doit être installé » : s'il manque, Ansible l'installe (`changed`) ; s'il est déjà là, il ne fait rien (`ok`). Les autres valeurs : `absent` (il ne doit pas être là : Ansible le désinstalle) et `latest` (il doit être à la dernière version : Ansible le met à jour).
 
 À chaque tâche, Ansible compare l'état voulu à la machine : `ok` (déjà conforme, rien à faire) ou `changed` (il a corrigé). C'est pourquoi relancer un playbook ne change rien.
 
@@ -221,7 +223,7 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
 | :--- | :--- |
 | `hosts` | le nom écrit entre crochets dans votre fichier `inventaire` (`cat inventaire`) |
 | `admin` | votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
-| `state` (paquets) | les paquets doivent être **présents** : le mot anglais est dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé |
+| `state` (paquets) | l'état voulu : les paquets doivent être **présents**, c'est-à-dire installés. Le mot anglais, et son explication, sont dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé |
 | `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
 | `notify` | le `name:` du gestionnaire, en bas du fichier, recopié **mot pour mot** (accent compris) |
 
