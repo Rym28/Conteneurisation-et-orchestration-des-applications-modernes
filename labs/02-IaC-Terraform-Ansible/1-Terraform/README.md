@@ -197,7 +197,9 @@ variable "instance_type" {
 
 **Pourquoi ?** Une **étiquette** (*tag*) est une paire `nom = valeur` posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.
 
-**À faire :** ouvrez `main.tf` et complétez ses six `???`. D'abord, en haut, les deux étiquettes, avec les valeurs du tableau :
+**La demande de la DSI :** « Toute ressource de Padel365 porte le nom du projet, son environnement et le centre de coût qui la paie, **CC-1042**. Sans ces étiquettes, la dépense part dans les frais généraux. »
+
+**À faire :** ouvrez `main.tf` et complétez ses six `???`. D'abord, en haut, les deux étiquettes :
 
 ```hcl
 provider "aws" {
@@ -214,11 +216,18 @@ provider "aws" {
 }
 ```
 
-| Étiquette | Valeur |
+| `???` | Indice |
 | :--- | :--- |
-| `projet` | `padel365` |
-| `environnement` | la variable `env` (déjà écrite : `var.env`, sans guillemets, car c'est une variable) |
-| `centre_cout` | `CC-1042` |
+| `projet` | Le nom du projet est déjà écrit dans `main.tf`, en tête du nom des machines : cherchez la ligne `Name =` du bloc `aws_instance`. Gardez le premier mot, sans `-${var.env}` |
+| `environnement` | **Exemple, déjà écrit :** `var.env`, sans guillemets, car c'est une variable et non un texte fixe |
+| `centre_cout` | Relisez la demande de la DSI, juste au-dessus du code |
+
+<details class="tip" markdown>
+<summary><strong>Indice : guillemets ou pas ?</strong></summary>
+
+Un **texte fixe** s'écrit entre guillemets (`"terraform"`, comme `gere_par`) ; une **variable** s'écrit sans (`var.env`). Les deux valeurs à trouver sont des textes fixes : les guillemets sont déjà là, écrivez seulement entre eux.
+
+</details>
 
 
 **Puis, en bas du même fichier,** les quatre `???` de la ressource `aws_instance`. Chacun **lit** une variable ou un bloc déjà écrit plus haut.
