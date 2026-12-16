@@ -84,11 +84,12 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
 * `docker` n'est qu'un **client** : il envoie des requêtes (API REST) au démon `dockerd`, qui délègue à `containerd`, qui lance chaque conteneur avec `runc`.
+* Un conteneur n'est pas une petite machine : c'est un **processus** de la machine hôte, isolé et limité.
 * C'est `containerd` que Kubernetes utilise directement sur les nœuds du cluster : les **mêmes images** y fonctionnent, sans `dockerd`.
 
 </div>
 
-**À faire :** observez le client et le serveur, puis la chaîne de processus d'un conteneur en marche.
+**À faire :** observez le client et le serveur, puis retrouvez un conteneur en marche parmi les processus de la machine.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
@@ -97,8 +98,8 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 docker version
 # Lance un conteneur Nginx qui attend
 docker run -d --name capot nginx:1.27-alpine
-# L'arbre des processus, réduit à la ligne du conteneur : parent ─ enfant
-pstree | grep nginx
+# Les processus de bootstrap qui s'appellent nginx
+ps -e | grep nginx
 # Nettoie
 docker rm -f capot
 ```
@@ -107,15 +108,15 @@ docker rm -f capot
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Dans `docker version`, quels composants le bloc `Server` cite-t-il, en plus du moteur Docker ?
-2. Sur la ligne affichée, quel processus est le **parent** de `nginx` ? Quel composant de l'architecture de Docker est-ce ?
+2. Le serveur `nginx` tourne **dans** le conteneur. Apparaît-il quand même dans la liste des processus de `bootstrap` ? Qu'en concluez-vous sur ce qu'est un conteneur ?
 3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
 
 </div>
 
 <details class="tip" markdown>
-<summary><strong>Indice : lire l'arborescence</strong></summary>
+<summary><strong>Indice : question 2</strong></summary>
 
-`pstree` dessine les processus en arbre et se lit de gauche à droite : `A─┬─B` veut dire que A est le parent de B. Le nom à gauche de `nginx` est donc son parent (les `2*[nginx]` à droite sont ses processus enfants).
+`ps -e` liste **tous** les processus de la machine, un par ligne : le numéro, le terminal (`?` : aucun), le temps de calcul, puis le nom. Comptez les lignes `nginx` : un processus principal et ses processus de travail. Relisez ensuite le bandeau de la diapo « Architecture de Docker » : « Un conteneur n'est pas une petite machine… ».
 
 </details>
 
