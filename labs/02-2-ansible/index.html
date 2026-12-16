@@ -1743,7 +1743,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Votre clé publique, nommée d'après votre prénom (jamais de clé privée ici)</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cp<span class="w"> </span>~/.ssh/padel365.pub<span class="w"> </span>cles/&lt;prenom&gt;.pub
 </span></code></pre></div>
-<p><strong>À faire :</strong> ouvrez <code>socle.yml</code> (<code>micro socle.yml</code>) et complétez les quatre <code>???</code>. Le reste est écrit : lisez-le, en particulier la ligne <code>notify: Redémarrer SSH</code>, déjà remplie : elle <strong>prévient</strong> le gestionnaire qui porte ce nom, en bas du fichier, mais seulement si la tâche a changé quelque chose. Le nom doit être recopié mot pour mot, accent compris.</p>
+<p><strong>À faire :</strong> ouvrez <code>socle.yml</code> (<code>micro socle.yml</code>) et complétez les cinq <code>???</code>. Le reste est écrit : lisez-le. La ligne <code>notify</code> <strong>prévient</strong> le gestionnaire (<em>handler</em>) qui porte ce nom, en bas du fichier, mais seulement si la tâche a changé quelque chose.</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Socle des machines Padel365</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span><span class="w">                       </span><span class="c1"># le groupe de l'inventaire</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                     </span><span class="c1"># avec les droits administrateur (sudo)</span>
@@ -1777,7 +1777,7 @@
 </span><span id="__span-9-31"><a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="w">        </span><span class="nt">regexp</span><span class="p">:</span><span class="w"> </span><span class="s">'^#?PasswordAuthentication'</span>
 </span><span id="__span-9-32"><a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="w">        </span><span class="nt">line</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PasswordAuthentication no</span>
 </span><span id="__span-9-33"><a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a><span class="w">        </span><span class="nt">validate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sshd -t -f %s</span><span class="w">    </span><span class="c1"># refuse une configuration invalide</span>
-</span><span id="__span-9-34"><a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a><span class="w">      </span><span class="nt">notify</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Redémarrer SSH</span><span class="w">       </span><span class="c1"># prévient le handler du même nom (en bas), seulement si la ligne a changé</span>
+</span><span id="__span-9-34"><a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a><span class="w">      </span><span class="nt">notify</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">???</span><span class="w">                  </span><span class="c1"># prévient le handler, seulement si la ligne a changé</span>
 </span><span id="__span-9-35"><a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>
 </span><span id="__span-9-36"><a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a><span class="w">    </span><span class="c1"># … Docker et groupe docker : déjà écrits</span>
 </span><span id="__span-9-37"><a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>
@@ -1811,15 +1811,20 @@
 <td style="text-align: left;"><code>groups</code> (compte)</td>
 <td style="text-align: left;">le groupe qui donne les droits administrateur sous Ubuntu</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>notify</code></td>
+<td style="text-align: left;">le <code>name:</code> du gestionnaire, en bas du fichier, recopié <strong>mot pour mot</strong> (accent compris)</td>
+</tr>
 </tbody>
 </table>
 <details class="tip">
-<summary><strong>Réponse : les quatre <code>???</code></strong></summary>
+<summary><strong>Réponse : les cinq <code>???</code></strong></summary>
 <ul>
 <li><code>hosts: nodes</code></li>
 <li><code>admin: &lt;prenom&gt;</code> (exemple : <code>admin: lea</code>)</li>
 <li><code>state: present</code></li>
 <li><code>groups: sudo</code> : sous Ubuntu, les membres du groupe <code>sudo</code> peuvent lancer des commandes en administrateur.</li>
+<li><code>notify: Redémarrer SSH</code> : le nom exact du gestionnaire, en bas du fichier.</li>
 </ul>
 </details>
 <h3 id="etape-2-appliquer-deux-fois">Étape 2 : Appliquer, deux fois<a class="headerlink" href="#etape-2-appliquer-deux-fois" title="Permanent link">&para;</a></h3>
