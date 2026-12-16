@@ -225,25 +225,48 @@ HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/actu
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 ```
 
-| À compléter | Ce qu'il faut obtenir |
-| :--- | :--- |
-| `FROM ???` de la construction | l'image « pour construire » de la fiche |
-| `FROM ???` de l'exécution | l'image « pour exécuter » de la fiche |
-| Copier le JAR | le fichier produit par l'étape `build`, qui travaille dans `/src` |
-| Changer d'utilisateur | l'UID créé par la ligne `addgroup … adduser` |
-| Documenter le port | le port d'écoute de la fiche |
+| À compléter | Où trouver la réponse | La ligne a cette forme |
+| :--- | :--- | :--- |
+| `FROM ???` de la construction | la même image que `Dockerfile.simple` (sa première ligne), et la fiche, ligne « Pour construire » | `FROM <image> AS build` |
+| `FROM ???` de l'exécution | la fiche dit « un JRE suffit » : `eclipse-temurin:21-jre-alpine` (JRE Java 21 seul, sur Alpine Linux, une base légère) | `FROM <image>` |
+| Copier le JAR | la fiche donne le fichier produit ; l'étape `build` travaille dans `/src` : le JAR y est donc à `/src/target/padel365-api.jar` | `COPY --from=build <chemin du JAR> app.jar` |
+| Changer d'utilisateur | l'UID est sur la ligne `addgroup … adduser` (le nombre après `-u`) | `USER <UID>` |
+| Documenter le port | la fiche, ligne « Port d'écoute » ; `Dockerfile.simple` le fait déjà | `EXPOSE <port>` |
 
 <details class="tip" markdown>
 <summary><strong>Indice : copier depuis une autre étape</strong></summary>
 
-`COPY --from=<nom de l'étape> <chemin dans l'étape> <nom dans l'image>`. Le nom de l'étape est celui écrit après `AS`.
+`COPY --from=<nom de l'étape> <chemin dans l'étape> <nom dans l'image>`. Le nom de l'étape est celui écrit après `AS` : ici `build`. Le dernier mot, `app.jar`, est le nom que lit la ligne `ENTRYPOINT`.
 
 </details>
 
 <details class="tip" markdown>
-<summary><strong>Indice : changer d'utilisateur, documenter le port</strong></summary>
+<summary><strong>Indice : changer d'utilisateur</strong></summary>
 
-`USER` suivi de l'UID (un nombre : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root) ; `EXPOSE` suivi du port, comme dans `Dockerfile.simple`.
+`USER` suivi de l'UID, un nombre et non le nom `app` : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root. Toutes les lignes qui suivent `USER`, et le conteneur lui-même, tournent sous cet utilisateur.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : à quoi servent les lignes déjà écrites ?</strong></summary>
+
+* `COPY pom.xml .` puis `dependency:go-offline`, **avant** `COPY src` : les bibliothèques sont téléchargées dans une couche à part, gardée en cache tant que `pom.xml` ne change pas. Vous le vérifierez à l'exercice 3.
+* `addgroup … adduser …` crée l'utilisateur `app`, d'UID `10001`.
+* `HEALTHCHECK` demande toutes les 30 secondes à l'API si elle va bien : Docker, puis Compose, affichent alors `healthy`. L'adresse est `127.0.0.1` et non `localhost` : dans une image Alpine, `localhost` peut désigner l'adresse IPv6 `::1`, sur laquelle le serveur n'écoute pas.
+* `-XX:MaxRAMPercentage=75` limite Java à 75 % de la mémoire donnée au conteneur.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Réponse : les cinq lignes (en dernier recours)</strong></summary>
+
+```dockerfile
+FROM maven:3.9-eclipse-temurin-21 AS build
+FROM eclipse-temurin:21-jre-alpine
+COPY --from=build /src/target/padel365-api.jar app.jar
+USER 10001
+EXPOSE 8080
+```
 
 </details>
 
