@@ -11,12 +11,12 @@ Le support de présentation de la formation **Conteneurisation et orchestration 
 
 </div>
 
-<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="161" data-base="../assets/cours-mg918/">
+<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="171" data-base="../assets/cours-mg918/">
   <div class="sv-stage"><img class="sv-img" src="../assets/cours-mg918/slide-001.webp" alt="Diapositive 1" draggable="false"></div>
   <div class="sv-bar">
     <button type="button" class="sv-first md-button" title="Première diapositive">⏮</button>
     <button type="button" class="sv-prev md-button" title="Précédente">◀ Précédente</button>
-    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">161</span></span>
+    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">171</span></span>
     <button type="button" class="sv-next md-button" title="Suivante">Suivante ▶</button>
     <button type="button" class="sv-full md-button" title="Plein écran">⛶</button>
   </div>
@@ -31,6 +31,6 @@ Le support de présentation de la formation **Conteneurisation et orchestration 
 | Ouverture et environnement | 1 à 12 | [Atelier 00](labs/00-installation-cluster-cloudshell.md) |
 | Module 1 : Concepts (cloud natif, 12 facteurs, CI/CD, Git, Infrastructure as Code) | 13 à 71 | [Atelier 01](labs/01-git-workflow-collaboratif.md), [Atelier 02, partie 1](labs/02-1-terraform.md), [Atelier 02, partie 2](labs/02-2-ansible.md) |
 | Module 2 : Conteneurs (Docker, Dockerfile, réseau, stockage, Compose, CI) | 72 à 107 | [Atelier 03](labs/03-images-docker.md), [Atelier 04](labs/04-reseau-stockage-compose.md), [Atelier 05](labs/05-1-gitlab-ci.md) |
-| Module 3 : Orchestration (Kubernetes, Services, Gateway API, Helm, service mesh) | 108 à 141 | [Atelier 06, partie 1](labs/06-1-kubernetes-deployer-reparer.md), [Atelier 06, partie 2](labs/06-2-kubernetes-livrer-decouper.md), [Atelier 07](labs/07-exposer-configurer-isoler.md), [Atelier 08](labs/08-helm-packager.md) |
-| Module 4 : Container as a Service et serverless | 142 à 156 | [Atelier 09](labs/09-migrer-docker-aws-academy.md) |
-| Clôture et évaluation | 157 à 161 | [Évaluation des acquis](evaluation.md) |
+| Module 3 : Orchestration (Kubernetes, Services, Gateway API, Helm, service mesh) | 108 à 151 | [Atelier 06, partie 1](labs/06-1-kubernetes-deployer-reparer.md), [Atelier 06, partie 2](labs/06-2-kubernetes-livrer-decouper.md), [Atelier 07](labs/07-exposer-configurer-isoler.md), [Atelier 08](labs/08-helm-packager.md) |
+| Module 4 : Container as a Service et serverless | 152 à 166 | [Atelier 09](labs/09-migrer-docker-aws-academy.md) |
+| Clôture et évaluation | 167 à 171 | [Évaluation des acquis](evaluation.md) |
