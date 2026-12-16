@@ -37,7 +37,7 @@ kubectl apply -f k8s/  ──►  API Server ──► etcd (état voulu)
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**. `kubectl <commande> --help` donne toujours des exemples.
+* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller). `kubectl <commande> --help` donne toujours des exemples.
 * Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
 </div>
@@ -173,10 +173,13 @@ grep -n "kind:" k8s/*.yaml
 # Crée le namespace et en fait le namespace par défaut de kubectl
 kubectl create namespace padel365
 kubectl config set-context --current --namespace=padel365
-# Lit votre jeton GitLab sans l'afficher (collez-le, puis Entrée)
-read -rsp "Jeton GitLab : " JETON
-# Secret d'accès au registre de l'usine
-kubectl create secret docker-registry gitlab-registry --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
+# Votre identifiant GitLab, puis votre jeton (rien ne s'affiche pendant la saisie du jeton)
+read -rp "Identifiant GitLab : " IDENT
+read -rsp "Jeton GitLab : " JETON; echo
+# Secret d'accès au registre de l'usine (une seule commande sur 3 lignes)
+kubectl create secret docker-registry gitlab-registry \
+  --docker-server=$REGISTRE \
+  --docker-username="$IDENT" --docker-password="$JETON"
 # Tout pod du namespace utilisera ce secret pour télécharger ses images
 kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}'
 ```
@@ -309,8 +312,8 @@ kubectl scale deploy/padel365-api --replicas=20
 sleep 10
 # Les pods de l'API en attente de placement (STATUS Pending) : comptez-les
 kubectl get pods --field-selector=status.phase=Pending
-# Raison de l'attente : remplacez <pod> par le nom d'un pod Pending, puis lisez la fin (Events)
-kubectl describe pod <pod>
+# Raison de l'attente, lue dans les événements des pods (Events) : Insufficient cpu
+kubectl describe pods | grep -m 1 "Insufficient"
 # Ce qui est déjà réservé sur un nœud de travail (la section Allocated resources et ses 8 lignes)
 kubectl describe node k8s-worker-1 | grep -A8 "Allocated resources"
 # Ce qui empêche les pods applicatifs d'aller sur k8s-control
@@ -328,12 +331,14 @@ kubectl describe node k8s-control | grep Taints
 
 **À faire :** revenez à 2 répliques.
 
-<details class="tip" markdown>
-<summary><strong>Indice : revenir à 2</strong></summary>
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-Reprenez la première commande de cette étape, `kubectl scale`, en remplaçant `20` par `2`.
-
-</details>
+```bash
+# Ramène l'API à 2 répliques : les pods en attente disparaissent
+kubectl scale deploy/padel365-api --replicas=2
+# Attend que les 2 pods soient prêts
+kubectl rollout status deploy/padel365-api
+```
 
 ---
 

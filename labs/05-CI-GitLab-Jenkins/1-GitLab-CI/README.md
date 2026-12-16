@@ -34,7 +34,8 @@ git push ──► GitLab ──► pipeline ──► runner ── tests (Mave
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* **C'est vous qui écrivez** le pipeline : un tableau dit ce qu'il faut obtenir, les **indices** (repliés) aident par paliers.
+* **C'est vous qui écrivez** le pipeline : un tableau dit ce qu'il faut obtenir, les **indices** (repliés) aident par paliers, et la **réponse complète** est repliée en dernier : ouvrez-la si vous bloquez plus de 5 minutes.
+* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller).
 * Remplacez `<prenom>` par votre identifiant GitLab, en minuscules.
 * Pour modifier un fichier sur `bootstrap` : `micro fichier`, `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter.
 
@@ -128,7 +129,7 @@ grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile
     | Tag de l'image | | |
 
 2. Les deux nomment l'image d'après le **commit**. Quel avantage par rapport à un numéro de version saisi à la main, ou à `latest` ?
-3. Jenkins exige un registre externe ; GitLab et GitHub ont le leur. Qu'est-ce que cela change pour une petite équipe ? Pour une DSI qui veut un seul registre pour tous ?
+3. Les deux pipelines lancent-ils les tests **avant** de construire l'image ? Pourquoi cet ordre ?
 
 </div>
 
@@ -202,6 +203,45 @@ Le cours l'utilise : une variable prédéfinie de GitLab, `CI_COMMIT_…`. Liste
 
 </details>
 
+<details class="success" markdown>
+<summary><strong>Réponse : <code>.gitlab-ci.yml</code> complet</strong></summary>
+
+```yaml
+# Pipeline Padel365 : tester l'API, puis construire et publier son image
+stages: [test, image]
+
+variables:
+  IMAGE_API: $CI_REGISTRY_IMAGE/api
+  # Le registre GitLab refuse les attestations ajoutées par défaut par Docker récent
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+
+tests:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
+  cache:
+    key: maven
+    paths: [.m2/]
+  script:
+    - cd api
+    - mvn -B -q verify
+  artifacts:
+    when: always
+    reports:
+      junit: api/target/surefire-reports/TEST-*.xml
+
+image-api:
+  stage: image
+  image: docker:27-cli
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build --label org.opencontainers.image.revision=$CI_COMMIT_SHA -t $IMAGE_API:$CI_COMMIT_SHORT_SHA api/
+    - docker push $IMAGE_API:$CI_COMMIT_SHORT_SHA
+```
+
+</details>
+
 ### Étape 2 : Pousser et suivre le pipeline
 
 **À faire :** vérifiez la syntaxe YAML, validez, puis poussez votre branche.
@@ -240,8 +280,8 @@ git push -u origin ci/<prenom>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Combien de tests ont été exécutés ? Où GitLab les affiche-t-il (onglet **Tests** du pipeline) ?
-2. Dans le journal de `image-api`, quelles étapes de construction sont `CACHED` ? Pourquoi, alors que ce runner n'a jamais vu votre branche ?
-3. Vous n'avez écrit aucun mot de passe. Qui fournit `CI_REGISTRY_USER` et `CI_REGISTRY_PASSWORD`, et combien de temps ces identifiants sont-ils valables ?
+2. Combien de temps a duré chaque job (colonne de droite du pipeline) ? Lequel est le plus long ?
+3. Vous n'avez écrit aucun mot de passe dans le fichier. Qui fournit `CI_REGISTRY_USER` et `CI_REGISTRY_PASSWORD` au job ?
 
 </div>
 
@@ -289,7 +329,7 @@ GitLab tronque `CI_COMMIT_SHORT_SHA` à 8 caractères. Vérifiez le tag exact da
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Les deux commits affichés sont-ils identiques ? En cas d'incident en production, comment remonteriez-vous de l'image au code ?
-2. Combien d'images `api` la salle a-t-elle publiées ? Que coûte un registre jamais purgé, et quelle règle mettriez-vous en place ?
+2. Dans **Deploy** → **Container Registry** → `api`, combien de tags voyez-vous ? Que se passerait-il si personne n'en supprimait jamais ?
 
 </div>
 
@@ -323,12 +363,14 @@ git push
 ![Pipeline en échec : onglet Tests, 13 tests dont 1 en échec dans le job tests](img/atelier05-gitlab-tests-rouge.png)
 **À faire :** quand le pipeline est rouge, annulez la régression par un nouveau commit et poussez-le.
 
-<details class="tip" markdown>
-<summary><strong>Indice : annuler un commit</strong></summary>
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-`git revert HEAD --no-edit` crée un commit inverse du dernier, puis `git push`. L'historique garde la trace de l'erreur et de sa correction.
-
-</details>
+```bash
+# Crée un commit inverse du dernier : l'historique garde l'erreur et sa correction
+git revert HEAD --no-edit
+# Pousse la correction : le pipeline redevient vert
+git push
+```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>

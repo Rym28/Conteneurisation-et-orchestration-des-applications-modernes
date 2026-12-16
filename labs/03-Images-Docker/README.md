@@ -394,7 +394,7 @@ docker.io/library/nginx:1.27-alpine
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Dans la dernière ligne, `docker.io/library/nginx:1.27-alpine`, quels sont le registre, l'espace de noms, le dépôt et le tag ? Pourquoi n'avez-vous rien écrit de tout cela ?
-2. Quelle différence entre `nginx:1.27-alpine` et `nginx@sha256:…` (la valeur de la ligne `Digest`) si l'éditeur republie un correctif sous le même tag ?
+2. Dans le tag `1.27-alpine`, que désigne `1.27` ? Et `alpine` (revoyez le tableau du Dockerfile, exercice 2) ?
 
 </div>
 
@@ -402,7 +402,7 @@ docker.io/library/nginx:1.27-alpine
 <summary><strong>Indice : questions 1 et 2</strong></summary>
 
 * Question 1 : un nom complet se lit `registre/espace-de-noms/dépôt`. Quand on n'écrit que `nginx`, Docker complète avec ses valeurs par défaut : le registre `docker.io` et l'espace `library`.
-* Question 2 : un tag est une étiquette qu'on peut déplacer ; le `sha256` est l'empreinte du contenu exact.
+* Question 2 : `1.27` est la version de nginx ; `alpine`, la petite distribution Linux qui sert de base à l'image.
 
 </details>
 

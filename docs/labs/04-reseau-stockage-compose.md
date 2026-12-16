@@ -269,8 +269,8 @@ curl -s localhost:8081/api/matchs | jq length
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Combien de matchs après la recréation **sans** volume ? **Avec** volume ? Expliquez.
-2. Un *bind mount* (`-v ./src:/app/src`) monte un dossier de l'hôte. Pourquoi est-il pratique en développement et déconseillé en production ?
-3. Pour la base de production de Padel365, un volume sur un seul serveur suffit-il ? Quelle alternative le module 1 a-t-il présentée ?
+2. Que contient le volume `pgdata` : le code de l'API, ou les données de la base ?
+3. Si l'on supprimait le volume (`docker volume rm pgdata`), que deviendraient les matchs enregistrés ?
 
 </div>
 

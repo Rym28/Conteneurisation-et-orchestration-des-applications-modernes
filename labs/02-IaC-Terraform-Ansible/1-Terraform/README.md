@@ -193,6 +193,14 @@ variable "instance_type" {
 
 </details>
 
+<details class="success" markdown>
+<summary><strong>Réponse : les trois <code>???</code> de <code>variables.tf</code></strong></summary>
+
+* `nb_nodes` : `type = number`
+* `instance_type` : `type = string` et `default = "t3.small"`
+
+</details>
+
 ### Étape 2 : Étiqueter les ressources et décrire les machines
 
 **Pourquoi ?** Une **étiquette** (*tag*) est une paire `nom = valeur` posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.
@@ -229,6 +237,14 @@ Un **texte fixe** s'écrit entre guillemets (`"terraform"`, comme `gere_par`) ; 
 
 </details>
 
+<details class="success" markdown>
+<summary><strong>Réponse : les deux étiquettes</strong></summary>
+
+* `projet = "padel365"`
+* `centre_cout = "CC-1042"`
+
+</details>
+
 
 **Puis, en bas du même fichier,** les quatre `???` de la ressource `aws_instance`. Chacun **lit** une variable ou un bloc déjà écrit plus haut.
 
@@ -255,12 +271,14 @@ resource "aws_instance" "node" {
 | `key_name` | le nom (`key_name`) de la paire de clés créée par le bloc `resource "aws_key_pair" "formation"` |
 
 <details class="tip" markdown>
-<summary><strong>Réponse : <code>ami</code> et <code>key_name</code></strong></summary>
+<summary><strong>Réponse : les quatre <code>???</code> de <code>aws_instance</code></strong></summary>
 
 Une référence s'écrit `<type>.<nom>.<attribut>`, précédée de `data.` pour un bloc `data` :
 
 * `ami = data.aws_ami.ubuntu.id`
 * `key_name = aws_key_pair.formation.key_name`
+
+Et les deux autres : `count = var.nb_nodes`, `instance_type = var.instance_type`.
 
 </details>
 
@@ -287,6 +305,14 @@ nb_nodes = ???
 | `outputs.tf` : l'attribut | l'adresse IP **publique** d'une machine ; la privée s'appelle `private_ip` |
 | `formation.tfvars` : `env` | **Exemple :** `env = "dev"`. Un texte s'écrit entre guillemets, déjà présents dans le fichier |
 | `formation.tfvars` : `nb_nodes` | **À vous :** un nombre, sans guillemets |
+
+<details class="success" markdown>
+<summary><strong>Réponse : <code>outputs.tf</code> et <code>formation.tfvars</code></strong></summary>
+
+* `outputs.tf` : `value = aws_instance.node[*].public_ip`
+* `formation.tfvars` : `env = "dev"` et `nb_nodes = 2`
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -394,7 +420,7 @@ head -c 400 terraform.tfstate
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Combien de temps la création a-t-elle pris (ligne `real` de `time`) ? Combien en aurait pris une demande de deux serveurs dans votre organisation ?
-2. Le fichier d'état est du texte lisible : que contient-il ? Pourquoi ne doit-il jamais aller dans Git (regardez `.gitignore`) ? En équipe, où le rangerait-on pour que deux personnes ne l'écrasent pas en même temps ?
+2. Un fichier `terraform.tfstate` est apparu dans le dossier (`ls`). Est-il dans la liste des fichiers ignorés par Git (`cat .gitignore`) ? Pourquoi, à votre avis ?
 
 </div>
 

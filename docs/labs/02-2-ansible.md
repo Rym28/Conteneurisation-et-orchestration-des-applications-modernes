@@ -289,9 +289,12 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
 | `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
 
 <details class="tip" markdown>
-<summary><strong>Réponse : <code>groups</code></strong></summary>
+<summary><strong>Réponse : les quatre <code>???</code></strong></summary>
 
-`groups: sudo`. Sous Ubuntu, les membres du groupe `sudo` peuvent lancer des commandes en administrateur.
+* `hosts: nodes`
+* `admin: <prenom>` (exemple : `admin: lea`)
+* `state: present`
+* `groups: sudo` : sous Ubuntu, les membres du groupe `sudo` peuvent lancer des commandes en administrateur.
 
 </details>
 
@@ -314,9 +317,12 @@ ansible-playbook ???
 | l'option (commande 1) | l'option qui vérifie seulement l'écriture du fichier : cherchez-la avec `ansible-playbook --help \| grep syntax` |
 
 <details class="tip" markdown>
-<summary><strong>Réponse : l'option</strong></summary>
+<summary><strong>Réponse : les deux commandes</strong></summary>
 
-`--syntax-check`
+```bash
+ansible-playbook socle.yml --syntax-check
+ansible-playbook socle.yml
+```
 
 </details>
 

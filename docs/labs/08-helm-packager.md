@@ -321,16 +321,16 @@ Le troisième fichier, `prod-formation.yaml`, change seulement le port (`30366`)
 1. Combien de répliques de l'API et du web en `prod` ? D'où vient chaque valeur (`values.yaml`, votre fichier, `values-prod.yaml`, `--set`) ?
 2. Inversez mentalement les deux premiers `-f` : quelle valeur de `api.replicas` obtiendrait-on ? Pourquoi ?
 3. Le mot de passe de la base de prod est-il dans Git ? Où Kubernetes l'a-t-il rangé (`kubectl get secret -n padel365-prod`) ? Qui le connaît ?
-4. Dans une chaîne GitOps (Argo CD, Flux), qu'est-ce qui lancerait `helm upgrade` à votre place ?
+4. Pourquoi avoir installé dev et prod dans deux namespaces différents (`padel365-dev`, `padel365-prod`) ?
 
 </div>
 
 <details class="tip" markdown>
-<summary><strong>Indice : questions 1, 2 et 4</strong></summary>
+<summary><strong>Indice : questions 1 à 4</strong></summary>
 
 * Questions 1 et 2 : `helm get values padel365 -n padel365-prod --all` montre les valeurs finales ; quand deux fichiers donnent la même clé, c'est le **dernier** `-f` qui gagne.
 * Question 3 : le chart range `db.password` dans le Secret `padel365-db` ; `openssl` l'a tiré au hasard et ne l'a affiché nulle part.
-* Question 4 : en GitOps, la source de vérité est le dépôt Git ; un outil installé **dans le cluster** compare en permanence ce dépôt à ce qui tourne.
+* Question 4 : la même release, le même nom `padel365`, deux fois : que se passerait-il dans un seul namespace ?
 
 </details>
 
@@ -382,7 +382,7 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Le conteneur `sonde` joint nginx par `localhost` : qu'est-ce que cela prouve sur le réseau d'un pod ?
-2. Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). Avec Istio, chaque pod affiche ainsi un conteneur de plus : `2/2`.
+2. Les deux conteneurs du pod web tournent-ils sur le même nœud ? (`kubectl get pods -n padel365-dev -o wide`)
 
 </div>
 
@@ -404,7 +404,7 @@ helm get manifest padel365 -n padel365-dev | grep sonde
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 3. Le sidecar a-t-il survécu à la mise à jour ? Helm le connaît-il ? Pourquoi cette situation est-elle dangereuse (nouvel environnement, réinstallation, audit) ? Où faudrait-il le déclarer ?
-4. Dans un maillage de services (Istio, Linkerd), qui injecte le proxy *sidecar* dans chaque pod, sans toucher au chart ?
+4. Pour que Helm installe la sonde à chaque fois, dans quel dossier du chart faudrait-il l'écrire ?
 
 </div>
 
@@ -412,7 +412,7 @@ helm get manifest padel365 -n padel365-dev | grep sonde
 <summary><strong>Indice : questions 3 et 4</strong></summary>
 
 * Question 3 : relancez `helm get manifest … | grep sonde` ; si Helm ne connaît pas la sonde, que se passera-t-il en installant ce chart sur un nouveau cluster ?
-* Question 4 : quand un pod est créé, Kubernetes peut le faire modifier par un programme du maillage avant de le lancer : un *webhook d'admission*. Le namespace porte une étiquette qui l'active.
+* Question 4 : `ls charts/padel365` : où sont les gabarits des Deployments ?
 
 </details>
 

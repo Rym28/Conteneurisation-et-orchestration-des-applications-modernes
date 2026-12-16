@@ -278,8 +278,8 @@ echo http://$HOTE:30080
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Qui, dans une entreprise, écrit la GatewayClass ? la Gateway ? l'HTTPRoute ? Pourquoi les séparer ?
-2. L'Ingress (diapositive du cours) fait le même aiguillage par nom et par chemin. Que ne sait-il pas exprimer sans annotations propres à chaque contrôleur ?
-3. Pour publier `classement.padel365.<IP>.sslip.io` vers un autre Service, faut-il une seconde Gateway, ou une HTTPRoute de plus ? La Gateway actuelle peut-elle rester telle quelle (regardez son `hostname`) ?
+2. Dans `gateway.yaml`, quelle règle envoie `/api` à l'API ? Et vers quel Service part tout le reste (`/`) ?
+3. Pourquoi l'adresse se termine-t-elle par `:30080` ? (Relisez `traefik-valeurs.yaml`, étape 1.)
 
 </div>
 
@@ -287,8 +287,8 @@ echo http://$HOTE:30080
 <summary><strong>Indice : questions 1 à 3</strong></summary>
 
 * Question 1 : relisez le cadre « Ce que vous allez comprendre » : deux équipes, plateforme et applicative.
-* Question 2 : avec l'Ingress, les réglages avancés (réécriture, en-têtes, partage du trafic entre deux versions) passent par des annotations différentes pour chaque contrôleur ; la Gateway API les décrit dans ses propres champs.
-* Question 3 : `kubectl get gateway -o yaml | grep hostname` : la Gateway n'accepte que les noms qui correspondent à ce champ.
+* Question 2 : la section `rules` de l'HTTPRoute : un `PathPrefix` par chemin, et son `backendRefs`.
+* Question 3 : la ligne `nodePort` de `traefik-valeurs.yaml` : le port de Traefik ouvert sur chaque nœud.
 
 </details>
 
@@ -505,7 +505,7 @@ kubectl run intrus -l app=padel365-api --rm -it --restart=Never --image=postgres
 
 1. Pourquoi l'intrus étiqueté passe-t-il ? Qu'est-ce qui doit donc empêcher n'importe qui de créer des pods dans ce namespace ?
 2. Pourquoi une politique « tout refuser par défaut », puis des autorisations au cas par cas, est-elle préférable ?
-3. Ici, c'est **Calico** qui applique ces règles. **Cilium** fait de même avec eBPF, filtre aussi selon les URL HTTP et montre les flux (Hubble). À quel besoin de l'équipe sécurité cela répond-il ?
+3. Après la règle, l'API lit-elle toujours la base ? Quelle étiquette de ses pods le lui permet ?
 
 </div>
 
@@ -513,7 +513,7 @@ kubectl run intrus -l app=padel365-api --rm -it --restart=Never --image=postgres
 <summary><strong>Indice : questions 1 et 3</strong></summary>
 
 * Question 1 : la règle autorise un pod d'après ses **étiquettes**, que n'importe qui peut poser ; ce sont les droits d'accès (RBAC, vus avec les Secrets à l'exercice 3) qui décident qui peut créer des pods.
-* Question 3 : pensez à ce qu'une règle par adresse et par port ne voit pas : quelle URL est appelée, et qui parle à qui en ce moment.
+* Question 3 : relisez la partie `from` de `netpol-db.yaml`, et `kubectl get pods --show-labels`.
 
 </details>
 

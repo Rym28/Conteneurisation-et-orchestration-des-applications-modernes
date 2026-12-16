@@ -28,7 +28,7 @@ Le Deployment sait remplacer ses pods **progressivement**, et garder de quoi **r
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**. `kubectl <commande> --help` donne toujours des exemples.
+* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller). `kubectl <commande> --help` donne toujours des exemples.
 * Dans CloudShell, collez avec `Ctrl+Maj+V`.
 
 </div>
@@ -158,12 +158,18 @@ sleep 15
 kubectl get pods -l app=padel365-api
 ```
 
-<details class="tip" markdown>
-<summary><strong>Indice : revenir en arrière</strong></summary>
+**À faire :** revenez à la révision précédente, puis vérifiez l'image de l'API.
 
-`kubectl rollout --help` : une sous-commande annule le dernier déploiement. Vérifiez ensuite avec `kubectl rollout status` et l'image du Deployment : `kubectl describe deploy padel365-api | grep Image`.
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-</details>
+```bash
+# Annule le dernier déploiement : retour à la révision précédente (1.4.1)
+kubectl rollout undo deploy/padel365-api
+# Attend la fin du retour arrière
+kubectl rollout status deploy/padel365-api
+# L'image en service : 1.4.1
+kubectl describe deploy padel365-api | grep Image
+```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -255,8 +261,8 @@ kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.templa
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?
-2. L'API tourne en 1.4.1 et le frontend en 1.4.0 : est-ce un problème ? Quelle règle faut-il respecter entre services qui évoluent séparément ?
-3. Loi de Conway : « une organisation produit des architectures qui copient ses circuits de communication ». Pour une équipe de 5 personnes, découper Padel365 en dix microservices serait-il un bon choix ? Pourquoi ?
+2. L'API tourne en 1.4.1 et le frontend en 1.4.0 : le site fonctionne-t-il quand même ?
+3. Vous avez fait grandir l'API sans toucher au frontend. Était-ce possible avec le bloc unique de la VM ?
 
 </div>
 

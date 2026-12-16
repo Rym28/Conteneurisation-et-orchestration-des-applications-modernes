@@ -35,7 +35,7 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses, elles sont reprises en fin d'atelier.
 * Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes et répondu aux questions, pour vérifier.
-* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
+* **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Toutes les commandes sont données, dans le texte ou dans un encadré replié.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
 * Les captures suivent **Léa**, qui travaille à deux avec **Hugo** (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
 * Dans les captures de GitLab, la Merge Request vise encore `pratique-2.1-depart` : chez vous, elle vise **votre** branche `integration-<prenom>`.
@@ -349,14 +349,16 @@ Enregistrez avec `Ctrl+S`, et quittez avec `Ctrl+Q`.
 
 ### Étape 3 : Inspecter la modification avant de la committer
 
-**À faire :** avant de committer, trouvez la commande qui liste les fichiers modifiés, puis celle qui montre les lignes exactes.
+**À faire :** avant de committer, listez les fichiers modifiés, puis affichez les lignes exactes.
 
-<details class="tip" markdown>
-<summary><strong>Indice : les commandes</strong></summary>
+**Terminal `bootstrap`**
 
-L'une « donne l'état », l'autre « montre la différence » : `git help` liste les commandes courantes.
-
-</details>
+```bash
+# L'état de la copie de travail : les fichiers modifiés
+git status
+# Les lignes exactes ajoutées (+) et retirées (-) ; q pour quitter
+git diff
+```
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
@@ -579,9 +581,16 @@ Ne recopiez pas cet exemple : écrivez la phrase **avec vos propres mots**.
 **À faire :** committez cette correction avec un message de type `docs`, puis poussez-la. Vous avez déjà utilisé les trois commandes.
 
 <details class="tip" markdown>
-<summary><strong>Indice : les trois étapes</strong></summary>
+<summary><strong>Indice : les trois commandes</strong></summary>
 
-Choisir le fichier, enregistrer, envoyer. Faut-il encore nommer la branche pour envoyer ?
+```bash
+# Choisit le fichier modifié
+git add api/src/main/java/fr/padel365/version/VersionController.java
+# Enregistre le commit (type docs)
+git commit -m "docs(api): documenter GET /api/version"
+# Envoie : la branche est déjà suivie, inutile de la nommer
+git push
+```
 
 </details>
 
@@ -680,7 +689,7 @@ Dans l'Atelier 05, chaque `git push` sur une branche déclenchera automatiquemen
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Dans le **trunk-based development**, les développeurs intègrent leurs changements dans la branche principale au moins une fois par jour, avec des branches très courtes. Quel avantage voyez-vous par rapport à des branches de fonctionnalité qui vivent plusieurs semaines ?
-2. Quelles pratiques le trunk-based development rend-il indispensables pour ne pas casser la branche principale ?
+2. Dans cet atelier, combien de temps votre branche de fonctionnalité a-t-elle vécu, de sa création à sa fusion ?
 
 </div>
 
