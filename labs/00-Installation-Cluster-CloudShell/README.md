@@ -56,8 +56,16 @@ Votre navigateur -> AWS CloudShell -> ssh bootstrap -> cluster kubeadm (k8s-cont
 ### Étape 1 : Ouvrir CloudShell
 
 1. Sur **AWS Academy**, ouvrez le cours **AWS Academy Learner Lab** → **Modules** → **Launch AWS Academy Learner Lab**.
-2. Cliquez sur **Start Lab** et attendez que le voyant passe au **vert**.
-3. Cliquez sur **AWS**, le lien à gauche du voyant : la **console AWS** s'ouvre dans un nouvel onglet.
+
+    ![AWS Academy : Modules puis Launch AWS Academy Learner Lab, encadrés](img/aws-academy-modules.png)
+
+2. Cliquez sur **Start Lab** (encadré). Le voyant à côté de **AWS** est jaune : le lab démarre. Attendez qu'il passe au **vert** (1 à 2 minutes).
+
+    ![Learner Lab : le bouton Start Lab encadré, le voyant AWS jaune pendant le démarrage](img/atelier00-learner-lab-start.png)
+
+3. Voyant **vert** : cliquez sur **AWS**, le lien à gauche du voyant (encadré en rouge). La **console AWS** s'ouvre dans un nouvel onglet.
+
+    ![Learner Lab démarré : le lien AWS et son voyant vert, encadrés en rouge](img/atelier00-learner-lab-voyant-vert.png)
 4. En haut à droite de la console, vérifiez la région : **N. Virginia** (`us-east-1`).
 5. Cliquez sur l'icône **CloudShell** (`>_`) de la barre du haut. Un terminal s'ouvre en bas de la page.
 
