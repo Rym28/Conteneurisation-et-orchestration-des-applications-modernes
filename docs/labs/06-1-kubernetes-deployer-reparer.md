@@ -116,7 +116,8 @@ kubectl get pods -n kube-system -o wide
 # Le réseau des pods (Calico), installé dans son propre namespace
 kubectl get pods -n calico-system -o wide
 # Capacité d'un nœud de travail : processeurs, mémoire, nombre maximal de pods
-kubectl describe node k8s-worker-1 | grep -A6 "^Capacity"
+# (grep -A6 : la ligne Capacity, plus les 6 lignes qui la suivent)
+kubectl describe node k8s-worker-1 | grep -A6 Capacity
 ```
 
 <div class="admonition question" markdown>
@@ -238,6 +239,7 @@ kubectl port-forward -n padel365 svc/padel365-web 8080:80
 ```bash
 # Version et début du classement, à travers le frontend puis l'API
 curl -s localhost:8080/api/version
+# (head -c 200 : seulement les 200 premiers caractères de la réponse)
 curl -s localhost:8080/api/classement | head -c 200
 ```
 
@@ -309,7 +311,7 @@ sleep 10
 kubectl get pods --field-selector=status.phase=Pending
 # Raison de l'attente : remplacez <pod> par le nom d'un pod Pending, puis lisez la fin (Events)
 kubectl describe pod <pod>
-# Ce qui est déjà réservé sur un nœud de travail
+# Ce qui est déjà réservé sur un nœud de travail (la section Allocated resources et ses 8 lignes)
 kubectl describe node k8s-worker-1 | grep -A8 "Allocated resources"
 # Ce qui empêche les pods applicatifs d'aller sur k8s-control
 kubectl describe node k8s-control | grep Taints

@@ -184,7 +184,7 @@ docker run -d --name api --network padel-net -p 8081:8080 \
 docker logs -f api
 ```
 
-**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis vérifiez si le port de la base est publié sur `bootstrap`.
+**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis regardez, dans la colonne `PORTS` de `docker ps`, ce qui est publié sur `bootstrap` : l'API a `0.0.0.0:8081->8080/tcp`, la base seulement `5432/tcp`, sans flèche.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
@@ -193,10 +193,8 @@ docker logs -f api
 curl -s localhost:8081/api/classement
 # Utilisateur du processus de l'API
 docker exec api id -u
-# Le port de la base est-il publié sur bootstrap ? (aucun -p sur la base)
-timeout 3 bash -c 'echo > /dev/tcp/127.0.0.1/5432'
-# Code de retour : 0 = port publié, autre valeur = la base n'est pas exposée
-echo $?
+# Les conteneurs en marche : la colonne PORTS montre ce qui est publié sur bootstrap
+docker ps
 ```
 
 <div class="admonition question" markdown>
