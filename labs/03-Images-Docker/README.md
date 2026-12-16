@@ -170,19 +170,19 @@ En une image : **Maven et le JDK sont la cuisine, le JAR est le plat, le JRE est
 
 L'équipe a déjà écrit `api/Dockerfile.simple`, en **une seule étape** : il construit et lance l'application dans la même image.
 
-**À faire :** affichez-le, puis lancez sa construction **en arrière-plan** : elle prend plusieurs minutes. Vous écrirez votre Dockerfile pendant ce temps.
+**À faire :** affichez-le, puis construisez-le. La construction prend deux à trois minutes : répondez aux questions ci-dessous pendant qu'elle défile.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Affiche le Dockerfile en une seule étape
 cat api/Dockerfile.simple
-# Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log
+# Construit l'image padel365/api:simple
 #   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)
-docker build -f api/Dockerfile.simple -t padel365/api:simple api > /tmp/simple.log 2>&1 &
+docker build -f api/Dockerfile.simple -t padel365/api:simple api
 ```
 
-Le terminal affiche `[1]` et un numéro, puis vous rend la main : c'est normal, la construction tourne en arrière-plan. Pour la suivre : `tail -f /tmp/simple.log` (`Ctrl+C` arrête l'affichage, pas la construction). **Gardez ce terminal ouvert** jusqu'à l'étape 4.
+Résultat attendu : la dernière ligne indique `naming to docker.io/padel365/api:simple` ; le terminal vous rend la main.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -249,17 +249,13 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 
 ### Étape 4 : Construire et comparer
 
-**À faire :** construisez votre Dockerfile sous le nom `padel365/api:dev`, au premier plan (commande de l'étape 2, sans `-f`, sans redirection ni `&`). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.
+**À faire :** construisez votre Dockerfile sous le nom `padel365/api:dev`, (commande de l'étape 2, sans `-f`). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.
 
-**À faire :** attendez la fin de la construction en arrière-plan, puis comparez les deux images.
+**À faire :** comparez les deux images.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Attend la fin de la construction lancée à l'étape 2
-wait
-# Affiche les deux dernières lignes de son journal
-tail -n 2 /tmp/simple.log
 # Liste les images du dépôt padel365/api, avec leur taille
 docker images padel365/api
 # Utilisateur de chaque image : on remplace la commande de démarrage par « id »
