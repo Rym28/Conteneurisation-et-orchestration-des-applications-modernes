@@ -332,14 +332,15 @@ padel365/api   simple   ≈ 1.1GB
 ```bash
 # Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)
 micro api/src/main/java/fr/padel365/version/VersionController.java
-# Reconstruit l'image : repérez les étapes marquées CACHED
-time docker build -t padel365/api:dev api
+# Reconstruit l'image (-t : son nom ; api : le dossier du code)
+# Repérez les étapes marquées CACHED ; la ligne [+] Building …s, en haut, donne la durée totale
+docker build -t padel365/api:dev api
 ```
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu</strong></summary>
 
-`WORKDIR /src`, `COPY pom.xml .` et `RUN mvn -B -q dependency:go-offline` sont `CACHED` ; `COPY src ./src` et `RUN mvn -B -q package` sont rejouées. La reconstruction prend une fraction du temps de la première.
+`WORKDIR /src`, `COPY pom.xml .` et `RUN mvn -B -q dependency:go-offline` sont `CACHED` ; `COPY src ./src` et `RUN mvn -B -q package` sont rejouées. La ligne `[+] Building …s` affiche une fraction du temps de la première construction.
 
 </details>
 
