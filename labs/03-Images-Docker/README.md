@@ -178,7 +178,7 @@ L'équipe a déjà écrit `api/Dockerfile.simple`, en **une seule étape** : il 
 # Affiche le Dockerfile en une seule étape
 cat api/Dockerfile.simple
 # Construit l'image padel365/api:simple
-#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)
+#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier du code, que Docker lit pour construire (le « contexte »)
 docker build -f api/Dockerfile.simple -t padel365/api:simple api
 ```
 
@@ -332,7 +332,7 @@ padel365/api   simple   ≈ 1.1GB
 ```bash
 # Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)
 micro api/src/main/java/fr/padel365/version/VersionController.java
-# Reconstruit l'image (-t : son nom ; api : le dossier du code)
+# Reconstruit l'image (-t : son nom ; api : le dossier du code, le « contexte »)
 # Repérez les étapes marquées CACHED ; la ligne [+] Building …s, en haut, donne la durée totale
 docker build -t padel365/api:dev api
 ```
