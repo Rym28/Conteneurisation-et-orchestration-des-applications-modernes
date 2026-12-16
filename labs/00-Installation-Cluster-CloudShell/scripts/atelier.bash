@@ -65,7 +65,7 @@ atelier() {
   # 5. Ce que l'atelier suppose déjà en place
   case "$n" in
     04) _atelier_04 ;;
-    02-2) _atelier_notify; _atelier_machines || return 1 ;;
+    02-2) _atelier_machines || return 1 ;;
     06-1) _atelier_liberer_8080; _atelier_vider_cluster ;;
     06-2) _atelier_liberer_8080; _atelier_padel365 1.4.0 || return 1 ;;
     07) _atelier_hote; _atelier_padel365 1.4.1 || return 1 ;;
@@ -89,14 +89,6 @@ _atelier_liberer_8080() {
   if [ -n "$(DB_PASSWORD=x docker compose -f ~/padel365/compose.yaml ps -q 2>/dev/null)" ]; then
     DB_PASSWORD=x docker compose -f ~/padel365/compose.yaml down >/dev/null 2>&1 && echo "    Padel365 de l'Atelier 04 (Compose) arrêtée : le port 8080 est libre."
   fi
-}
-
-# Atelier 02-2 : la ligne « notify » du playbook est donnée par l'énoncé (déjà remplie) ;
-# si la branche de départ de GitLab contient encore « notify: ??? », on la remplit.
-_atelier_notify() {
-  [ -f ~/padel365/ansible/socle.yml ] && grep -q "notify: ???" ~/padel365/ansible/socle.yml \
-    && sed -i 's/notify: ???/notify: Redémarrer SSH/' ~/padel365/ansible/socle.yml \
-    && echo "    socle.yml : ligne notify remplie (Redémarrer SSH)."
 }
 
 # Atelier 07 : « mesure » appelle le classement par le nom de domaine (Gateway, port 30080)
