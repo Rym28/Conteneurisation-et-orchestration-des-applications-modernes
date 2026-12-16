@@ -39,7 +39,9 @@ Navigateur ──► :30080 (NodePort) ──► Traefik ──► Gateway « pa
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
 * Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
-* Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
+* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller).
+* Chaque fichier à compléter a sa **réponse** dans un encadré replié : ouvrez-le si vous bloquez plus de 2 minutes.
+* Pour repartir de zéro à tout moment, ouvrez l'encadré « Repartez de zéro » de l'étape 0.
 
 </div>
 
@@ -179,14 +181,25 @@ cat ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
 # Définitions (CRD) standard de la Gateway API
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
 # Traefik, installé avec Helm depuis son registre, avec le fichier de réglages
-helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik --version 39.0.9 -n traefik --create-namespace -f ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml --wait
+# (une seule commande sur 3 lignes, une minute environ)
+helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik --version 39.0.9 \
+  -n traefik --create-namespace --wait \
+  -f ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
 # La GatewayClass doit être acceptée (ACCEPTED True)
 kubectl get gatewayclass
 ```
 
 ### Étape 2 : Écrire la Gateway et la route (rôle applicatif)
 
-**À faire :** copiez le squelette fourni, puis remplacez les `???` : la GatewayClass créée à l'étape 1 (`kubectl get gatewayclass` affiche son nom), le port d'écoute interne de Traefik (`8000`, et non `30080`, qui est le port ouvert sur les nœuds), votre nom de domaine (`echo $HOTE`, deux fois), et les Services et ports visés par chaque chemin (`kubectl get svc`).
+**À faire :** copiez le squelette fourni, puis remplacez les `???` à l'aide du tableau.
+
+| `???` | Valeur | Où la trouver |
+|---|---|---|
+| `gatewayClassName` | `traefik` | `kubectl get gatewayclass` |
+| `port` | `8000` | port d'écoute **interne** de Traefik (`30080` est le port ouvert sur les nœuds) |
+| `hostname` et `hostnames` | votre nom de domaine | `echo $HOTE` (deux fois) |
+| chemin `/api` | `padel365-api`, port `80` | `kubectl get svc` |
+| chemin `/` | `padel365-web`, port `80` | `kubectl get svc` |
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
@@ -198,6 +211,39 @@ cp ~/labs/07-Exposer-Configurer-Isoler/fichiers/gateway.yaml .
 # Complète les ???
 micro gateway.yaml
 ```
+
+<details class="success" markdown>
+<summary><strong>Réponse : gateway.yaml complété</strong> (votre nom de domaine à la place de padel365.1-2-3-4.sslip.io)</summary>
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: padel365
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000
+      hostname: padel365.1-2-3-4.sslip.io
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: padel365
+spec:
+  parentRefs:
+    - name: padel365
+  hostnames: [padel365.1-2-3-4.sslip.io]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: /api } }]
+      backendRefs: [{ name: padel365-api, port: 80 }]
+    - matches: [{ path: { type: PathPrefix, value: / } }]
+      backendRefs: [{ name: padel365-web, port: 80 }]
+```
+
+</details>
 
 **À faire :** appliquez le fichier, vérifiez l'état de la Gateway et de la route, puis ouvrez `http://<HOTE>:30080` dans votre navigateur.
 
@@ -212,6 +258,8 @@ kubectl get gateway,httproute
 kubectl describe httproute padel365
 # Test par le nom de domaine
 curl -s http://$HOTE:30080/api/version
+# L'adresse à ouvrir dans votre navigateur
+echo http://$HOTE:30080
 ```
 
 ![Padel365 publiée par la Gateway API sous son nom de domaine padel365.<IP>.sslip.io, port 30080 de Traefik](img/atelier07-navigateur-gateway.png)
@@ -262,13 +310,15 @@ curl -s http://$HOTE:30080/api/version
 
 L'API prévoit ce réglage : `PADEL365_DEMO_LATENCECLASSEMENTMS`, une attente en millisecondes ajoutée au calcul du classement. Vous allez le lui donner par un **ConfigMap**.
 
+La commande `mesure` (préparée par `atelier 07`) appelle le classement par le nom de domaine et affiche son temps de réponse en secondes.
+
 **À faire :** mesurez le temps de réponse du classement, créez le ConfigMap `padel365-api-config` avec une latence de `2000`, injectez-le dans l'API, puis mesurez de nouveau.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Temps de réponse actuel du classement : ligne real (-o /dev/null jette la réponse)
-time curl -s -o /dev/null http://$HOTE:30080/api/classement
+# Temps de réponse actuel du classement
+mesure
 # ConfigMap : une clé, une valeur
 kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=2000
 # Ajoute toutes les clés du ConfigMap aux variables d'environnement du conteneur de l'API
@@ -284,23 +334,34 @@ sleep 15
 
 ```bash
 # Une mesure : relancez-la trois fois (↑ puis Entrée), retenez la dernière
-time curl -s -o /dev/null http://$HOTE:30080/api/classement
+mesure
 ```
 
 ### Étape 2 : Modifier le ConfigMap
 
-**À faire :** passez la latence à `500` dans le ConfigMap, puis mesurez tout de suite, **sans redémarrer** (flèche `↑` pour rappeler la mesure). Redémarrez ensuite l'API, attendez la fin du redémarrage, et mesurez encore.
+**À faire :** passez la latence à `500` dans le ConfigMap, puis mesurez tout de suite, **sans redémarrer**.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
 # Ouvre le ConfigMap dans micro : remplacez 2000 par 500, puis Ctrl+S et Ctrl+Q
 kubectl edit configmap padel365-api-config
-# Redémarre progressivement les pods de l'API (après la mesure sans redémarrage)
+# Mesure sans redémarrer (trois fois, ↑ puis Entrée)
+mesure
+```
+
+**À faire :** redémarrez l'API, attendez la fin du redémarrage, et mesurez encore.
+
+**Terminal `bootstrap`, dossier `~/atelier07`**
+
+```bash
+# Redémarre progressivement les pods de l'API
 kubectl rollout restart deploy/padel365-api
-# Attend la fin du redémarrage, puis 15 secondes pour la passerelle ; mesurez ensuite avec ↑
+# Attend la fin du redémarrage, puis 15 secondes pour la passerelle
 kubectl rollout status deploy/padel365-api
 sleep 15
+# Mesure après redémarrage (trois fois, ↑ puis Entrée)
+mesure
 ```
 
 <details class="tip" markdown>
@@ -318,7 +379,17 @@ sleep 15
 
 </div>
 
-**À faire :** remettez la latence à `0` (`kubectl edit configmap …`, puis redémarrage).
+**À faire :** remettez la latence à `0`, puis redémarrez l'API.
+
+**Terminal `bootstrap`, dossier `~/atelier07`**
+
+```bash
+# Ouvre le ConfigMap dans micro : remplacez 500 par 0, puis Ctrl+S et Ctrl+Q
+kubectl edit configmap padel365-api-config
+# Redémarre l'API et attend la fin du redémarrage
+kubectl rollout restart deploy/padel365-api
+kubectl rollout status deploy/padel365-api
+```
 
 ### Étape 3 : Ce que vaut un Secret
 
@@ -379,22 +450,44 @@ micro netpol-db.yaml
 kubectl apply -f netpol-db.yaml
 ```
 
-<details class="tip" markdown>
-<summary><strong>Indice : où trouver les valeurs</strong></summary>
+| `???` | Valeur | Où la trouver |
+|---|---|---|
+| pods protégés | `padel365-db` | `kubectl get pods --show-labels` (colonne `LABELS`, `app=…`) |
+| pods autorisés | `padel365-api` | même commande |
+| port | `5432` | `kubectl get svc padel365-db` (colonne `PORT(S)`) |
 
-* Les étiquettes des pods : `kubectl get pods --show-labels` (colonne `LABELS`, `app=…`).
-* Le port de la base : `kubectl get svc padel365-db` (colonne `PORT(S)`).
+<details class="success" markdown>
+<summary><strong>Réponse : netpol-db.yaml complété</strong></summary>
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-acces-api-seulement
+spec:
+  podSelector:
+    matchLabels: { app: padel365-db }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: padel365-api }
+      ports:
+        - { protocol: TCP, port: 5432 }
+```
 
 </details>
 
-**À faire :** relancez l'intrus, puis vérifiez que l'API lit toujours la base (classement par le nom de domaine).
+**À faire :** relancez l'intrus, puis vérifiez que l'API lit toujours la base.
 
-<details class="tip" markdown>
-<summary><strong>Indice : les deux tests</strong></summary>
+**Terminal `bootstrap`, dossier `~/atelier07`**
 
-La commande `kubectl run intrus …` de l'étape 1 (réponse attendue : `no response`), puis `curl -s http://$HOTE:30080/api/classement`.
-
-</details>
+```bash
+# L'intrus ne doit plus joindre la base : réponse attendue « no response »
+kubectl run intrus --rm -it --restart=Never --image=postgres:17-alpine -- pg_isready -h padel365-db -t 3
+# L'API lit toujours la base : le classement s'affiche
+curl -s http://$HOTE:30080/api/classement
+```
 
 ### Étape 3 : Usurper l'étiquette
 

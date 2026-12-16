@@ -77,6 +77,12 @@ sonde() {
     sh -c 'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'
 }
 
+# Atelier 07 : « mesure » appelle le classement par le nom de domaine (Gateway, port 30080)
+# et affiche son temps de réponse en secondes.
+mesure() {
+  curl -s -o /dev/null -w "classement : %{time_total} s (code %{http_code})\n" "http://$HOTE:30080/api/classement"
+}
+
 # Atelier 04 : repartir de zéro et ouvrir Padel365 au navigateur
 _atelier_04() {
   git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)."

@@ -39,7 +39,9 @@ charts/padel365/                     helm install / upgrade
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
 * Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
-* `helm <commande> --help` donne toujours des exemples.
+* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller).
+* Chaque fichier à compléter a sa **réponse** dans un encadré replié : ouvrez-le si vous bloquez plus de 2 minutes.
+* Pour repartir de zéro à tout moment, relancez `atelier 08` : il libère le cluster.
 
 </div>
 
@@ -106,7 +108,10 @@ cat charts/padel365/templates/services.yaml
 
 ```bash
 # Rendu local avec deux valeurs changées en ligne de commande ; --show-only : seulement le gabarit des Services
-helm template essai charts/padel365 --set web.service.type=NodePort --set web.service.nodePort=30365 --show-only templates/services.yaml
+# (une seule commande sur 3 lignes)
+helm template essai charts/padel365 --show-only templates/services.yaml \
+  --set web.service.type=NodePort \
+  --set web.service.nodePort=30365
 # Vérifie la syntaxe du chart et les bonnes pratiques
 helm lint charts/padel365
 ```
@@ -133,7 +138,14 @@ helm lint charts/padel365
 
 ### Étape 1 : Votre fichier de valeurs
 
-**À faire :** copiez le squelette `valeurs-formation.yaml` dans votre dossier personnel et remplacez les `???` : le nom du secret d'accès au registre (`gitlab-registry`), l'adresse du registre (`echo $REGISTRE`) et les dépôts d'images (`api`, `web`), un Service web de type NodePort sur le port `30365`.
+**À faire :** copiez le squelette `valeurs-formation.yaml` dans votre dossier personnel et remplacez les `???` à l'aide du tableau.
+
+| `???` | Valeur |
+|---|---|
+| secret d'accès au registre | `gitlab-registry` |
+| registre (deux fois) | l'adresse affichée par `echo $REGISTRE` |
+| image de l'API / du frontend | `api` / `web` |
+| type et port du Service web | `NodePort`, `30365` |
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
@@ -148,6 +160,20 @@ micro ~/valeurs-formation.yaml
 helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep image:
 ```
 
+<details class="success" markdown>
+<summary><strong>Réponse : valeurs-formation.yaml complété</strong> (remplacez <code>&lt;REGISTRE&gt;</code> par la sortie de <code>echo $REGISTRE</code>)</summary>
+
+```yaml
+imagePullSecrets: [{ name: gitlab-registry }]
+api:
+  image: { repo: <REGISTRE>/padel365/padel365/api }
+web:
+  image: { repo: <REGISTRE>/padel365/padel365/web }
+  service: { type: NodePort, nodePort: 30365 }
+```
+
+</details>
+
 ### Étape 2 : Installer
 
 **À faire :** créez le namespace `padel365-dev` et son secret de registre, puis installez la release `padel365`.
@@ -155,11 +181,16 @@ helm template essai charts/padel365 -f ~/valeurs-formation.yaml | grep image:
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Namespace et accès au registre privé
+# Crée le namespace de dev
 kubectl create namespace padel365-dev
-read -rsp "Jeton GitLab : " JETON
-kubectl create secret docker-registry gitlab-registry -n padel365-dev --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
-# Installe la release « padel365 » et attend que tout soit prêt
+# Votre identifiant GitLab, puis votre jeton (rien ne s'affiche pendant la saisie du jeton)
+read -rp "Identifiant GitLab : " IDENT
+read -rsp "Jeton GitLab : " JETON; echo
+# Secret d'accès au registre privé (une seule commande sur 3 lignes)
+kubectl create secret docker-registry gitlab-registry -n padel365-dev \
+  --docker-server=$REGISTRE \
+  --docker-username="$IDENT" --docker-password="$JETON"
+# Installe la release « padel365 » et attend que tout soit prêt (2 à 3 minutes)
 helm install padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --wait --timeout 5m
 # Releases du namespace, puis objets créés
 helm list -n padel365-dev
@@ -212,8 +243,10 @@ echo http://$HOTE:30365
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Mise à jour : mêmes valeurs, plus deux surcharges
-helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --set api.image.tag=1.4.1 --set api.replicas=2 --wait
+# Mise à jour : mêmes valeurs, plus deux surcharges (une seule commande sur 3 lignes)
+helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --wait \
+  --set api.image.tag=1.4.1 \
+  --set api.replicas=2
 # Historique des révisions
 helm history padel365 -n padel365-dev
 # Valeurs fournies à la révision en cours
@@ -222,12 +255,18 @@ helm get values padel365 -n padel365-dev
 kubectl get deploy padel365-api -n padel365-dev -o wide
 ```
 
-<details class="tip" markdown>
-<summary><strong>Indice : revenir à la révision 1</strong></summary>
+**À faire :** revenez à la révision 1, puis regardez l'historique et l'API.
 
-`helm rollback --help`. Vérifiez ensuite l'historique (une révision **3** apparaît) et l'image de l'API.
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-</details>
+```bash
+# Réinstalle la révision 1 de la release
+helm rollback padel365 1 -n padel365-dev --wait
+# Une révision 3 apparaît : le retour arrière
+helm history padel365 -n padel365-dev
+# Image et nombre de répliques de l'API après le retour arrière
+kubectl get deploy padel365-api -n padel365-dev -o wide
+```
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -256,12 +295,20 @@ kubectl get deploy padel365-api -n padel365-dev -o wide
 ```bash
 # Ce que la production change
 cat charts/padel365/values-prod.yaml
-# Namespace et accès au registre
+# Crée le namespace de prod
 kubectl create namespace padel365-prod
-kubectl create secret docker-registry gitlab-registry -n padel365-prod --docker-server=$REGISTRE --docker-username=<prenom> --docker-password="$JETON"
+# Nouveau terminal depuis l'exercice 2 ? Ressaisissez d'abord IDENT et JETON (les deux commandes read de l'exercice 2)
+kubectl create secret docker-registry gitlab-registry -n padel365-prod \
+  --docker-server=$REGISTRE \
+  --docker-username="$IDENT" --docker-password="$JETON"
 # Vos valeurs, puis celles de prod, puis l'adaptation au cluster de formation (le dernier -f l'emporte) ;
 # le mot de passe de la base est tiré au hasard par openssl, il n'est écrit dans aucun fichier
-helm install padel365 charts/padel365 -n padel365-prod -f ~/valeurs-formation.yaml -f charts/padel365/values-prod.yaml -f ~/labs/08-Helm-Packager/fichiers/prod-formation.yaml --set db.password=$(openssl rand -base64 18) --wait --timeout 6m
+# (une seule commande sur 5 lignes, 3 minutes environ)
+helm install padel365 charts/padel365 -n padel365-prod --wait --timeout 6m \
+  -f ~/valeurs-formation.yaml \
+  -f charts/padel365/values-prod.yaml \
+  -f ~/labs/08-Helm-Packager/fichiers/prod-formation.yaml \
+  --set db.password=$(openssl rand -base64 18)
 # Les Deployments de prod : comparez les répliques avec dev (exercice 2)
 kubectl get deploy -n padel365-prod
 ```
@@ -319,10 +366,15 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 | `name` | le nom que `kubectl logs … -c` attend, dans la dernière commande |
 | l'hôte joint par `curl` | les conteneurs d'un même pod partagent la même adresse réseau : quel nom désigne « cette machine-ci » ? |
 
-<details class="tip" markdown>
-<summary><strong>Réponse : l'hôte</strong></summary>
+<details class="success" markdown>
+<summary><strong>Réponse : les deux ???</strong></summary>
 
-`localhost` : la sonde et nginx sont dans le même pod, donc sur la même adresse.
+* `name: sonde`
+* l'hôte : `localhost` (la sonde et nginx sont dans le même pod, donc sur la même adresse) ; la ligne devient :
+
+```text
+            - while true; do curl -s -o /dev/null -w "healthz %{http_code}\n" localhost:8080/healthz; sleep 5; done
+```
 
 </details>
 
@@ -339,8 +391,9 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=5
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Mise à jour de la release : seul le tag du frontend change
-helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --set web.image.tag=1.4.1 --wait
+# Mise à jour de la release : seul le tag du frontend change (une seule commande sur 2 lignes)
+helm upgrade padel365 charts/padel365 -n padel365-dev -f ~/valeurs-formation.yaml --wait \
+  --set web.image.tag=1.4.1
 # Le pod web, vu par le cluster : READY 2/2 = deux conteneurs, dont la sonde
 kubectl get pods -n padel365-dev
 # Ce que Helm a déployé : aucune ligne = Helm ne connaît pas la sonde
