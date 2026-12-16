@@ -103,12 +103,18 @@ atelier 06-2
 **Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
-# Pod jetable qui interroge le Service de l'API en boucle (Ctrl+C pour l'arrêter et le supprimer)
-kubectl run sonde --rm -it --restart=Never --image=curlimages/curl:8.11.1 -- \
-  sh -c 'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'
+# Lance la sonde (laissez-la tourner ; Ctrl+C pour l'arrêter)
+sonde
 ```
 
-Une suite de `200` s'affiche : l'API répond.
+Une suite de `200` s'affiche, deux par seconde : `200` veut dire « l'API a répondu ». Un autre nombre (`502`, `000`…) serait une coupure.
+
+<details class="info" markdown>
+<summary><strong>Que fait la commande <code>sonde</code> ?</strong></summary>
+
+Elle lance dans le cluster un petit pod jetable (image `curlimages/curl`), qui appelle `http://padel365-api/api/version`, c'est-à-dire l'API **par son Service**, deux fois par seconde, et affiche le code de chaque réponse. `Ctrl+C` arrête la boucle et supprime le pod.
+
+</details>
 
 ### Étape 2 : Livrer la version 1.4.1
 
@@ -183,32 +189,52 @@ kubectl get pods -l app=padel365-api
 
 ### Étape 1 : Une panne isolée
 
-**À faire :** dans le second terminal, ouvrez un tunnel vers le frontend. Dans le premier, arrêtez **toute** l'API (0 réplique), puis interrogez le frontend et l'API à travers lui.
-
-Le tunnel ouvre le port `8080` **sur `bootstrap`**, pas sur votre poste : `http://localhost:8080` ne s'ouvre pas dans votre navigateur. Vérifiez avec `curl` et les codes HTTP.
+**À faire :** dans le second terminal, ouvrez un tunnel vers le frontend, puis ouvrez Padel365 dans votre navigateur.
 
 **Terminal `bootstrap` (second terminal), dossier `~`**
 
 ```bash
-# Tunnel vers le frontend (laisser ouvert)
-kubectl port-forward -n padel365 svc/padel365-web 8080:80
+# Tunnel : le port 8080 de bootstrap mène au frontend du cluster (laissez-le ouvert)
+# --address 0.0.0.0 : accepte les connexions venues de votre navigateur
+kubectl port-forward --address 0.0.0.0 -n padel365 svc/padel365-web 8080:80
 ```
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Adresse publique de bootstrap
+curl -s https://checkip.amazonaws.com
+```
+
+Dans votre navigateur, ouvrez `http://<cette adresse>:8080` : le classement s'affiche. Le port 8080 de `bootstrap` est déjà ouvert, vous n'avez rien à faire sur AWS.
+
+**À faire :** arrêtez **toute** l'API (0 réplique), puis rechargez la page.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Arrête toutes les répliques de l'API
 kubectl scale deploy/padel365-api --replicas=0
-# Attend 10 secondes
-sleep 10
-# Le frontend répond-il encore ? Et l'API, à travers lui ?
-curl -s -o /dev/null -w "frontend : %{http_code}\n" localhost:8080/
-curl -s -o /dev/null -w "API      : %{http_code}\n" localhost:8080/api/version
 ```
 
-Résultat attendu : `frontend : 200` et `API      : 502`. Dans un navigateur, la page ressemblerait à ceci (pour l'ouvrir vraiment, voir le NodePort de l'Atelier 07) :
+Attendez une dizaine de secondes, puis rechargez la page (`F5`) : le frontend s'affiche toujours, mais sans données, avec « Erreur 502 » et « API injoignable ».
 
-![Ce que montrerait un navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
+![Le navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »](img/atelier06-panne-api.png)
+
+<details class="tip" markdown>
+<summary><strong>La page ne s'ouvre pas dans votre navigateur ?</strong></summary>
+
+Le réseau de votre entreprise bloque peut-être le port 8080. Faites la même vérification depuis `bootstrap` :
+
+```bash
+# -I : n'affiche que l'en-tête de la réponse ; la première ligne donne le code
+curl -I localhost:8080/
+curl -I localhost:8080/api/version
+```
+
+Le frontend répond `HTTP/1.1 200 OK`, l'API à travers lui `HTTP/1.1 502 Bad Gateway`.
+
+</details>
 
 ### Étape 2 : Chaque composant à son rythme
 

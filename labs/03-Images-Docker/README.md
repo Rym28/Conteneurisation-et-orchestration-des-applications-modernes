@@ -281,8 +281,9 @@ EXPOSE 8080
 ```bash
 # Liste les images du dépôt padel365/api, avec leur taille
 docker images padel365/api
-# L'utilisateur prévu par chaque image (ligne "User" ; vide = root, l'administrateur)
+# L'utilisateur prévu par l'image simple : aucune ligne affichée = aucun utilisateur prévu = root, l'administrateur
 docker inspect padel365/api:simple | grep User
+# L'utilisateur prévu par l'image dev
 docker inspect padel365/api:dev | grep User
 # Les couches de l'image dev, avec la taille de chacune
 docker history padel365/api:dev
@@ -296,9 +297,10 @@ REPOSITORY     TAG      SIZE
 padel365/api   dev      ≈ 400MB
 padel365/api   simple   ≈ 1.1GB
 
-            "User": "",
             "User": "10001",
 ```
+
+La commande sur `simple` n'affiche rien : l'image ne prévoit aucun utilisateur, le programme tourne en root. Celle sur `dev` affiche `10001`.
 
 `docker history` ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur `app` et `app.jar`.
 

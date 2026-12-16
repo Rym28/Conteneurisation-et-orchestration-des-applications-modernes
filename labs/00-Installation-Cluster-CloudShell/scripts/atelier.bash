@@ -70,6 +70,13 @@ atelier() {
   echo "==> Prêt pour l'Atelier $n (dossier : $(pwd))"
 }
 
+# Atelier 06-2 : « sonde » appelle l'API par son Service deux fois par seconde et affiche
+# le code HTTP de chaque réponse (200 = OK). Ctrl+C l'arrête et supprime son pod.
+sonde() {
+  kubectl run sonde --rm -it --restart=Never --image=curlimages/curl:8.11.1 -- \
+    sh -c 'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'
+}
+
 # Atelier 04 : repartir de zéro et ouvrir Padel365 au navigateur
 _atelier_04() {
   git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)."
