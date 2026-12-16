@@ -1730,6 +1730,7 @@
 <li>Les encadrés <strong>« Résultat attendu »</strong> montrent ce que votre terminal doit afficher : ouvrez-les <strong>après</strong> avoir lancé les commandes et répondu aux questions, pour vérifier.</li>
 <li><strong>C'est vous qui écrivez.</strong> Un tableau vous dit ce qu'il faut obtenir ; les encadrés <strong>« Indice »</strong> vous aident par paliers. Toutes les commandes sont données, dans le texte ou dans un encadré replié.</li>
 <li>Remplacez partout <code>&lt;prenom&gt;</code> par votre prénom en minuscules, sans accent (exemple : <code>lea</code>).</li>
+<li>Pour recommencer l'atelier à tout moment : <code>atelier 01</code>, puis reprenez à l'étape 2. Votre ancien dossier est mis de côté, rien n'est perdu.</li>
 <li>Les captures suivent <strong>Léa</strong>, qui travaille à deux avec <strong>Hugo</strong> (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (<code>http://gitlab.local</code>). Vos numéros de commit et l'adresse de votre serveur seront différents.</li>
 <li>Dans les captures de GitLab, la Merge Request vise encore <code>pratique-2.1-depart</code> : chez vous, elle vise <strong>votre</strong> branche <code>integration-&lt;prenom&gt;</code>.</li>
 </ul>
@@ -1785,6 +1786,10 @@
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Entre dans le dépôt cloné</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>padel365
 </span></code></pre></div>
+<details class="tip">
+<summary><strong>Le clone échoue : <code>destination path 'padel365' already exists</code></strong></summary>
+<p>Le dossier existe déjà (essai précédent ou autre atelier). Lancez <code>atelier 01</code> : il le met de côté, sans rien supprimer. Puis relancez le bloc de clone.</p>
+</details>
 <details class="warning">
 <summary><strong>Le clone échoue : <code>certificate subject name (...) does not match target host name</code></strong></summary>
 <p><code>$GITLAB_URL</code> contient une ancienne adresse de l'usine : votre <code>bootstrap</code> n'a pas récupéré la dernière version de <code>usine.env</code>. Mettez à jour le dépôt de la formation, rechargez les adresses, vérifiez, puis relancez le bloc de clone.</p>
@@ -1885,7 +1890,10 @@
 </span></code></pre></div>
 <details class="tip">
 <summary><strong>Indice : le push est refusé (« rejected »)</strong></summary>
-<p>Une branche <code>integration-&lt;prenom&gt;</code> existe déjà sur GitLab, laissée par un essai précédent. Prévenez le formateur : il la supprime, puis relancez le <code>git push</code>.</p>
+<p>Une branche <code>integration-&lt;prenom&gt;</code> existe déjà sur GitLab, laissée par un essai précédent. Repartez de zéro (votre prénom vous est demandé), puis reprenez à l'étape 2 :</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Met l'ancien dossier de côté et supprime vos branches de l'essai précédent sur GitLab</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>atelier<span class="w"> </span><span class="m">01</span>
+</span></code></pre></div>
 </details>
 <hr />
 <h2 id="exercice-2-creer-une-branche-de-fonctionnalite-et-committer">Exercice 2 : Créer une branche de fonctionnalité et committer<a class="headerlink" href="#exercice-2-creer-une-branche-de-fonctionnalite-et-committer" title="Permanent link">&para;</a></h2>
@@ -1899,10 +1907,10 @@
 <h3 id="etape-1-creer-la-branche-de-fonctionnalite">Étape 1 : Créer la branche de fonctionnalité<a class="headerlink" href="#etape-1-creer-la-branche-de-fonctionnalite" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez votre branche de fonctionnalité et vérifiez que vous êtes dessus. Vous êtes sur <code>integration-&lt;prenom&gt;</code> : la nouvelle branche part de là.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Crée la branche feature/version-&lt;prenom&gt; à partir de integration-&lt;prenom&gt;, et s'y place</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/version-&lt;prenom&gt;
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Liste les branches locales : l'astérisque marque la branche courante</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>git<span class="w"> </span>branch
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Crée la branche feature/version-&lt;prenom&gt; à partir de integration-&lt;prenom&gt;, et s'y place</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/version-&lt;prenom&gt;
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Liste les branches locales : l'astérisque marque la branche courante</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>git<span class="w"> </span>branch
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1915,23 +1923,23 @@
 <h3 id="etape-2-ecrire-le-point-dentree">Étape 2 : Écrire le point d'entrée<a class="headerlink" href="#etape-2-ecrire-le-point-dentree" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> ouvrez <code>VersionController.java</code> et remplacez la ligne du commentaire <code>TODO</code> par le bloc ci-dessous.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Ouvre le contrôleur dans micro</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Ouvre le contrôleur dans micro</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
 </span></code></pre></div>
 <p>Code à écrire à la place du <code>TODO</code> :</p>
-<div class="language-java highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="p">}</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="p">}</span>
 </span></code></pre></div>
 <p>Enregistrez avec <code>Ctrl+S</code>, et quittez avec <code>Ctrl+Q</code>.</p>
 <h3 id="etape-3-inspecter-la-modification-avant-de-la-committer">Étape 3 : Inspecter la modification avant de la committer<a class="headerlink" href="#etape-3-inspecter-la-modification-avant-de-la-committer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> avant de committer, listez les fichiers modifiés, puis affichez les lignes exactes.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># L'état de la copie de travail : les fichiers modifiés</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>git<span class="w"> </span>status
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Les lignes exactes ajoutées (+) et retirées (-) ; q pour quitter</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>git<span class="w"> </span>diff
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># L'état de la copie de travail : les fichiers modifiés</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>status
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Les lignes exactes ajoutées (+) et retirées (-) ; q pour quitter</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>git<span class="w"> </span>diff
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1952,14 +1960,14 @@
 <h3 id="etape-4-preparer-et-creer-le-commit">Étape 4 : Préparer et créer le commit<a class="headerlink" href="#etape-4-preparer-et-creer-le-commit" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> préparez le fichier modifié, créez le commit avec un message conforme à la convention, puis vérifiez l'historique.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Place le fichier dans la zone de préparation (staging area)</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Vérifie que le fichier est bien « to be committed »</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>git<span class="w"> </span>status
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Crée le commit avec son message</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat(api): ajouter GET /api/version"</span>
-</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Affiche les 3 derniers commits : le vôtre est en tête</span>
-</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Place le fichier dans la zone de préparation (staging area)</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Vérifie que le fichier est bien « to be committed »</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>git<span class="w"> </span>status
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Crée le commit avec son message</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat(api): ajouter GET /api/version"</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Affiche les 3 derniers commits : le vôtre est en tête</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1972,8 +1980,8 @@
 <h3 id="etape-5-pousser-la-branche-sur-gitlab">Étape 5 : Pousser la branche sur GitLab<a class="headerlink" href="#etape-5-pousser-la-branche-sur-gitlab" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> envoyez votre branche sur GitLab.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Envoie la branche sur le serveur et la relie à origin/feature/version-&lt;prenom&gt;</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/version-&lt;prenom&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Envoie la branche sur le serveur et la relie à origin/feature/version-&lt;prenom&gt;</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/version-&lt;prenom&gt;
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -2095,17 +2103,17 @@
 <li>Juste <strong>au-dessus</strong> de la ligne <code>@GetMapping("/api/version")</code>, ajoutez une ligne de Javadoc. Enregistrez et quittez.</li>
 </ol>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Affiche la branche courante</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>git<span class="w"> </span>branch<span class="w"> </span>--show-current
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Ouvre le contrôleur dans micro (Ctrl+S pour enregistrer, Ctrl+Q pour quitter)</span>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Affiche la branche courante</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>git<span class="w"> </span>branch<span class="w"> </span>--show-current
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Ouvre le contrôleur dans micro (Ctrl+S pour enregistrer, Ctrl+Q pour quitter)</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
 </span></code></pre></div>
 <p>Le fichier doit ressembler à ceci : seule la première ligne est nouvelle.</p>
-<div class="language-java highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="w">    </span><span class="cm">/** Version et commit en cours d'exécution : témoin de chaque déploiement. */</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
-</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span><span class="p">}</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="w">    </span><span class="cm">/** Version et commit en cours d'exécution : témoin de chaque déploiement. */</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/api/version"</span><span class="p">)</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Version</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">    </span><span class="p">}</span>
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -2115,12 +2123,12 @@
 <p><strong>À faire :</strong> committez cette correction avec un message de type <code>docs</code>, puis poussez-la. Vous avez déjà utilisé les trois commandes.</p>
 <details class="tip">
 <summary><strong>Indice : les trois commandes</strong></summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Choisit le fichier modifié</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Enregistre le commit (type docs)</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs(api): documenter GET /api/version"</span>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Envoie : la branche est déjà suivie, inutile de la nommer</span>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>git<span class="w"> </span>push
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Choisit le fichier modifié</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>git<span class="w"> </span>add<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Enregistre le commit (type docs)</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs(api): documenter GET /api/version"</span>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># Envoie : la branche est déjà suivie, inutile de la nommer</span>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>git<span class="w"> </span>push
 </span></code></pre></div>
 </details>
 <details class="example">
@@ -2164,12 +2172,12 @@
 <h3 id="etape-5-recuperer-la-fusion-auteur">Étape 5 : Récupérer la fusion (auteur)<a class="headerlink" href="#etape-5-recuperer-la-fusion-auteur" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> quand votre relecteur a fusionné <strong>votre</strong> MR, mettez à jour votre branche d'intégration et regardez son historique.</p>
 <p><strong>Terminal <code>bootstrap</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Revient sur votre branche d'intégration</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>git<span class="w"> </span>switch<span class="w"> </span>integration-&lt;prenom&gt;
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Récupère et applique ce que GitLab a ajouté (la fusion de votre MR)</span>
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>git<span class="w"> </span>pull
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># Les trois derniers commits, le plus récent en haut</span>
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Revient sur votre branche d'intégration</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>git<span class="w"> </span>switch<span class="w"> </span>integration-&lt;prenom&gt;
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Récupère et applique ce que GitLab a ajouté (la fusion de votre MR)</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>git<span class="w"> </span>pull
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Les trois derniers commits, le plus récent en haut</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-3
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>

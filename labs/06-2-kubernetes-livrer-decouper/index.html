@@ -1514,17 +1514,16 @@
 <ol>
 <li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
 <li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver), et place le dépôt sur <code>main</code>, à jour.</li>
-<li>Si Padel365 tourne déjà dans le namespace <code>padel365</code> (fin de la partie 1), elle la garde telle quelle. Sinon, elle la déploie en version <code>1.4.0</code> : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.</li>
+<li>Si Padel365 tourne déjà dans le namespace <code>padel365</code> (fin de la partie 1, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en <code>1.4.0</code> à 2 répliques, frontend à 1, plus de sonde. Sinon, elle la déploie en version <code>1.4.0</code> : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.</li>
+<li>Elle arrête aussi un ancien tunnel <code>kubectl port-forward</code> et Padel365 lancée par Compose (Atelier 04), pour libérer le port 8080 du navigateur.</li>
 </ol>
 <p>Elle vous laisse dans <code>~/padel365</code>, avec <code>padel365</code> comme namespace par défaut de <code>kubectl</code>.</p>
 </details>
 <details class="warning">
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Supprime le namespace de l'atelier et tout ce qu'il contient</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Redéploie Padel365 en 1.4.0</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>atelier<span class="w"> </span><span class="m">06</span>-2
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Remet Padel365 dans l'état de départ de l'atelier (API 1.4.0, 2 répliques)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>atelier<span class="w"> </span><span class="m">06</span>-2
 </span></code></pre></div>
 </details>
 <hr />

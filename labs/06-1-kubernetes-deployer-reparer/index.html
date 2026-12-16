@@ -1564,17 +1564,17 @@
 <li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
 <li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver).</li>
 <li>Elle place le dépôt sur la branche de départ <code>main</code>, à jour.</li>
-<li>Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces <code>padel365</code>, <code>padel365-dev</code>, <code>padel365-prod</code>) : vous partez d'un cluster libre.</li>
+<li>Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces <code>padel365</code>, <code>padel365-dev</code>, <code>padel365-prod</code>) : vous partez d'un cluster libre. Elle arrête aussi un ancien tunnel <code>kubectl port-forward</code> et Padel365 lancée par Compose (Atelier 04), pour libérer le port 8080 du navigateur.</li>
 </ol>
 <p>Elle vous laisse dans <code>~/padel365</code>. Pour repartir de zéro, relancez-la.</p>
 </details>
 <details class="warning">
 <summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Supprime le namespace de l'atelier et tout ce qu'il contient</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>padel365<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Vide le cluster et remet le dépôt dans l'état de départ (une minute au plus)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>atelier<span class="w"> </span><span class="m">06</span>-1
 </span></code></pre></div>
-<p>Puis reprenez l'exercice 2.</p>
+<p>Puis reprenez l'exercice 1.</p>
 </details>
 <hr />
 <h2 id="exercice-1-visiter-le-cluster">Exercice 1 : Visiter le cluster<a class="headerlink" href="#exercice-1-visiter-le-cluster" title="Permanent link">&para;</a></h2>
