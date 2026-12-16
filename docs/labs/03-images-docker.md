@@ -97,8 +97,8 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 docker version
 # Lance un conteneur Nginx qui attend
 docker run -d --name capot nginx:1.27-alpine
-# La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)
-ps -ef --forest | grep -A2 containerd-shim
+# L'arbre des processus, réduit à la ligne du conteneur : parent ─ enfant
+pstree | grep nginx
 # Nettoie
 docker rm -f capot
 ```
@@ -107,7 +107,7 @@ docker rm -f capot
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Dans `docker version`, quels composants le bloc `Server` cite-t-il, en plus du moteur Docker ?
-2. Quel est le processus **parent** de `nginx: master process` ? Quel composant de l'architecture de Docker est-ce ?
+2. Sur la ligne affichée, quel processus est le **parent** de `nginx` ? Quel composant de l'architecture de Docker est-ce ?
 3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
 
 </div>
@@ -115,7 +115,7 @@ docker rm -f capot
 <details class="tip" markdown>
 <summary><strong>Indice : lire l'arborescence</strong></summary>
 
-`ps -ef --forest` dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : dans la sortie déjà affichée, repérez la ligne `nginx: master process` ; son parent est la ligne juste au-dessus.
+`pstree` dessine les processus en arbre et se lit de gauche à droite : `A─┬─B` veut dire que A est le parent de B. Le nom à gauche de `nginx` est donc son parent (les `2*[nginx]` à droite sont ses processus enfants).
 
 </details>
 
