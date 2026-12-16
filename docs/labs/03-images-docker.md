@@ -370,15 +370,28 @@ time docker build -t padel365/api:dev api
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1
-docker image inspect nginx:1.27-alpine --format '{{index .RepoDigests 0}}'
+# Redemande l'image nginx de l'exercice 1 : déjà là, rien n'est téléchargé,
+# mais Docker affiche son empreinte (ligne Digest) et son nom complet (dernière ligne)
+docker pull nginx:1.27-alpine
 ```
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+```text
+1.27-alpine: Pulling from library/nginx
+Digest: sha256:…
+Status: Image is up to date for nginx:1.27-alpine
+docker.io/library/nginx:1.27-alpine
+```
+
+</details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Dans `docker.io/library/nginx@sha256:…`, quels sont le registre, l'espace de noms et le dépôt ? Pourquoi n'avez-vous rien écrit de tout cela ?
-2. Quelle différence entre `nginx:1.27-alpine` et `nginx@sha256:…` si l'éditeur republie un correctif sous le même tag ?
+1. Dans la dernière ligne, `docker.io/library/nginx:1.27-alpine`, quels sont le registre, l'espace de noms, le dépôt et le tag ? Pourquoi n'avez-vous rien écrit de tout cela ?
+2. Quelle différence entre `nginx:1.27-alpine` et `nginx@sha256:…` (la valeur de la ligne `Digest`) si l'éditeur republie un correctif sous le même tag ?
 
 </div>
 
