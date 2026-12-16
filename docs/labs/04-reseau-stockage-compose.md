@@ -116,13 +116,13 @@ docker compose down -v
 ```bash
 # Lance une base sur le réseau par défaut
 docker run -d --name db -e POSTGRES_PASSWORD=atelier postgres:17-alpine
-# Depuis un conteneur jetable, tente de joindre la base par son nom
-docker run --rm postgres:17-alpine pg_isready -h db -t 3
+# Depuis un petit conteneur jetable (alpine), envoie un seul « ping » à la base, par son nom
+docker run --rm alpine:3.21 ping -c 1 db
 # Supprime la base : elle sera recréée sur un autre réseau
 docker rm -f db
 ```
 
-`db:5432 - no response` est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.
+`ping: bad address 'db'` est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.
 
 ### Étape 2 : Un réseau personnalisé
 
@@ -135,8 +135,8 @@ docker rm -f db
 docker network create padel-net
 # Relance la base, cette fois sur padel-net
 docker run -d --name db --network padel-net -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
-# Teste par le nom, depuis un conteneur jetable branché sur le même réseau
-docker run --rm --network padel-net postgres:17-alpine pg_isready -h db -t 3
+# Même ping par le nom, depuis un conteneur jetable branché sur le même réseau
+docker run --rm --network padel-net alpine:3.21 ping -c 1 db
 # Un conteneur sans aucun réseau ne voit que sa boucle locale
 docker run --rm --network none alpine:3.21 ip -o addr
 ```
@@ -144,8 +144,8 @@ docker run --rm --network none alpine:3.21 ip -o addr
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Sur le réseau par défaut, `pg_isready -h db` a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?
-2. Sur `padel-net`, que répond `pg_isready -h db` ? Quel composant a résolu le nom ?
+1. Sur le réseau par défaut, `ping -c 1 db` a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?
+2. Sur `padel-net`, que répond `ping -c 1 db` ? Quelle adresse s'affiche, et quel composant a traduit le nom en adresse ?
 3. Le réseau `host` partage la pile réseau de l'hôte. Quel avantage, quel risque ? Dans quel cas utiliser `none` ?
 
 </div>
@@ -427,7 +427,7 @@ Padel365 se lance partout en une commande. Reste un geste manuel : construire et
 
 ## Critères de Validation (Checklist)
 
-- [ ] `pg_isready -h db` échouait sur le réseau par défaut et réussissait sur `padel-net`.
+- [ ] `ping -c 1 db` échouait sur le réseau par défaut et réussissait sur `padel-net`.
 - [ ] `curl -s localhost:8081/api/classement` renvoyait le classement, et `docker exec api id -u` affichait `10001`.
 - [ ] Un match enregistré survivait à la recréation de `db` **avec** le volume `pgdata`, pas sans.
 - [ ] `docker compose ps` montrait `db`, `api` et `web` en `healthy`, et `/api/version` affichait votre commit.
