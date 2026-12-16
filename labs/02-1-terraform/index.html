@@ -1774,7 +1774,8 @@
 </details>
 <h3 id="etape-2-etiqueter-les-ressources-et-decrire-les-machines">Étape 2 : Étiqueter les ressources et décrire les machines<a class="headerlink" href="#etape-2-etiqueter-les-ressources-et-decrire-les-machines" title="Permanent link">&para;</a></h3>
 <p><strong>Pourquoi ?</strong> Une <strong>étiquette</strong> (<em>tag</em>) est une paire <code>nom = valeur</code> posée sur une ressource AWS. Elle sert à trier la facture : combien coûte Padel365, et qui paie.</p>
-<p><strong>À faire :</strong> ouvrez <code>main.tf</code> et complétez ses six <code>???</code>. D'abord, en haut, les deux étiquettes, avec les valeurs du tableau :</p>
+<p><strong>La demande de la DSI :</strong> « Toute ressource de Padel365 porte le nom du projet, son environnement et le centre de coût qui la paie, <strong>CC-1042</strong>. Sans ces étiquettes, la dépense part dans les frais généraux. »</p>
+<p><strong>À faire :</strong> ouvrez <code>main.tf</code> et complétez ses six <code>???</code>. D'abord, en haut, les deux étiquettes :</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kr">provider</span><span class="w"> </span><span class="nv">"aws"</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.region</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
@@ -1791,25 +1792,29 @@
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Étiquette</th>
-<th style="text-align: left;">Valeur</th>
+<th style="text-align: left;"><code>???</code></th>
+<th style="text-align: left;">Indice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>projet</code></td>
-<td style="text-align: left;"><code>padel365</code></td>
+<td style="text-align: left;">Le nom du projet est déjà écrit dans <code>main.tf</code>, en tête du nom des machines : cherchez la ligne <code>Name =</code> du bloc <code>aws_instance</code>. Gardez le premier mot, sans <code>-${var.env}</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>environnement</code></td>
-<td style="text-align: left;">la variable <code>env</code> (déjà écrite : <code>var.env</code>, sans guillemets, car c'est une variable)</td>
+<td style="text-align: left;"><strong>Exemple, déjà écrit :</strong> <code>var.env</code>, sans guillemets, car c'est une variable et non un texte fixe</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>centre_cout</code></td>
-<td style="text-align: left;"><code>CC-1042</code></td>
+<td style="text-align: left;">Relisez la demande de la DSI, juste au-dessus du code</td>
 </tr>
 </tbody>
 </table>
+<details class="tip">
+<summary><strong>Indice : guillemets ou pas ?</strong></summary>
+<p>Un <strong>texte fixe</strong> s'écrit entre guillemets (<code>"terraform"</code>, comme <code>gere_par</code>) ; une <strong>variable</strong> s'écrit sans (<code>var.env</code>). Les deux valeurs à trouver sont des textes fixes : les guillemets sont déjà là, écrivez seulement entre eux.</p>
+</details>
 <p><strong>Puis, en bas du même fichier,</strong> les quatre <code>???</code> de la ressource <code>aws_instance</code>. Chacun <strong>lit</strong> une variable ou un bloc déjà écrit plus haut.</p>
 <div class="language-hcl highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_instance"</span><span class="w"> </span><span class="nv">"node"</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="na">count</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="p">???</span><span class="c1">                               # le nombre de machines</span>
