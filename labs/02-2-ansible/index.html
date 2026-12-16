@@ -1500,8 +1500,9 @@
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Paquets de base</span><span class="w">        </span><span class="c1"># une tâche = un module + l'état voulu</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">ansible.builtin.apt</span><span class="p">:</span><span class="w">         </span><span class="c1"># le module : gérer des paquets</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">curl</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">chrony</span><span class="p p-Indicator">]</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span><span class="w">             </span><span class="c1"># « présents », pas « installe-les »</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span><span class="w">             </span><span class="c1"># l'état voulu : les paquets sont installés</span>
 </span></code></pre></div>
+<p><code>state</code> décrit l'<strong>état voulu</strong>, pas une action. Pour un paquet, <code>present</code> veut dire « il doit être installé » : s'il manque, Ansible l'installe (<code>changed</code>) ; s'il est déjà là, il ne fait rien (<code>ok</code>). Les autres valeurs : <code>absent</code> (il ne doit pas être là : Ansible le désinstalle) et <code>latest</code> (il doit être à la dernière version : Ansible le met à jour).</p>
 <p>À chaque tâche, Ansible compare l'état voulu à la machine : <code>ok</code> (déjà conforme, rien à faire) ou <code>changed</code> (il a corrigé). C'est pourquoi relancer un playbook ne change rien.</p>
 </div>
 <hr />
@@ -1649,7 +1650,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>state</code> (paquets)</td>
-<td style="text-align: left;">les paquets doivent être <strong>présents</strong> : le mot anglais est dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé</td>
+<td style="text-align: left;">l'état voulu : les paquets doivent être <strong>présents</strong>, c'est-à-dire installés. Le mot anglais, et son explication, sont dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>groups</code> (compte)</td>
