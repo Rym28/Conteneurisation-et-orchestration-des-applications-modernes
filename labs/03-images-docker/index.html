@@ -1789,9 +1789,9 @@
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># L'utilisateur prévu par chaque image (ligne "User" ; vide = root, l'administrateur)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>docker<span class="w"> </span>inspect<span class="w"> </span>padel365/api:simple<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>User
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>inspect<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>User
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
@@ -1801,8 +1801,8 @@
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>padel365/api   dev      ≈ 400MB
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>padel365/api   simple   ≈ 1.1GB
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>uid=0(root) gid=0(root) groups=0(root)
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>uid=10001(app) gid=10001(app) groups=10001(app)
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>            "User": "",
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>            "User": "10001",
 </span></code></pre></div>
 <p><code>docker history</code> ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur <code>app</code> et <code>app.jar</code>.</p>
 </details>
@@ -1914,7 +1914,7 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Vous savez nommer les composants de la chaîne <code>docker</code> → <code>dockerd</code> → <code>containerd</code> → <code>runc</code>, et dire lequel Kubernetes utilise.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker images padel365/api</code> montre l'image <code>dev</code> nettement plus petite que l'image <code>simple</code>.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker run --rm --entrypoint id padel365/api:dev</code> affiche <code>uid=10001(app)</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker inspect padel365/api:dev | grep User</code> affiche <code>"User": "10001"</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> La reconstruction après modification du seul code Java montre <code>dependency:go-offline</code> en <code>CACHED</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Votre image <code>api:&lt;prenom&gt;</code> apparaît dans le Container Registry du projet <code>padel365/padel365</code>.</li>
 </ul>
