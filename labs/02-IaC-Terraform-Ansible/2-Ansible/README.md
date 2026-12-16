@@ -2,6 +2,7 @@
 
 ### Objectifs Pédagogiques :
 * **Relier** Terraform et Ansible : l'inventaire s'écrit à partir de la sortie `ips`.
+* **Mesurer** le coût d'une installation à la main, avant de la confier à Ansible.
 * **Réutiliser** le même playbook sur une nouvelle machine, sans rien réécrire.
 * **Compléter** un playbook Ansible, l'**appliquer** et **prouver l'idempotence** : une seconde exécution ne change rien.
 * **Détruire** l'environnement sans rien oublier.
@@ -11,7 +12,7 @@
 
 * **[Partie 1](../1-Terraform/README.md) :** pas obligatoire. Vos deux machines `padel365-dev-1` et `padel365-dev-2` sont celles de la partie 1 ; si elles n'existent pas, `atelier 02-2` les crée (étape 0).
 * **Branche :** celle de la partie 1 (`pratique-iac-depart`), ou `pratique-ansible-depart` si vous commencez ici. Le dossier `ansible/` est à compléter dans cette partie.
-* **Coût :** l'exercice 3 ajoute une troisième machine ; le dernier exercice détruit toutes les machines : ne le sautez pas.
+* **Coût :** l'exercice 4 ajoute une troisième machine ; le dernier exercice détruit toutes les machines : ne le sautez pas.
 * Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer.
 
 </div>
@@ -151,7 +152,66 @@ Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE
 
 ---
 
-## Exercice 2 : Compléter et appliquer le socle
+## Exercice 2 : D'abord à la main
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Ce que coûte une installation **à la main** : du temps, des commandes à enchaîner sans erreur, et aucune trace de ce qui a été fait.
+* Ce qu'Ansible va vous éviter, à l'exercice suivant.
+
+</div>
+
+### Étape 1 : Installer les paquets de base sur une machine
+
+**À faire :** installez à la main, sur la **première** machine seulement, les trois paquets de base du socle, et chronométrez.
+
+**Terminal `bootstrap`, dossier `~/padel365/ansible`**
+
+```bash
+# Les adresses : la première machine est la première ligne sous [nodes]
+cat inventaire
+# Met à jour la liste des paquets de la première machine (remplacez <ip1> ; attend jusqu'à 5 min si apt est occupé)
+time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 update -q
+# Installe les trois paquets de base
+time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q curl chrony fail2ban
+```
+
+Résultat attendu : la dernière ligne de chaque commande donne sa durée (`real`), quelques secondes chacune.
+
+### Étape 2 : Lire le reste du socle, à la main
+
+**À faire :** **ne lancez pas** ces commandes. Lisez-les et comptez-les : c'est ce qu'il faudrait taper, machine par machine, pour finir le socle à la main.
+
+```bash
+# Sur une machine (après ssh ubuntu@<ip>) : le socle complet, à la main
+sudo apt-get update                                   # 1. la liste des paquets
+sudo apt-get install -y curl chrony fail2ban          # 2. les paquets de base (fait à l'étape 1)
+sudo useradd -m -s /bin/bash <prenom>                 # 3. le compte administrateur
+sudo usermod -aG sudo <prenom>                        # 4. ... avec les droits administrateur
+sudo mkdir -p /home/<prenom>/.ssh                     # 5. le dossier de sa clé
+sudo nano /home/<prenom>/.ssh/authorized_keys         # 6. coller sa clé publique, sans erreur
+sudo chown -R <prenom>: /home/<prenom>/.ssh           # 7. le dossier lui appartient
+sudo chmod 700 /home/<prenom>/.ssh                    # 8. et lui seul y accède
+sudo nano /etc/ssh/sshd_config                        # 9. PasswordAuthentication no
+sudo sshd -t                                          # 10. vérifier le fichier avant de redémarrer
+sudo systemctl restart ssh                            # 11. SSH relit sa configuration
+sudo apt-get install -y docker.io                     # 12. Docker
+sudo usermod -aG docker <prenom>                      # 13. le compte dans le groupe docker
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Combien de temps a pris l'étape 1, pour **une** machine et **trois** paquets ?
+2. Combien de commandes faut-il pour le socle complet sur **une** machine ? Sur **2** ? Sur **30** ?
+3. Dans six mois, une machine se comporte différemment des autres. Comment savoir ce qui a été tapé sur chacune ?
+
+</div>
+
+---
+
+## Exercice 3 : Compléter et appliquer le socle
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
@@ -271,7 +331,7 @@ Au premier démarrage, Ubuntu installe ses mises à jour en tâche de fond. Le p
 1. Que valent `ok`, `changed` et `failed` dans le récapitulatif (`PLAY RECAP`) de la **première** exécution ? Et de la **seconde** ?
 2. Le gestionnaire « Redémarrer SSH » s'est-il exécuté la seconde fois ? Pourquoi ?
 3. Connectez-vous avec **votre** compte : `ssh -i ~/.ssh/padel365 <prenom>@<une IP de l'inventaire> docker --version`. Qui a créé ce compte, et qui a installé Docker sur cette machine ?
-4. À la main, combien de commandes faudrait-il pour obtenir le même résultat sur 2 machines ? Sur 30 ? Et dans six mois, comment être sûr qu'elles sont toutes installées de la même façon ?
+4. Dans la première exécution, qu'a affiché la tâche « Paquets de base » pour la machine installée à la main (exercice 2) ? Et pour l'autre ? Pourquoi ?
 
 </div>
 
@@ -291,7 +351,7 @@ Dans `socle.yml`, ajoutez le paquet `tree` à la liste des paquets de base : `[c
 
 ---
 
-## Exercice 3 : Une nouvelle machine arrive
+## Exercice 4 : Une nouvelle machine arrive
 
 **Le but :** voir le vrai gain d'Ansible : une machine de plus, et rien à réécrire.
 
@@ -360,7 +420,7 @@ Les deux anciennes machines : `changed=0`. La nouvelle : plusieurs tâches `chan
 
 ---
 
-## Exercice 4 : Détruire l'environnement
+## Exercice 5 : Détruire l'environnement
 
 **À faire :** supprimez tout l'environnement créé en partie 1, puis prouvez que l'état est vide. La destruction demande les mêmes variables que le plan : dans un nouveau terminal, relancez d'abord `atelier 02-2`.
 
