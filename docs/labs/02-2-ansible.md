@@ -154,58 +154,57 @@ Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE
 
 ## Exercice 2 : D'abord à la main
 
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+**Le but :** jouer l'administrateur d'avant Ansible, le temps de trois paquets. Cinq minutes, pas plus.
 
-* Ce que coûte une installation **à la main** : du temps, des commandes à enchaîner sans erreur, et aucune trace de ce qui a été fait.
-* Ce qu'Ansible va vous éviter, à l'exercice suivant.
+### Étape 1 : Installer trois paquets, à la main
 
-</div>
-
-### Étape 1 : Installer les paquets de base sur une machine
-
-**À faire :** installez à la main, sur la **première** machine seulement, les trois paquets de base du socle, et chronométrez.
+**À faire :** connectez-vous à votre **première** machine, installez les trois paquets de base, puis revenez sur `bootstrap`.
 
 **Terminal `bootstrap`, dossier `~/padel365/ansible`**
 
 ```bash
-# Les adresses : la première machine est la première ligne sous [nodes]
+# L'adresse de votre première machine : la première ligne sous [nodes]
 cat inventaire
-# Met à jour la liste des paquets de la première machine (remplacez <ip1> ; attend jusqu'à 5 min si apt est occupé)
-time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 update -q
-# Installe les trois paquets de base
-time ssh -i ~/.ssh/padel365 ubuntu@<ip1> sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q curl chrony fail2ban
+# Vous voilà sur la machine (remplacez <ip1> ; à la question « Are you sure… », répondez yes)
+ssh -i ~/.ssh/padel365 ubuntu@<ip1>
 ```
 
-Résultat attendu : la dernière ligne de chaque commande donne sa durée (`real`), quelques secondes chacune.
-
-### Étape 2 : Lire le reste du socle, à la main
-
-**À faire :** **ne lancez pas** ces commandes. Lisez-les et comptez-les : c'est ce qu'il faudrait taper, machine par machine, pour finir le socle à la main.
+**Terminal `padel365-dev-1`** (l'invite affiche `ubuntu@ip-…`)
 
 ```bash
-# Sur une machine (après ssh ubuntu@<ip>) : le socle complet, à la main
-sudo apt-get update                                   # 1. la liste des paquets
-sudo apt-get install -y curl chrony fail2ban          # 2. les paquets de base (fait à l'étape 1)
-sudo useradd -m -s /bin/bash <prenom>                 # 3. le compte administrateur
-sudo usermod -aG sudo <prenom>                        # 4. ... avec les droits administrateur
-sudo mkdir -p /home/<prenom>/.ssh                     # 5. le dossier de sa clé
-sudo nano /home/<prenom>/.ssh/authorized_keys         # 6. coller sa clé publique, sans erreur
-sudo chown -R <prenom>: /home/<prenom>/.ssh           # 7. le dossier lui appartient
-sudo chmod 700 /home/<prenom>/.ssh                    # 8. et lui seul y accède
-sudo nano /etc/ssh/sshd_config                        # 9. PasswordAuthentication no
-sudo sshd -t                                          # 10. vérifier le fichier avant de redémarrer
-sudo systemctl restart ssh                            # 11. SSH relit sa configuration
-sudo apt-get install -y docker.io                     # 12. Docker
-sudo usermod -aG docker <prenom>                      # 13. le compte dans le groupe docker
+# La liste des paquets disponibles, puis les trois paquets ; time affiche la durée (ligne real)
+time sudo apt-get update
+time sudo apt-get install -y curl chrony fail2ban
+# Retour sur bootstrap
+exit
 ```
+
+<details class="tip" markdown>
+<summary><strong>Indice : « Could not get lock »</strong></summary>
+
+La machine vient de démarrer et installe ses mises à jour : attendez une minute, puis relancez la même commande.
+
+</details>
+
+### Étape 2 : Et pour finir le socle ?
+
+Vous avez fait la première ligne. Voici ce qu'il resterait à taper, **sur chaque machine** :
+
+| À faire à la main | Commandes |
+| :--- | ---: |
+| Paquets de base (mise à jour, installation) : **fait** | 2 |
+| Compte administrateur, avec les droits `sudo` | 2 |
+| Sa clé SSH (dossier, fichier, propriétaire, droits) | 4 |
+| SSH sans mot de passe (modifier, vérifier, redémarrer) | 3 |
+| Docker, et le compte dans son groupe | 2 |
+| **Total, pour une machine** | **13** |
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Combien de temps a pris l'étape 1, pour **une** machine et **trois** paquets ?
-2. Combien de commandes faut-il pour le socle complet sur **une** machine ? Sur **2** ? Sur **30** ?
-3. Dans six mois, une machine se comporte différemment des autres. Comment savoir ce qui a été tapé sur chacune ?
+1. Combien de temps ont pris vos deux commandes ?
+2. Combien de commandes pour le socle sur **2** machines ? Sur **30** ?
+3. Dans six mois, une machine se comporte différemment des autres. Comment savoir ce qui a été tapé dessus ?
 
 </div>
 
