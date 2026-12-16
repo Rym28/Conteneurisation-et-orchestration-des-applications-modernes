@@ -1540,7 +1540,7 @@
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 <ul>
 <li>Les encadrés rouges <strong>« À vous de répondre »</strong> contiennent les questions : notez vos réponses.</li>
-<li>Une commande déjà vue n'est plus donnée : retrouvez-la, ou ouvrez l'<strong>indice</strong>. <code>kubectl &lt;commande&gt; --help</code> donne toujours des exemples.</li>
+<li><strong>Toutes les commandes sont données</strong> : copiez-les dans le terminal (<code>Ctrl+Maj+V</code> pour coller). <code>kubectl &lt;commande&gt; --help</code> donne toujours des exemples.</li>
 <li>Dans CloudShell, collez avec <code>Ctrl+Maj+V</code>.</li>
 </ul>
 </div>
@@ -1636,12 +1636,15 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Crée le namespace et en fait le namespace par défaut de kubectl</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>padel365
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>padel365
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Lit votre jeton GitLab sans l'afficher (collez-le, puis Entrée)</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s2">"Jeton GitLab : "</span><span class="w"> </span>JETON
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Secret d'accès au registre de l'usine</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span>--docker-username<span class="o">=</span>&lt;prenom&gt;<span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Tout pod du namespace utilisera ce secret pour télécharger ses images</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>serviceaccount<span class="w"> </span>default<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"imagePullSecrets": [{"name": "gitlab-registry"}]}'</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Votre identifiant GitLab, puis votre jeton (rien ne s'affiche pendant la saisie du jeton)</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s2">"Identifiant GitLab : "</span><span class="w"> </span>IDENT
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s2">"Jeton GitLab : "</span><span class="w"> </span>JETON<span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Secret d'accès au registre de l'usine (une seule commande sur 3 lignes)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>docker-registry<span class="w"> </span>gitlab-registry<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>--docker-server<span class="o">=</span><span class="nv">$REGISTRE</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>--docker-username<span class="o">=</span><span class="s2">"</span><span class="nv">$IDENT</span><span class="s2">"</span><span class="w"> </span>--docker-password<span class="o">=</span><span class="s2">"</span><span class="nv">$JETON</span><span class="s2">"</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Tout pod du namespace utilisera ce secret pour télécharger ses images</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>serviceaccount<span class="w"> </span>default<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"imagePullSecrets": [{"name": "gitlab-registry"}]}'</span>
 </span></code></pre></div>
 <h3 id="etape-3-appliquer-et-suivre">Étape 3 : Appliquer et suivre<a class="headerlink" href="#etape-3-appliquer-et-suivre" title="Permanent link">&para;</a></h3>
 <p>Les manifestes citent un registre d'exemple, <code>registry.usine.local</code>. Remplacez-le par celui de l'usine dans les trois fichiers (<code>atelier</code> rangera ces modifications au prochain atelier).</p>
@@ -1734,8 +1737,8 @@
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>sleep<span class="w"> </span><span class="m">10</span>
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Les pods de l'API en attente de placement (STATUS Pending) : comptez-les</span>
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--field-selector<span class="o">=</span>status.phase<span class="o">=</span>Pending
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Raison de l'attente : remplacez &lt;pod&gt; par le nom d'un pod Pending, puis lisez la fin (Events)</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Raison de l'attente, lue dans les événements des pods (Events) : Insufficient cpu</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pods<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-m<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">"Insufficient"</span>
 </span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Ce qui est déjà réservé sur un nœud de travail (la section Allocated resources et ses 8 lignes)</span>
 </span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>k8s-worker-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A8<span class="w"> </span><span class="s2">"Allocated resources"</span>
 </span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="c1"># Ce qui empêche les pods applicatifs d'aller sur k8s-control</span>
@@ -1750,10 +1753,12 @@
 </ol>
 </div>
 <p><strong>À faire :</strong> revenez à 2 répliques.</p>
-<details class="tip">
-<summary><strong>Indice : revenir à 2</strong></summary>
-<p>Reprenez la première commande de cette étape, <code>kubectl scale</code>, en remplaçant <code>20</code> par <code>2</code>.</p>
-</details>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Ramène l'API à 2 répliques : les pods en attente disparaissent</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">2</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Attend que les 2 pods soient prêts</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
+</span></code></pre></div>
 <hr />
 <h2 id="a-retenir">À retenir<a class="headerlink" href="#a-retenir" title="Permanent link">&para;</a></h2>
 <ul>

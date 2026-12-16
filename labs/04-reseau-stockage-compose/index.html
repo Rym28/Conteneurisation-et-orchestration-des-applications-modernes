@@ -1768,8 +1768,8 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Combien de matchs après la recréation <strong>sans</strong> volume ? <strong>Avec</strong> volume ? Expliquez.</li>
-<li>Un <em>bind mount</em> (<code>-v ./src:/app/src</code>) monte un dossier de l'hôte. Pourquoi est-il pratique en développement et déconseillé en production ?</li>
-<li>Pour la base de production de Padel365, un volume sur un seul serveur suffit-il ? Quelle alternative le module 1 a-t-il présentée ?</li>
+<li>Que contient le volume <code>pgdata</code> : le code de l'API, ou les données de la base ?</li>
+<li>Si l'on supprimait le volume (<code>docker volume rm pgdata</code>), que deviendraient les matchs enregistrés ?</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> faites le ménage avant Compose.</p>

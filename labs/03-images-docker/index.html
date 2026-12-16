@@ -1871,14 +1871,14 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Dans la dernière ligne, <code>docker.io/library/nginx:1.27-alpine</code>, quels sont le registre, l'espace de noms, le dépôt et le tag ? Pourquoi n'avez-vous rien écrit de tout cela ?</li>
-<li>Quelle différence entre <code>nginx:1.27-alpine</code> et <code>nginx@sha256:…</code> (la valeur de la ligne <code>Digest</code>) si l'éditeur republie un correctif sous le même tag ?</li>
+<li>Dans le tag <code>1.27-alpine</code>, que désigne <code>1.27</code> ? Et <code>alpine</code> (revoyez le tableau du Dockerfile, exercice 2) ?</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : questions 1 et 2</strong></summary>
 <ul>
 <li>Question 1 : un nom complet se lit <code>registre/espace-de-noms/dépôt</code>. Quand on n'écrit que <code>nginx</code>, Docker complète avec ses valeurs par défaut : le registre <code>docker.io</code> et l'espace <code>library</code>.</li>
-<li>Question 2 : un tag est une étiquette qu'on peut déplacer ; le <code>sha256</code> est l'empreinte du contenu exact.</li>
+<li>Question 2 : <code>1.27</code> est la version de nginx ; <code>alpine</code>, la petite distribution Linux qui sert de base à l'image.</li>
 </ul>
 </details>
 <h3 id="etape-2-publier-dans-le-registre-de-lusine">Étape 2 : Publier dans le registre de l'usine<a class="headerlink" href="#etape-2-publier-dans-le-registre-de-lusine" title="Permanent link">&para;</a></h3>

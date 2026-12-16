@@ -1721,15 +1721,15 @@
 <li>Combien de répliques de l'API et du web en <code>prod</code> ? D'où vient chaque valeur (<code>values.yaml</code>, votre fichier, <code>values-prod.yaml</code>, <code>--set</code>) ?</li>
 <li>Inversez mentalement les deux premiers <code>-f</code> : quelle valeur de <code>api.replicas</code> obtiendrait-on ? Pourquoi ?</li>
 <li>Le mot de passe de la base de prod est-il dans Git ? Où Kubernetes l'a-t-il rangé (<code>kubectl get secret -n padel365-prod</code>) ? Qui le connaît ?</li>
-<li>Dans une chaîne GitOps (Argo CD, Flux), qu'est-ce qui lancerait <code>helm upgrade</code> à votre place ?</li>
+<li>Pourquoi avoir installé dev et prod dans deux namespaces différents (<code>padel365-dev</code>, <code>padel365-prod</code>) ?</li>
 </ol>
 </div>
 <details class="tip">
-<summary><strong>Indice : questions 1, 2 et 4</strong></summary>
+<summary><strong>Indice : questions 1 à 4</strong></summary>
 <ul>
 <li>Questions 1 et 2 : <code>helm get values padel365 -n padel365-prod --all</code> montre les valeurs finales ; quand deux fichiers donnent la même clé, c'est le <strong>dernier</strong> <code>-f</code> qui gagne.</li>
 <li>Question 3 : le chart range <code>db.password</code> dans le Secret <code>padel365-db</code> ; <code>openssl</code> l'a tiré au hasard et ne l'a affiché nulle part.</li>
-<li>Question 4 : en GitOps, la source de vérité est le dépôt Git ; un outil installé <strong>dans le cluster</strong> compare en permanence ce dépôt à ce qui tourne.</li>
+<li>Question 4 : la même release, le même nom <code>padel365</code>, deux fois : que se passerait-il dans un seul namespace ?</li>
 </ul>
 </details>
 <hr />
@@ -1783,7 +1783,7 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Le conteneur <code>sonde</code> joint nginx par <code>localhost</code> : qu'est-ce que cela prouve sur le réseau d'un pod ?</li>
-<li>Citez un sidecar que vous croiserez en production (maillage de services, collecte de journaux…). Avec Istio, chaque pod affiche ainsi un conteneur de plus : <code>2/2</code>.</li>
+<li>Les deux conteneurs du pod web tournent-ils sur le même nœud ? (<code>kubectl get pods -n padel365-dev -o wide</code>)</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> ce sidecar a été ajouté à la main, hors du chart. Mettez à jour la release (frontend en 1.4.1), puis regardez si le sidecar existe toujours, et si Helm le connaît.</p>
@@ -1800,14 +1800,14 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Le sidecar a-t-il survécu à la mise à jour ? Helm le connaît-il ? Pourquoi cette situation est-elle dangereuse (nouvel environnement, réinstallation, audit) ? Où faudrait-il le déclarer ?</li>
-<li>Dans un maillage de services (Istio, Linkerd), qui injecte le proxy <em>sidecar</em> dans chaque pod, sans toucher au chart ?</li>
+<li>Pour que Helm installe la sonde à chaque fois, dans quel dossier du chart faudrait-il l'écrire ?</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : questions 3 et 4</strong></summary>
 <ul>
 <li>Question 3 : relancez <code>helm get manifest … | grep sonde</code> ; si Helm ne connaît pas la sonde, que se passera-t-il en installant ce chart sur un nouveau cluster ?</li>
-<li>Question 4 : quand un pod est créé, Kubernetes peut le faire modifier par un programme du maillage avant de le lancer : un <em>webhook d'admission</em>. Le namespace porte une étiquette qui l'active.</li>
+<li>Question 4 : <code>ls charts/padel365</code> : où sont les gabarits des Deployments ?</li>
 </ul>
 </details>
 <p><strong>À faire :</strong> libérez le cluster : désinstallez les deux releases et supprimez leurs namespaces.</p>

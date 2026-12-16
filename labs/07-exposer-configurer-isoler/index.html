@@ -1890,16 +1890,16 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Qui, dans une entreprise, écrit la GatewayClass ? la Gateway ? l'HTTPRoute ? Pourquoi les séparer ?</li>
-<li>L'Ingress (diapositive du cours) fait le même aiguillage par nom et par chemin. Que ne sait-il pas exprimer sans annotations propres à chaque contrôleur ?</li>
-<li>Pour publier <code>classement.padel365.&lt;IP&gt;.sslip.io</code> vers un autre Service, faut-il une seconde Gateway, ou une HTTPRoute de plus ? La Gateway actuelle peut-elle rester telle quelle (regardez son <code>hostname</code>) ?</li>
+<li>Dans <code>gateway.yaml</code>, quelle règle envoie <code>/api</code> à l'API ? Et vers quel Service part tout le reste (<code>/</code>) ?</li>
+<li>Pourquoi l'adresse se termine-t-elle par <code>:30080</code> ? (Relisez <code>traefik-valeurs.yaml</code>, étape 1.)</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : questions 1 à 3</strong></summary>
 <ul>
 <li>Question 1 : relisez le cadre « Ce que vous allez comprendre » : deux équipes, plateforme et applicative.</li>
-<li>Question 2 : avec l'Ingress, les réglages avancés (réécriture, en-têtes, partage du trafic entre deux versions) passent par des annotations différentes pour chaque contrôleur ; la Gateway API les décrit dans ses propres champs.</li>
-<li>Question 3 : <code>kubectl get gateway -o yaml | grep hostname</code> : la Gateway n'accepte que les noms qui correspondent à ce champ.</li>
+<li>Question 2 : la section <code>rules</code> de l'HTTPRoute : un <code>PathPrefix</code> par chemin, et son <code>backendRefs</code>.</li>
+<li>Question 3 : la ligne <code>nodePort</code> de <code>traefik-valeurs.yaml</code> : le port de Traefik ouvert sur chaque nœud.</li>
 </ul>
 </details>
 <hr />
@@ -2071,14 +2071,14 @@
 <ol>
 <li>Pourquoi l'intrus étiqueté passe-t-il ? Qu'est-ce qui doit donc empêcher n'importe qui de créer des pods dans ce namespace ?</li>
 <li>Pourquoi une politique « tout refuser par défaut », puis des autorisations au cas par cas, est-elle préférable ?</li>
-<li>Ici, c'est <strong>Calico</strong> qui applique ces règles. <strong>Cilium</strong> fait de même avec eBPF, filtre aussi selon les URL HTTP et montre les flux (Hubble). À quel besoin de l'équipe sécurité cela répond-il ?</li>
+<li>Après la règle, l'API lit-elle toujours la base ? Quelle étiquette de ses pods le lui permet ?</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : questions 1 et 3</strong></summary>
 <ul>
 <li>Question 1 : la règle autorise un pod d'après ses <strong>étiquettes</strong>, que n'importe qui peut poser ; ce sont les droits d'accès (RBAC, vus avec les Secrets à l'exercice 3) qui décident qui peut créer des pods.</li>
-<li>Question 3 : pensez à ce qu'une règle par adresse et par port ne voit pas : quelle URL est appelée, et qui parle à qui en ce moment.</li>
+<li>Question 3 : relisez la partie <code>from</code> de <code>netpol-db.yaml</code>, et <code>kubectl get pods --show-labels</code>.</li>
 </ul>
 </details>
 <p><strong>À faire :</strong> libérez le cluster pour les ateliers suivants : supprimez le namespace <code>padel365</code>, puis revenez au namespace <code>default</code>. Traefik peut rester installé.</p>
