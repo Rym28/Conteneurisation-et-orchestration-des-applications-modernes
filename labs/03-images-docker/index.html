@@ -1827,12 +1827,13 @@
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit l'image (-t : son nom ; api : le dossier du code)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Repérez les étapes marquées CACHED ; la ligne [+] Building …s, en haut, donne la durée totale</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
-<p><code>WORKDIR /src</code>, <code>COPY pom.xml .</code> et <code>RUN mvn -B -q dependency:go-offline</code> sont <code>CACHED</code> ; <code>COPY src ./src</code> et <code>RUN mvn -B -q package</code> sont rejouées. La reconstruction prend une fraction du temps de la première.</p>
+<p><code>WORKDIR /src</code>, <code>COPY pom.xml .</code> et <code>RUN mvn -B -q dependency:go-offline</code> sont <code>CACHED</code> ; <code>COPY src ./src</code> et <code>RUN mvn -B -q package</code> sont rejouées. La ligne <code>[+] Building …s</code> affiche une fraction du temps de la première construction.</p>
 </details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
