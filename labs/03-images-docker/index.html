@@ -1680,15 +1680,15 @@
 </div>
 <h3 id="etape-2-construire-le-contre-exemple-en-une-seule-etape">Étape 2 : Construire le contre-exemple en une seule étape<a class="headerlink" href="#etape-2-construire-le-contre-exemple-en-une-seule-etape" title="Permanent link">&para;</a></h3>
 <p>L'équipe a déjà écrit <code>api/Dockerfile.simple</code>, en <strong>une seule étape</strong> : il construit et lance l'application dans la même image.</p>
-<p><strong>À faire :</strong> affichez-le, puis lancez sa construction <strong>en arrière-plan</strong> : elle prend plusieurs minutes. Vous écrirez votre Dockerfile pendant ce temps.</p>
+<p><strong>À faire :</strong> affichez-le, puis construisez-le. La construction prend deux à trois minutes : répondez aux questions ci-dessous pendant qu'elle défile.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Affiche le Dockerfile en une seule étape</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>api/Dockerfile.simple
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Construit l'image padel365/api:simple en arrière-plan ; le journal va dans /tmp/simple.log</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Construit l'image padel365/api:simple</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">#   -f : le Dockerfile à utiliser ; -t : le nom de l'image ; api : le dossier envoyé à Docker (contexte)</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>api/Dockerfile.simple<span class="w"> </span>-t<span class="w"> </span>padel365/api:simple<span class="w"> </span>api<span class="w"> </span>&gt;<span class="w"> </span>/tmp/simple.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>api/Dockerfile.simple<span class="w"> </span>-t<span class="w"> </span>padel365/api:simple<span class="w"> </span>api
 </span></code></pre></div>
-<p>Le terminal affiche <code>[1]</code> et un numéro, puis vous rend la main : c'est normal, la construction tourne en arrière-plan. Pour la suivre : <code>tail -f /tmp/simple.log</code> (<code>Ctrl+C</code> arrête l'affichage, pas la construction). <strong>Gardez ce terminal ouvert</strong> jusqu'à l'étape 4.</p>
+<p>Résultat attendu : la dernière ligne indique <code>naming to docker.io/padel365/api:simple</code> ; le terminal vous rend la main.</p>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
@@ -1760,20 +1760,16 @@
 <p><code>USER</code> suivi de l'UID (un nombre : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root) ; <code>EXPOSE</code> suivi du port, comme dans <code>Dockerfile.simple</code>.</p>
 </details>
 <h3 id="etape-4-construire-et-comparer">Étape 4 : Construire et comparer<a class="headerlink" href="#etape-4-construire-et-comparer" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> construisez votre Dockerfile sous le nom <code>padel365/api:dev</code>, au premier plan (commande de l'étape 2, sans <code>-f</code>, sans redirection ni <code>&amp;</code>). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.</p>
-<p><strong>À faire :</strong> attendez la fin de la construction en arrière-plan, puis comparez les deux images.</p>
+<p><strong>À faire :</strong> construisez votre Dockerfile sous le nom <code>padel365/api:dev</code>, (commande de l'étape 2, sans <code>-f</code>). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.</p>
+<p><strong>À faire :</strong> comparez les deux images.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Attend la fin de la construction lancée à l'étape 2</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">wait</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Affiche les deux dernières lignes de son journal</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span>/tmp/simple.log
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
