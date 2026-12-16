@@ -1725,60 +1725,84 @@
 <thead>
 <tr>
 <th style="text-align: left;">À compléter</th>
-<th style="text-align: left;">Ce qu'il faut obtenir</th>
+<th style="text-align: left;">Où trouver la réponse</th>
+<th style="text-align: left;">La ligne a cette forme</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>FROM ???</code> de la construction</td>
-<td style="text-align: left;">l'image « pour construire » de la fiche</td>
+<td style="text-align: left;">la même image que <code>Dockerfile.simple</code> (sa première ligne), et la fiche, ligne « Pour construire »</td>
+<td style="text-align: left;"><code>FROM &lt;image&gt; AS build</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>FROM ???</code> de l'exécution</td>
-<td style="text-align: left;">l'image « pour exécuter » de la fiche</td>
+<td style="text-align: left;">la fiche dit « un JRE suffit » : <code>eclipse-temurin:21-jre-alpine</code> (JRE Java 21 seul, sur Alpine Linux, une base légère)</td>
+<td style="text-align: left;"><code>FROM &lt;image&gt;</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Copier le JAR</td>
-<td style="text-align: left;">le fichier produit par l'étape <code>build</code>, qui travaille dans <code>/src</code></td>
+<td style="text-align: left;">la fiche donne le fichier produit ; l'étape <code>build</code> travaille dans <code>/src</code> : le JAR y est donc à <code>/src/target/padel365-api.jar</code></td>
+<td style="text-align: left;"><code>COPY --from=build &lt;chemin du JAR&gt; app.jar</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Changer d'utilisateur</td>
-<td style="text-align: left;">l'UID créé par la ligne <code>addgroup … adduser</code></td>
+<td style="text-align: left;">l'UID est sur la ligne <code>addgroup … adduser</code> (le nombre après <code>-u</code>)</td>
+<td style="text-align: left;"><code>USER &lt;UID&gt;</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Documenter le port</td>
-<td style="text-align: left;">le port d'écoute de la fiche</td>
+<td style="text-align: left;">la fiche, ligne « Port d'écoute » ; <code>Dockerfile.simple</code> le fait déjà</td>
+<td style="text-align: left;"><code>EXPOSE &lt;port&gt;</code></td>
 </tr>
 </tbody>
 </table>
 <details class="tip">
 <summary><strong>Indice : copier depuis une autre étape</strong></summary>
-<p><code>COPY --from=&lt;nom de l'étape&gt; &lt;chemin dans l'étape&gt; &lt;nom dans l'image&gt;</code>. Le nom de l'étape est celui écrit après <code>AS</code>.</p>
+<p><code>COPY --from=&lt;nom de l'étape&gt; &lt;chemin dans l'étape&gt; &lt;nom dans l'image&gt;</code>. Le nom de l'étape est celui écrit après <code>AS</code> : ici <code>build</code>. Le dernier mot, <code>app.jar</code>, est le nom que lit la ligne <code>ENTRYPOINT</code>.</p>
 </details>
 <details class="tip">
-<summary><strong>Indice : changer d'utilisateur, documenter le port</strong></summary>
-<p><code>USER</code> suivi de l'UID (un nombre : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root) ; <code>EXPOSE</code> suivi du port, comme dans <code>Dockerfile.simple</code>.</p>
+<summary><strong>Indice : changer d'utilisateur</strong></summary>
+<p><code>USER</code> suivi de l'UID, un nombre et non le nom <code>app</code> : Kubernetes pourra ainsi vérifier que le conteneur ne tourne pas en root. Toutes les lignes qui suivent <code>USER</code>, et le conteneur lui-même, tournent sous cet utilisateur.</p>
+</details>
+<details class="tip">
+<summary><strong>Indice : à quoi servent les lignes déjà écrites ?</strong></summary>
+<ul>
+<li><code>COPY pom.xml .</code> puis <code>dependency:go-offline</code>, <strong>avant</strong> <code>COPY src</code> : les bibliothèques sont téléchargées dans une couche à part, gardée en cache tant que <code>pom.xml</code> ne change pas. Vous le vérifierez à l'exercice 3.</li>
+<li><code>addgroup … adduser …</code> crée l'utilisateur <code>app</code>, d'UID <code>10001</code>.</li>
+<li><code>HEALTHCHECK</code> demande toutes les 30 secondes à l'API si elle va bien : Docker, puis Compose, affichent alors <code>healthy</code>. L'adresse est <code>127.0.0.1</code> et non <code>localhost</code> : dans une image Alpine, <code>localhost</code> peut désigner l'adresse IPv6 <code>::1</code>, sur laquelle le serveur n'écoute pas.</li>
+<li><code>-XX:MaxRAMPercentage=75</code> limite Java à 75 % de la mémoire donnée au conteneur.</li>
+</ul>
+</details>
+<details class="tip">
+<summary><strong>Réponse : les cinq lignes (en dernier recours)</strong></summary>
+<div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">maven:3.9-eclipse-temurin-21</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">eclipse-temurin:21-jre-alpine</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">COPY</span><span class="w"> </span>--from<span class="o">=</span>build<span class="w"> </span>/src/target/padel365-api.jar<span class="w"> </span>app.jar
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">USER</span><span class="w"> </span><span class="s">10001</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">8080</span>
+</span></code></pre></div>
 </details>
 <h3 id="etape-4-construire-et-comparer">Étape 4 : Construire et comparer<a class="headerlink" href="#etape-4-construire-et-comparer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> construisez votre Dockerfile sous le nom <code>padel365/api:dev</code>, (commande de l'étape 2, sans <code>-f</code>). Si la construction échoue, le message indique la ligne en cause : corrigez, puis relancez.</p>
 <p><strong>À faire :</strong> comparez les deux images.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Utilisateur de chaque image : on remplace la commande de démarrage par « id »</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:simple
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>id<span class="w"> </span>padel365/api:dev
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>REPOSITORY     TAG      SIZE
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>padel365/api   dev      ≈ 400MB
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>padel365/api   simple   ≈ 1.1GB
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uid=0(root) gid=0(root) groups=0(root)
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>uid=10001(app) gid=10001(app) groups=10001(app)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>REPOSITORY     TAG      SIZE
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>padel365/api   dev      ≈ 400MB
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>padel365/api   simple   ≈ 1.1GB
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>uid=0(root) gid=0(root) groups=0(root)
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>uid=10001(app) gid=10001(app) groups=10001(app)
 </span></code></pre></div>
 <p><code>docker history</code> ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur <code>app</code> et <code>app.jar</code>.</p>
 </details>
@@ -1801,10 +1825,10 @@
 </div>
 <p><strong>À faire :</strong> modifiez une ligne de code Java sans toucher au <code>pom.xml</code>, puis reconstruisez en affichant le détail des étapes.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Modifiez un commentaire du code Java : « quelle version tourne » devient « quelle version de Padel365 tourne » (Ctrl+S, Ctrl+Q)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>micro<span class="w"> </span>api/src/main/java/fr/padel365/version/VersionController.java
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Reconstruit l'image : repérez les étapes marquées CACHED</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">time</span><span class="w"> </span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>padel365/api:dev<span class="w"> </span>api
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1829,8 +1853,8 @@
 <h3 id="etape-1-lire-un-nom-dimage">Étape 1 : Lire un nom d'image<a class="headerlink" href="#etape-1-lire-un-nom-dimage" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> affichez le nom complet, tel que Docker le comprend, d'une image dont vous n'avez donné que le nom court.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>nginx:1.27-alpine<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{index .RepoDigests 0}}'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>nginx:1.27-alpine<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{index .RepoDigests 0}}'</span>
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -1849,12 +1873,12 @@
 <h3 id="etape-2-publier-dans-le-registre-de-lusine">Étape 2 : Publier dans le registre de l'usine<a class="headerlink" href="#etape-2-publier-dans-le-registre-de-lusine" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> connectez-vous au registre, donnez à votre image son nom dans le registre avec votre prénom comme tag, puis publiez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
 </span></code></pre></div>
 <p><strong>À faire :</strong> dans GitLab, ouvrez le projet <code>padel365/padel365</code> → <strong>Deploy</strong> → <strong>Container Registry</strong> → <code>api</code> et retrouvez votre tag.</p>
 <p><img alt="Registre GitLab, dépôt api : le tag lea publié par une stagiaire, à côté des tags 1.4.0 et 1.4.1 et des tags de commit publiés par la CI" src="../img/atelier03-gitlab-registre-tag.png" /></p>
@@ -1869,9 +1893,9 @@
 <details class="tip">
 <summary><strong>Pour aller plus loin : analyser les vulnérabilités de l'image</strong></summary>
 <p>Trivy, installé sur <code>bootstrap</code>, compare les paquets d'une image à une base de vulnérabilités connues (CVE).</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <p>Comparez la colonne <code>Vulnerabilities</code> : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.</p>
 </details>
