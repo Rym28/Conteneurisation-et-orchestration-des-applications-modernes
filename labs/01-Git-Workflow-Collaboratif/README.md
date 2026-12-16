@@ -12,7 +12,7 @@
 * **Environnement :** celui de l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md). **Créé à l'Atelier 00 :** votre jeton d'accès GitLab. Les commandes se tapent dans le **Terminal `bootstrap`** (ouvert depuis AWS CloudShell avec `ssh bootstrap`), où Git est installé ; GitLab s'ouvre dans votre navigateur. Rien ne s'installe sur votre poste.
 * **Fournis par le formateur :** votre identifiant GitLab, le nom de votre **relecteur** (il relira votre Merge Request) et celui de la personne dont vous relirez la Merge Request. À deux, c'est la même personne ; à trois, les relectures tournent (A relit B, B relit C, C relit A) et, si le serveur utilise un certificat interne, le fichier de ce certificat.
 * Les adresses de l'usine (`$GITLAB_URL`, `$REGISTRE`) ont été enregistrées à l'[Atelier 00](../00-Installation-Cluster-CloudShell/README.md) ; si `echo $GITLAB_URL` n'affiche rien, fermez puis rouvrez le terminal `bootstrap`.
-* **Branche de départ :** `pratique-2.1-depart`.
+* **Branches :** vous partez de `pratique-2.1-depart`, protégée (personne n'y pousse ni n'y fusionne). Vous en tirez **votre branche d'intégration**, `integration-<prenom>` : c'est elle que votre Merge Request visera, et votre relecteur la fusionnera.
 
 </div>
 
@@ -38,6 +38,7 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 * **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Cherchez d'abord. Une commande déjà vue n'est plus donnée : retrouvez-la dans le cours ou avec `--help`.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
 * Les captures suivent **Léa**, qui travaille à deux avec **Hugo** (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
+* Dans les captures de GitLab, la Merge Request vise encore `pratique-2.1-depart` : chez vous, elle vise **votre** branche `integration-<prenom>`.
 
 </div>
 
@@ -263,6 +264,28 @@ En cas d'incident, une requête suffit pour retrouver le code exact en service. 
 
 </div>
 
+### Étape 5 : Créer votre branche d'intégration
+
+**Pourquoi ?** Dans une vraie équipe, tout le monde fusionne dans **la même** branche principale. Ici, chaque stagiaire écrit le même point d'entrée, à la même ligne : vos fusions entreraient en conflit les unes avec les autres. Chacun a donc **sa propre** branche principale, `integration-<prenom>`, copie de `pratique-2.1-depart`. Elle joue pour vous le rôle de `main` : on n'y pousse pas son travail directement, on y fusionne par Merge Request.
+
+**À faire :** à partir de `pratique-2.1-depart`, où vous êtes, créez votre branche d'intégration et publiez-la sur GitLab.
+
+**Terminal `bootstrap`**
+
+```bash
+# Crée la branche integration-<prenom> à partir de la branche courante, et s'y place
+git switch -c integration-<prenom>
+# La publie sur GitLab ; -u relie la branche locale à origin/integration-<prenom>
+git push -u origin integration-<prenom>
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice : le push est refusé (« rejected »)</strong></summary>
+
+Une branche `integration-<prenom>` existe déjà sur GitLab, laissée par un essai précédent. Prévenez le formateur : il la supprime, puis relancez le `git push`.
+
+</details>
+
 ---
 
 ## Exercice 2 : Créer une branche de fonctionnalité et committer
@@ -277,12 +300,12 @@ En cas d'incident, une requête suffit pour retrouver le code exact en service. 
 
 ### Étape 1 : Créer la branche de fonctionnalité
 
-**À faire :** créez votre branche de fonctionnalité et vérifiez que vous êtes dessus.
+**À faire :** créez votre branche de fonctionnalité et vérifiez que vous êtes dessus. Vous êtes sur `integration-<prenom>` : la nouvelle branche part de là.
 
 **Terminal `bootstrap`**
 
 ```bash
-# Crée la branche feature/version-<prenom> et s'y place
+# Crée la branche feature/version-<prenom> à partir de integration-<prenom>, et s'y place
 git switch -c feature/version-<prenom>
 # Liste les branches locales : l'astérisque marque la branche courante
 git branch
@@ -432,18 +455,18 @@ git push -u origin feature/version-<prenom>
 Dans GitLab, ouvrez le projet Padel365 → *Merge requests* → *New merge request* :
 
 * **Source branch :** `feature/version-<prenom>`
-* **Target branch :** `pratique-2.1-depart` (attention : **pas** `main`)
+* **Target branch :** `integration-<prenom>`, **votre** branche d'intégration (attention : ni `main`, ni `pratique-2.1-depart`)
 * **Title :** `feat(api): ajouter GET /api/version (<prenom>)`
 * **Description :** une phrase sur le *quoi* et le *pourquoi*, puis la façon de tester (`curl http://localhost:8080/api/version`).
 * **Reviewer :** votre relecteur. Le champ est **plus bas dans le formulaire**, sous *Assignee* : cliquez dessus, tapez son identifiant, puis sélectionnez son nom.
 
-![Formulaire de nouvelle Merge Request : de feature/version-lea vers pratique-2.1-depart, titre, description et reviewer](img/atelier01-11-gitlab-nouvelle-mr-branches.png)
+![Formulaire de nouvelle Merge Request : branches source et cible, titre, description et reviewer (sur la capture, la cible est l'ancienne pratique-2.1-depart)](img/atelier01-11-gitlab-nouvelle-mr-branches.png)
 
 Le champ *Reviewer*, encadré en rouge :
 
 ![Bas du formulaire : le champ Reviewer, sous Assignee, contient le nom du relecteur](img/atelier01-18-gitlab-reviewer-creation.png)
 
-Cliquez sur *Create merge request*. **Ne fusionnez pas.**
+Cliquez sur *Create merge request*. **Ne fusionnez pas vous-même :** c'est votre relecteur qui fusionnera, après sa revue.
 
 <details class="warning" markdown>
 <summary><strong>Vous avez oublié le relecteur ?</strong></summary>
@@ -457,7 +480,7 @@ Inutile de recréer la MR : ouvrez-la et, dans la colonne de droite, cliquez sur
 <div class="admonition warning" markdown>
 <p class="admonition-title"><strong>Piège : la branche cible</strong></p>
 
-GitLab propose `main` par défaut. Une MR vers la mauvaise branche embarque tous les écarts entre les deux branches : vérifiez l'onglet *Changes*, qui ne doit montrer **qu'un seul fichier** et quelques lignes.
+GitLab propose `main` par défaut : choisissez `integration-<prenom>`. Une MR vers la mauvaise branche embarque tous les écarts entre les deux branches : vérifiez l'onglet *Changes*, qui ne doit montrer **qu'un seul fichier** et quelques lignes.
 
 </div>
 
@@ -469,7 +492,8 @@ Vous jouez maintenant **deux rôles**, sur deux MR différentes :
 | :--- | :--- | :--- | :--- |
 | 2 | **Relecteur** | celle de votre collègue | demander une ligne de Javadoc |
 | 3 | **Auteur** | la vôtre | ajouter la Javadoc demandée, puis pousser |
-| 4 | **Relecteur** | celle de votre collègue | vérifier la correction, puis approuver |
+| 4 | **Relecteur** | celle de votre collègue | vérifier la correction, approuver, puis fusionner |
+| 5 | **Auteur** | la vôtre | récupérer la fusion sur votre branche d'intégration |
 
 <div class="admonition tip" markdown>
 <p class="admonition-title"><strong>Deux écrans, deux rôles</strong></p>
@@ -477,8 +501,7 @@ Vous jouez maintenant **deux rôles**, sur deux MR différentes :
 Les captures de cet exercice portent un titre qui dit **de quel côté** elles sont prises :
 
 * **Écran du relecteur** : ce que voit le collègue qui relit (ici Hugo relit la MR de Léa) ;
-* **Écran de l'auteur** : ce que voit celui qui a écrit le code (ici Léa, sur sa propre MR) ;
-* **Écran du formateur** : la fusion, réservée à ceux qui peuvent écrire sur la branche cible.
+* **Écran de l'auteur** : ce que voit celui qui a écrit le code (ici Léa, sur sa propre MR).
 
 Le bouton à cliquer est encadré en rouge.
 
@@ -488,7 +511,7 @@ Le bouton à cliquer est encadré en rouge.
 
 **À faire :** dans GitLab, ouvrez *Merge requests*, puis la MR de votre collègue (son prénom est dans le titre) et l'onglet *Changes*. Vérifiez :
 
-* la branche cible est `pratique-2.1-depart` ;
+* la branche cible est `integration-<prenom de votre collègue>` ;
 * un seul fichier est modifié, sans fichier parasite ;
 * le titre et le message de commit respectent la convention ;
 * le code correspond à ce qui est demandé.
@@ -592,7 +615,7 @@ Attention à ne pas écrire dans la grande zone de commentaire du bas de la page
 
 </details>
 
-### Étape 4 : Vérifier et approuver (relecteur)
+### Étape 4 : Vérifier, approuver et fusionner (relecteur)
 
 **À faire :** lorsque votre collègue a poussé sa correction, revenez sur **sa** MR.
 
@@ -613,22 +636,38 @@ Attention à ne pas écrire dans la grande zone de commentaire du bas de la page
 
 ![Écran du relecteur : le bouton Approve, encadré, en haut de l'onglet Overview](img/atelier01-26-relecteur-approuver.png)
 
-Le formateur fusionnera une MR en démonstration.
-
 ![MR de Hugo approuvée par Léa : « Approved by you »](img/atelier01-15-gitlab-mr-approuvee.png)
 
-<details class="example" markdown>
-<summary><strong>Écran du formateur : la fusion</strong></summary>
+**À faire :** une fois la MR approuvée, fusionnez-la. Laissez cochée la case *Delete source branch* : la branche de fonctionnalité, devenue inutile, sera supprimée de GitLab. Cliquez sur *Merge*.
 
-Un stagiaire (rôle *Developer*) ne voit pas de bouton *Merge* : la branche cible est protégée, seuls ceux qui ont le droit d'y écrire peuvent fusionner (« *Ready to merge by members who can write to the target branch* »). Le formateur, lui, voit le bouton *Merge*. La case *Delete source branch* supprime la branche de fonctionnalité après la fusion.
+**Écran du relecteur, point 5 :** le bouton *Merge*, sous *Ready to merge!*. La ligne au-dessus annonce ce qui sera ajouté à la branche cible : 2 commits et 1 commit de fusion.
 
-![Écran du formateur : MR approuvée, case Delete source branch cochée, bouton Merge encadré](img/atelier01-27-formateur-fusion.png)
+![Écran du relecteur : MR approuvée, case Delete source branch cochée, bouton Merge encadré (sur la capture, la cible est l'ancienne pratique-2.1-depart)](img/atelier01-27-formateur-fusion.png)
 
-Après la fusion, la MR passe à l'état *Merged* : le commit de fusion est ajouté à `pratique-2.1-depart` et la branche `feature/version-lea` est supprimée.
+La MR passe à l'état *Merged*. Vous pouvez fusionner ici parce que la cible, `integration-<prenom>`, n'est pas protégée ; sur `pratique-2.1-depart` ou `main`, protégées, le bouton *Merge* serait remplacé par « *Ready to merge by members who can write to the target branch* ».
 
-![Écran du formateur : MR à l'état Merged, « Merged by Formateur », branche source supprimée](img/atelier01-28-mr-fusionnee.png)
+### Étape 5 : Récupérer la fusion (auteur)
 
-</details>
+**À faire :** quand votre relecteur a fusionné **votre** MR, mettez à jour votre branche d'intégration et regardez son historique.
+
+**Terminal `bootstrap`**
+
+```bash
+# Revient sur votre branche d'intégration
+git switch integration-<prenom>
+# Récupère et applique ce que GitLab a ajouté (la fusion de votre MR)
+git pull
+# Les trois derniers commits, le plus récent en haut
+git log --oneline -3
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quel est le commit le plus récent ? Qui l'a créé : vous, votre relecteur ou GitLab ?
+2. Vous n'avez rien poussé sur `integration-<prenom>` depuis sa création. Comment votre code y est-il arrivé ?
+
+</div>
 
 <div class="admonition info" markdown>
 <p class="admonition-title"><strong>Git et intégration continue</strong></p>
@@ -652,7 +691,7 @@ Dans l'Atelier 05, chaque `git push` sur une branche déclenchera automatiquemen
 * Un `git clone` rapatrie tout l'historique ; `origin/…` désigne l'état d'une branche sur le serveur lors du dernier échange.
 * Une évolution = une **branche de fonctionnalité** courte, des commits au message explicite (`type(périmètre): description`).
 * La **Merge Request** est le lieu de la revue ; un nouveau push la met à jour, on n'en recrée pas une.
-* La branche principale est **protégée** : personne n'y pousse directement, la fusion exige une revue (et bientôt un pipeline vert, Atelier 05).
+* La branche principale est **protégée** : personne n'y pousse directement, la fusion exige une revue (et bientôt un pipeline vert, Atelier 05). Ici, `integration-<prenom>` joue ce rôle : votre code n'y entre que par la MR fusionnée par votre relecteur.
 
 Votre code passe désormais par une branche, une Merge Request et une revue. Reste l'infrastructure, installée à la main et différente d'un environnement à l'autre : l'Atelier 02 la décrit **elle aussi en code**, relu et versionné comme l'application, puis compare une VM à un conteneur.
 
@@ -663,8 +702,9 @@ Votre code passe désormais par une branche, une Merge Request et une revue. Res
 - [ ] `git config --global user.name` et `git config --global user.email` affichent votre identité.
 - [ ] `git branch` affiche `feature/version-<prenom>`, et `git branch -r` affiche `origin/feature/version-<prenom>`.
 - [ ] `git log --oneline pratique-2.1-depart..feature/version-<prenom>` affiche vos **2 commits**, aux messages conformes à la convention.
-- [ ] Votre MR cible `pratique-2.1-depart`, ne modifie qu'un fichier et a son fil de discussion résolu.
-- [ ] Vous avez relu, commenté puis approuvé la MR qui vous est confiée.
+- [ ] Votre MR cible `integration-<prenom>`, ne modifie qu'un fichier, a son fil de discussion résolu et est à l'état *Merged*.
+- [ ] Vous avez relu, commenté, approuvé puis fusionné la MR qui vous est confiée.
+- [ ] Après `git pull`, `git log --oneline -3 integration-<prenom>` montre le commit de fusion en haut.
 - [ ] Vous savez expliquer la différence entre feature branches et trunk-based development.
 
 <details class="example" markdown>
