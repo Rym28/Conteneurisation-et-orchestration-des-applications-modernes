@@ -1744,15 +1744,12 @@
 <p>Vérifiez d'abord, depuis CloudShell, que l'application répond : <code>curl -s -o /dev/null -w "%{http_code}\n" http://&lt;IP publique d'un nœud&gt;:&lt;NodePort&gt;</code> doit afficher <code>200</code>. Si c'est le cas, c'est votre réseau qui bloque les ports <code>30000-32767</code> : faites passer l'application par le port <strong>80</strong> de <code>bootstrap</code>.</p>
 <ol>
 <li>
-<p>Ouvrez le port 80 de <code>bootstrap</code> (une seule fois) et affichez son adresse :</p>
-<p><strong>À faire :</strong> ouvrez le port et relevez l'adresse.</p>
-<p><strong>AWS CloudShell</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Ouvre le port 80 de bootstrap</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>authorize-security-group-ingress<span class="w"> </span>--group-name<span class="w"> </span>bootstrap-sg<span class="w"> </span>--protocol<span class="w"> </span>tcp<span class="w"> </span>--port<span class="w"> </span><span class="m">80</span><span class="w"> </span>--cidr<span class="w"> </span><span class="m">0</span>.0.0.0/0
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Adresse publique de bootstrap</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instances<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>tag:Name,Values<span class="o">=</span>bootstrap<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>instance-state-name,Values<span class="o">=</span>running<span class="w"> </span>--query<span class="w"> </span><span class="s2">"Reservations[0].Instances[0].PublicIpAddress"</span><span class="w"> </span>--output<span class="w"> </span>text
+<p>Le port 80 de <code>bootstrap</code> est déjà ouvert (dès sa création). Affichez son adresse publique :</p>
+<p><strong>À faire :</strong> relevez l'adresse.</p>
+<p><strong>Terminal <code>bootstrap</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Adresse publique de bootstrap</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://checkip.amazonaws.com
 </span></code></pre></div>
-<p>Si la première commande répond <code>InvalidPermission.Duplicate</code>, le port est déjà ouvert : continuez.</p>
 </li>
 <li>
 <p>Dans le <strong>Terminal <code>bootstrap</code></strong>, ouvrez un tunnel vers le Service, et laissez le terminal ouvert. Pour le frontend Padel365 :</p>
@@ -1763,7 +1760,7 @@
 <p><code>sudo</code> permet d'écouter sur le port 80 ; <code>--kubeconfig</code> redonne à <code>kubectl</code>, lancé en root, votre configuration ; <code>--address 0.0.0.0</code> accepte les connexions venues d'Internet. Pour un autre service, remplacez la fin (<code>-n &lt;namespace&gt; svc/&lt;service&gt; 80:&lt;port du service&gt;</code>).</p>
 </li>
 <li>
-<p>Ouvrez <code>http://&lt;IP de bootstrap&gt;</code> (sans numéro de port). <code>Ctrl+C</code> ferme le tunnel ; un seul tunnel à la fois sur le port 80. En fin de formation, refermez le port : <code>aws ec2 revoke-security-group-ingress --group-name bootstrap-sg --protocol tcp --port 80 --cidr 0.0.0.0/0</code>.</p>
+<p>Ouvrez <code>http://&lt;IP de bootstrap&gt;</code> (sans numéro de port). <code>Ctrl+C</code> ferme le tunnel ; un seul tunnel à la fois sur le port 80. Le port se referme tout seul en fin de formation, quand <code>bootstrap</code> est supprimée.</p>
 </li>
 </ol>
 </details>
