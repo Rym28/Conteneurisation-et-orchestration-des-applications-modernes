@@ -798,10 +798,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#etape-1-installer-les-paquets-de-base-sur-une-machine" class="md-nav__link">
+  <a href="#etape-1-installer-trois-paquets-a-la-main" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 1 : Installer les paquets de base sur une machine
+        Étape 1 : Installer trois paquets, à la main
       
     </span>
   </a>
@@ -809,10 +809,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-lire-le-reste-du-socle-a-la-main" class="md-nav__link">
+  <a href="#etape-2-et-pour-finir-le-socle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Lire le reste du socle, à la main
+        Étape 2 : Et pour finir le socle ?
       
     </span>
   </a>
@@ -1385,10 +1385,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#etape-1-installer-les-paquets-de-base-sur-une-machine" class="md-nav__link">
+  <a href="#etape-1-installer-trois-paquets-a-la-main" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 1 : Installer les paquets de base sur une machine
+        Étape 1 : Installer trois paquets, à la main
       
     </span>
   </a>
@@ -1396,10 +1396,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#etape-2-lire-le-reste-du-socle-a-la-main" class="md-nav__link">
+  <a href="#etape-2-et-pour-finir-le-socle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Étape 2 : Lire le reste du socle, à la main
+        Étape 2 : Et pour finir le socle ?
       
     </span>
   </a>
@@ -1654,47 +1654,68 @@
 </details>
 <hr />
 <h2 id="exercice-2-dabord-a-la-main">Exercice 2 : D'abord à la main<a class="headerlink" href="#exercice-2-dabord-a-la-main" title="Permanent link">&para;</a></h2>
-<div class="admonition abstract">
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-<ul>
-<li>Ce que coûte une installation <strong>à la main</strong> : du temps, des commandes à enchaîner sans erreur, et aucune trace de ce qui a été fait.</li>
-<li>Ce qu'Ansible va vous éviter, à l'exercice suivant.</li>
-</ul>
-</div>
-<h3 id="etape-1-installer-les-paquets-de-base-sur-une-machine">Étape 1 : Installer les paquets de base sur une machine<a class="headerlink" href="#etape-1-installer-les-paquets-de-base-sur-une-machine" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> installez à la main, sur la <strong>première</strong> machine seulement, les trois paquets de base du socle, et chronométrez.</p>
+<p><strong>Le but :</strong> jouer l'administrateur d'avant Ansible, le temps de trois paquets. Cinq minutes, pas plus.</p>
+<h3 id="etape-1-installer-trois-paquets-a-la-main">Étape 1 : Installer trois paquets, à la main<a class="headerlink" href="#etape-1-installer-trois-paquets-a-la-main" title="Permanent link">&para;</a></h3>
+<p><strong>À faire :</strong> connectez-vous à votre <strong>première</strong> machine, installez les trois paquets de base, puis revenez sur <code>bootstrap</code>.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Les adresses : la première machine est la première ligne sous [nodes]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># L'adresse de votre première machine : la première ligne sous [nodes]</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>cat<span class="w"> </span>inventaire
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Met à jour la liste des paquets de la première machine (remplacez &lt;ip1&gt; ; attend jusqu'à 5 min si apt est occupé)</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">time</span><span class="w"> </span>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/padel365<span class="w"> </span>ubuntu@&lt;ip1&gt;<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>-o<span class="w"> </span>DPkg::Lock::Timeout<span class="o">=</span><span class="m">300</span><span class="w"> </span>update<span class="w"> </span>-q
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Installe les trois paquets de base</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">time</span><span class="w"> </span>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/padel365<span class="w"> </span>ubuntu@&lt;ip1&gt;<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>-o<span class="w"> </span>DPkg::Lock::Timeout<span class="o">=</span><span class="m">300</span><span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>-q<span class="w"> </span>curl<span class="w"> </span>chrony<span class="w"> </span>fail2ban
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Vous voilà sur la machine (remplacez &lt;ip1&gt; ; à la question « Are you sure… », répondez yes)</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/padel365<span class="w"> </span>ubuntu@&lt;ip1&gt;
 </span></code></pre></div>
-<p>Résultat attendu : la dernière ligne de chaque commande donne sa durée (<code>real</code>), quelques secondes chacune.</p>
-<h3 id="etape-2-lire-le-reste-du-socle-a-la-main">Étape 2 : Lire le reste du socle, à la main<a class="headerlink" href="#etape-2-lire-le-reste-du-socle-a-la-main" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> <strong>ne lancez pas</strong> ces commandes. Lisez-les et comptez-les : c'est ce qu'il faudrait taper, machine par machine, pour finir le socle à la main.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Sur une machine (après ssh ubuntu@&lt;ip&gt;) : le socle complet, à la main</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>update<span class="w">                                   </span><span class="c1"># 1. la liste des paquets</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>curl<span class="w"> </span>chrony<span class="w"> </span>fail2ban<span class="w">          </span><span class="c1"># 2. les paquets de base (fait à l'étape 1)</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>&lt;prenom&gt;<span class="w">                 </span><span class="c1"># 3. le compte administrateur</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>sudo<span class="w"> </span>&lt;prenom&gt;<span class="w">                        </span><span class="c1"># 4. ... avec les droits administrateur</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/home/&lt;prenom&gt;/.ssh<span class="w">                     </span><span class="c1"># 5. le dossier de sa clé</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/home/&lt;prenom&gt;/.ssh/authorized_keys<span class="w">         </span><span class="c1"># 6. coller sa clé publique, sans erreur</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>&lt;prenom&gt;:<span class="w"> </span>/home/&lt;prenom&gt;/.ssh<span class="w">           </span><span class="c1"># 7. le dossier lui appartient</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/home/&lt;prenom&gt;/.ssh<span class="w">                    </span><span class="c1"># 8. et lui seul y accède</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/ssh/sshd_config<span class="w">                        </span><span class="c1"># 9. PasswordAuthentication no</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-t<span class="w">                                          </span><span class="c1"># 10. vérifier le fichier avant de redémarrer</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>ssh<span class="w">                            </span><span class="c1"># 11. SSH relit sa configuration</span>
-</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>docker.io<span class="w">                     </span><span class="c1"># 12. Docker</span>
-</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>docker<span class="w"> </span>&lt;prenom&gt;<span class="w">                      </span><span class="c1"># 13. le compte dans le groupe docker</span>
+<p><strong>Terminal <code>padel365-dev-1</code></strong> (l'invite affiche <code>ubuntu@ip-…</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># La liste des paquets disponibles, puis les trois paquets ; time affiche la durée (ligne real)</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">time</span><span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">time</span><span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>curl<span class="w"> </span>chrony<span class="w"> </span>fail2ban
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Retour sur bootstrap</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">exit</span>
 </span></code></pre></div>
+<details class="tip">
+<summary><strong>Indice : « Could not get lock »</strong></summary>
+<p>La machine vient de démarrer et installe ses mises à jour : attendez une minute, puis relancez la même commande.</p>
+</details>
+<h3 id="etape-2-et-pour-finir-le-socle">Étape 2 : Et pour finir le socle ?<a class="headerlink" href="#etape-2-et-pour-finir-le-socle" title="Permanent link">&para;</a></h3>
+<p>Vous avez fait la première ligne. Voici ce qu'il resterait à taper, <strong>sur chaque machine</strong> :</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">À faire à la main</th>
+<th style="text-align: right;">Commandes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Paquets de base (mise à jour, installation) : <strong>fait</strong></td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compte administrateur, avec les droits <code>sudo</code></td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sa clé SSH (dossier, fichier, propriétaire, droits)</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSH sans mot de passe (modifier, vérifier, redémarrer)</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Docker, et le compte dans son groupe</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total, pour une machine</strong></td>
+<td style="text-align: right;"><strong>13</strong></td>
+</tr>
+</tbody>
+</table>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Combien de temps a pris l'étape 1, pour <strong>une</strong> machine et <strong>trois</strong> paquets ?</li>
-<li>Combien de commandes faut-il pour le socle complet sur <strong>une</strong> machine ? Sur <strong>2</strong> ? Sur <strong>30</strong> ?</li>
-<li>Dans six mois, une machine se comporte différemment des autres. Comment savoir ce qui a été tapé sur chacune ?</li>
+<li>Combien de temps ont pris vos deux commandes ?</li>
+<li>Combien de commandes pour le socle sur <strong>2</strong> machines ? Sur <strong>30</strong> ?</li>
+<li>Dans six mois, une machine se comporte différemment des autres. Comment savoir ce qui a été tapé dessus ?</li>
 </ol>
 </div>
 <hr />
