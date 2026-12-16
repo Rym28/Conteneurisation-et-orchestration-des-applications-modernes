@@ -172,8 +172,11 @@ ssh -i ~/.ssh/padel365 ubuntu@<ip1>
 **Terminal `padel365-dev-1`** (l'invite affiche `ubuntu@ip-…`)
 
 ```bash
-# La liste des paquets disponibles, puis les trois paquets ; time affiche la durée (ligne real)
+# time : chronomètre la commande qui suit (à la fin, ligne real = durée)
+# sudo : en administrateur ; apt-get update : télécharge la liste à jour des paquets Ubuntu
 time sudo apt-get update
+# install -y : installe sans demander de confirmation, trois paquets :
+#   curl (tester un site web), chrony (garder l'heure exacte), fail2ban (bloquer les attaques par mot de passe)
 time sudo apt-get install -y curl chrony fail2ban
 # Retour sur bootstrap
 exit
