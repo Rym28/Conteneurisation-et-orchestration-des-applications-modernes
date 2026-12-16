@@ -1556,8 +1556,8 @@
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>version
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Lance un conteneur Nginx qui attend</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>capot<span class="w"> </span>nginx:1.27-alpine
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># La chaîne de processus : containerd-shim (le parent) puis nginx (le conteneur)</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ps<span class="w"> </span>-ef<span class="w"> </span>--forest<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span>containerd-shim
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># L'arbre des processus, réduit à la ligne du conteneur : parent ─ enfant</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>pstree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nginx
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Nettoie</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>capot
 </span></code></pre></div>
@@ -1565,13 +1565,13 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Dans <code>docker version</code>, quels composants le bloc <code>Server</code> cite-t-il, en plus du moteur Docker ?</li>
-<li>Quel est le processus <strong>parent</strong> de <code>nginx: master process</code> ? Quel composant de l'architecture de Docker est-ce ?</li>
+<li>Sur la ligne affichée, quel processus est le <strong>parent</strong> de <code>nginx</code> ? Quel composant de l'architecture de Docker est-ce ?</li>
 <li>Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?</li>
 </ol>
 </div>
 <details class="tip">
 <summary><strong>Indice : lire l'arborescence</strong></summary>
-<p><code>ps -ef --forest</code> dessine les processus en arbre : chaque niveau d'indentation est un enfant du précédent. Le nom du conteneur n'y apparaît pas : dans la sortie déjà affichée, repérez la ligne <code>nginx: master process</code> ; son parent est la ligne juste au-dessus.</p>
+<p><code>pstree</code> dessine les processus en arbre et se lit de gauche à droite : <code>A─┬─B</code> veut dire que A est le parent de B. Le nom à gauche de <code>nginx</code> est donc son parent (les <code>2*[nginx]</code> à droite sont ses processus enfants).</p>
 </details>
 <details class="tip">
 <summary><strong>Indice : question 3</strong></summary>
