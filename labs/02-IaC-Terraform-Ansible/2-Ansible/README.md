@@ -191,16 +191,16 @@ La machine vient de démarrer et installe ses mises à jour : attendez une minut
 
 ### Étape 2 : Et pour finir le socle ?
 
-Vous avez fait la première ligne. Voici ce qu'il resterait à taper, **sur chaque machine** :
+Vous avez fait la première ligne. Voici ce qu'il resterait à taper, **sur chaque machine**, pour l'administratrice `lea` de l'exemple. **Lisez-les seulement, ne les tapez pas.**
 
-| À faire à la main | Commandes |
-| :--- | ---: |
-| Paquets de base (mise à jour, installation) : **fait** | 2 |
-| Compte administrateur, avec les droits `sudo` | 2 |
-| Sa clé SSH (dossier, fichier, propriétaire, droits) | 4 |
-| SSH sans mot de passe (modifier, vérifier, redémarrer) | 3 |
-| Docker, et le compte dans son groupe | 2 |
-| **Total, pour une machine** | **13** |
+| À faire à la main | Commandes à taper | Nombre |
+| :--- | :--- | ---: |
+| Paquets de base : **fait** | `sudo apt-get update`<br>`sudo apt-get install -y curl chrony fail2ban` | 2 |
+| Compte administrateur, avec les droits `sudo` | `sudo useradd -m -s /bin/bash lea`<br>`sudo usermod -aG sudo lea` | 2 |
+| Sa clé SSH : le dossier, la clé collée à la main, le propriétaire, les droits | `sudo mkdir /home/lea/.ssh`<br>`sudo nano /home/lea/.ssh/authorized_keys`<br>`sudo chown -R lea: /home/lea/.ssh`<br>`sudo chmod 700 /home/lea/.ssh` | 4 |
+| SSH sans mot de passe : modifier, vérifier, redémarrer | `sudo nano /etc/ssh/sshd_config`<br>`sudo sshd -t`<br>`sudo systemctl restart ssh` | 3 |
+| Docker, et le compte dans son groupe | `sudo apt-get install -y docker.io`<br>`sudo usermod -aG docker lea` | 2 |
+| **Total, pour une machine** | | **13** |
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
