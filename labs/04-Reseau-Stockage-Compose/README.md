@@ -354,18 +354,16 @@ cp .env.example .env
 
 ### Étape 2 : Lancer l'application
 
-**À faire :** lancez l'application complète en passant le commit Git à l'API, puis vérifiez l'état des services et interrogez l'API **à travers le frontend**.
+**À faire :** lancez l'application complète, puis vérifiez l'état des services et interrogez l'API **à travers le frontend**.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Le commit courant, en abrégé : il sera écrit dans l'image de l'API
-git rev-parse --short HEAD
-# Construit les images manquantes et lance db, api et web (remplacez <commit> par la valeur affichée)
-GIT_COMMIT=<commit> docker compose up -d --build
+# Construit les images manquantes et lance db, api et web
+docker compose up -d --build
 # État des services (relancez tant que l'API est en « health: starting »)
 docker compose ps
-# L'API, à travers le frontend (port 8080) : version et commit
+# L'API, à travers le frontend (port 8080) : version, et commit « local » (valeur par défaut de GIT_COMMIT)
 curl -s localhost:8080/api/version
 # Le réseau créé par Compose
 docker network ls --filter name=padel365
