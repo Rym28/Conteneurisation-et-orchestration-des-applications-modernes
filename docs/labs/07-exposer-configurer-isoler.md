@@ -41,7 +41,7 @@ Navigateur ──► :30080 (NodePort) ──► Traefik ──► Gateway « pa
 * Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
 * **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller).
 * Chaque fichier à compléter a sa **réponse** dans un encadré replié : ouvrez-le si vous bloquez plus de 2 minutes.
-* Pour repartir de zéro à tout moment, ouvrez l'encadré « Repartez de zéro » de l'étape 0.
+* Pour repartir de zéro à tout moment : relancez `atelier 07`.
 
 </div>
 
@@ -74,7 +74,7 @@ Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer
 1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
 2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
 3. Elle place le dépôt sur la branche de départ `main`, à jour.
-4. Si Padel365 ne tourne pas déjà (Atelier 06 non fait), elle le déploie en version 1.4.1 dans le namespace `padel365` : elle vous demande alors votre identifiant GitLab et votre jeton, pour l'accès au registre.
+4. Si Padel365 tourne déjà (fin de l'Atelier 06, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en 1.4.1, frontend sans NodePort, ni Gateway, ni ConfigMap, ni NetworkPolicy. Sinon, elle la déploie en version 1.4.1 dans le namespace `padel365` : elle vous demande alors votre identifiant GitLab et votre jeton, pour l'accès au registre.
 5. Elle calcule votre nom de domaine `padel365.<ip-de-k8s-control>.sslip.io` et le range dans la variable `HOTE`.
 
 Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
@@ -87,9 +87,7 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Supprime le namespace et tout ce qu'il contient
-kubectl delete namespace padel365
-# Redéploie Padel365 1.4.1
+# Remet Padel365 dans l'état de départ de l'atelier (Traefik, s'il est installé, est gardé)
 atelier 07
 ```
 

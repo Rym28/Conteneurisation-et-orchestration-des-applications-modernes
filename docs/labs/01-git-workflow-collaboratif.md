@@ -37,6 +37,7 @@ Votre mission : livrer ce point d'entrée en respectant le nouveau workflow.
 * Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les **après** avoir lancé les commandes et répondu aux questions, pour vérifier.
 * **C'est vous qui écrivez.** Un tableau vous dit ce qu'il faut obtenir ; les encadrés **« Indice »** vous aident par paliers. Toutes les commandes sont données, dans le texte ou dans un encadré replié.
 * Remplacez partout `<prenom>` par votre prénom en minuscules, sans accent (exemple : `lea`).
+* Pour recommencer l'atelier à tout moment : `atelier 01`, puis reprenez à l'étape 2. Votre ancien dossier est mis de côté, rien n'est perdu.
 * Les captures suivent **Léa**, qui travaille à deux avec **Hugo** (ils se relisent mutuellement), sur un serveur de démonstration en HTTP (`http://gitlab.local`). Vos numéros de commit et l'adresse de votre serveur seront différents.
 * Dans les captures de GitLab, la Merge Request vise encore `pratique-2.1-depart` : chez vous, elle vise **votre** branche `integration-<prenom>`.
 
@@ -121,6 +122,13 @@ git clone "$GITLAB_URL/padel365/padel365.git"
 # Entre dans le dépôt cloné
 cd padel365
 ```
+
+<details class="tip" markdown>
+<summary><strong>Le clone échoue : <code>destination path 'padel365' already exists</code></strong></summary>
+
+Le dossier existe déjà (essai précédent ou autre atelier). Lancez `atelier 01` : il le met de côté, sans rien supprimer. Puis relancez le bloc de clone.
+
+</details>
 
 <details class="warning" markdown>
 <summary><strong>Le clone échoue : <code>certificate subject name (...) does not match target host name</code></strong></summary>
@@ -282,7 +290,12 @@ git push -u origin integration-<prenom>
 <details class="tip" markdown>
 <summary><strong>Indice : le push est refusé (« rejected »)</strong></summary>
 
-Une branche `integration-<prenom>` existe déjà sur GitLab, laissée par un essai précédent. Prévenez le formateur : il la supprime, puis relancez le `git push`.
+Une branche `integration-<prenom>` existe déjà sur GitLab, laissée par un essai précédent. Repartez de zéro (votre prénom vous est demandé), puis reprenez à l'étape 2 :
+
+```bash
+# Met l'ancien dossier de côté et supprime vos branches de l'essai précédent sur GitLab
+atelier 01
+```
 
 </details>
 

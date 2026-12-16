@@ -344,6 +344,8 @@ Chaque atelier commence par une seule commande, `atelier <numéro>` (par exemple
 
 Vos modifications en cours ne sont jamais perdues : la commande les range (`git stash list` pour les voir, `git stash pop` pour les reprendre).
 
+**Pour recommencer un atelier** (essai raté, environnement modifié), relancez simplement la même commande : elle remet l'état de départ de l'atelier. Pour l'Atelier 01, qui commence par le clone, `atelier 01` met votre ancien dossier de côté et supprime vos branches de l'essai précédent.
+
 **Si `atelier` est introuvable (`command not found`)**, votre environnement a été créé avant cette commande :
 
 **Terminal `bootstrap`**

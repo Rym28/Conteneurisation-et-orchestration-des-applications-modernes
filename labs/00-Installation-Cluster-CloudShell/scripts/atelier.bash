@@ -14,6 +14,7 @@
 atelier() {
   local n="${1:-}" branche=""
   case "$n" in
+    01|1)          n=01 ;;
     02|2|02-1|2-1) n=02-1; branche=pratique-iac-depart ;;
     02-2|2-2)      n=02-2; branche=pratique-ansible-depart ;;
     03|3)          n=03;   branche=pratique-3.1-depart ;;
@@ -24,13 +25,16 @@ atelier() {
     06-2|6-2)      n=06-2; branche=main ;;
     07|7)          n=07;   branche=main ;;
     08|8)          n=08;   branche=main ;;
-    *) echo "Usage : atelier <numéro>   (02-1, 02-2, 03, 04, 05-1, 05-2, 06-1, 06-2, 07, 08)"; return 1 ;;
+    *) echo "Usage : atelier <numéro>   (01, 02-1, 02-2, 03, 04, 05-1, 05-2, 06-1, 06-2, 07, 08)"; return 1 ;;
   esac
   [ -n "${GITLAB_URL:-}" ] || { echo "GITLAB_URL est vide : fermez puis rouvrez le terminal bootstrap (Atelier 00)."; return 1; }
 
   echo "==> Atelier $n : préparation"
   # 1. Dépôt de la formation à jour (énoncés, scripts, cette commande)
   git -C ~/formation pull -q --ff-only 2>/dev/null && . ~/formation/labs/00-Installation-Cluster-CloudShell/scripts/atelier.bash
+
+  # 01 : l'atelier commence par le clone ; « atelier 01 » sert seulement à repartir de zéro
+  if [ "$n" = 01 ]; then _atelier_01; return; fi
 
   # 2. Padel365 cloné (Git demande votre identifiant GitLab, puis votre jeton comme mot de passe)
   if [ ! -d ~/padel365/.git ]; then
@@ -101,6 +105,24 @@ mesure() {
   curl -s -o /dev/null -w "classement : %{time_total} s (code %{http_code})\n" "http://$HOTE:30080/api/classement"
 }
 
+# Atelier 01 : repartir de zéro. L'ancien dossier ~/padel365 est mis de côté (rien n'est perdu)
+# et vos deux branches de l'essai précédent sont supprimées de GitLab.
+_atelier_01() {
+  local p d w
+  read -rp "    Votre prénom, comme dans vos branches (integration-<prenom>) : " p
+  [ -n "$p" ] || { echo "    Prénom vide : rien n'est fait."; return 1; }
+  w=$(mktemp -d); git -C "$w" init -q
+  for b in "integration-$p" "feature/version-$p"; do
+    git -C "$w" push -q "$GITLAB_URL/padel365/padel365.git" --delete "$b" 2>/dev/null && echo "    Branche $b supprimée de GitLab."
+  done
+  rm -rf "$w"
+  if [ -d ~/padel365 ]; then
+    d=~/padel365-essai-$(date +%Hh%M); mv ~/padel365 "$d" && echo "    Ancien dossier mis de côté : $d"
+  fi
+  cd ~ || return 1
+  echo "==> Prêt pour l'Atelier 01 : reprenez à l'étape 2 (le clone)."
+}
+
 # Atelier 04 : repartir de zéro et ouvrir Padel365 au navigateur
 _atelier_04() {
   git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)."
@@ -147,7 +169,8 @@ _atelier_padel365() {
   # api et web (Deployments) + db (StatefulSet)
   if [ "$(kubectl get deploy,statefulset -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; then
     kubectl config set-context --current --namespace=padel365 >/dev/null
-    echo "    Padel365 tourne déjà dans le namespace padel365 : conservé."
+    echo "    Padel365 tourne déjà dans le namespace padel365 : remis dans l'état de départ."
+    _atelier_remettre "$version"
     return 0
   fi
   echo "    Padel365 n'est pas déployé : déploiement de la version $version (2 à 3 minutes)."
@@ -164,6 +187,29 @@ _atelier_padel365() {
   sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:$version#" ~/padel365/k8s/*.yaml | kubectl apply -f - >/dev/null
   kubectl rollout status deploy/padel365-api --timeout=5m >/dev/null && echo "    Padel365 $version déployé." \
     || { echo "    L'API ne démarre pas : kubectl get pods (jeton incorrect ? ErrImagePull)"; return 1; }
+}
+
+# Ateliers 06-2 et 07 : Padel365 déjà déployé, mais peut-être modifié par un essai précédent
+# (06-2 : autre version, répliques, sonde ; 07 : NodePort, Gateway, ConfigMap, NetworkPolicy).
+# On remet l'état de départ de l'atelier sans redéployer (quelques secondes, aucun jeton demandé).
+_atelier_remettre() {
+  local version="$1" k="kubectl -n padel365"
+  $k delete pod sonde dns intrus --ignore-not-found --grace-period=1 >/dev/null 2>&1   # attend la fin : « sonde » peut être relancée aussitôt
+  $k delete networkpolicy --all >/dev/null 2>&1
+  $k delete httproute,gateway --all >/dev/null 2>&1
+  $k set env deploy/padel365-api PADEL365_DEMO_LATENCECLASSEMENTMS- >/dev/null 2>&1
+  $k delete configmap padel365-api-config --ignore-not-found >/dev/null 2>&1
+  if [ "$($k get svc padel365-web -o jsonpath='{.spec.type}' 2>/dev/null)" = NodePort ]; then
+    $k patch svc padel365-web --type json \
+      -p '[{"op":"replace","path":"/spec/type","value":"ClusterIP"},{"op":"remove","path":"/spec/ports/0/nodePort"}]' >/dev/null
+  fi
+  $k set image deploy/padel365-api api="$REGISTRE/padel365/padel365/api:$version" >/dev/null
+  $k set image deploy/padel365-web web="$REGISTRE/padel365/padel365/web:1.4.0" >/dev/null
+  $k scale deploy/padel365-api --replicas=2 >/dev/null
+  $k scale deploy/padel365-web --replicas=1 >/dev/null
+  $k rollout status deploy/padel365-api --timeout=5m >/dev/null && $k rollout status deploy/padel365-web --timeout=3m >/dev/null \
+    && echo "    API $version (2 répliques), frontend 1.4.0, sans NodePort, Gateway, ConfigMap ni NetworkPolicy." \
+    || echo "    L'API ne redémarre pas : relancez atelier, ou kubectl delete namespace padel365 puis atelier."
 }
 
 # Atelier 02-2 : les machines de la partie 1 existent-elles (état Terraform avec des adresses) ?

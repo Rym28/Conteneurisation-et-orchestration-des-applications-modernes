@@ -72,7 +72,7 @@ Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer
 1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
 2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
 3. Elle place le dépôt sur la branche de départ `main`, à jour.
-4. Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces `padel365`, `padel365-dev`, `padel365-prod`) : vous partez d'un cluster libre.
+4. Elle supprime ce que les Ateliers 06 à 08 ont pu laisser dans le cluster (namespaces `padel365`, `padel365-dev`, `padel365-prod`) : vous partez d'un cluster libre. Elle arrête aussi un ancien tunnel `kubectl port-forward` et Padel365 lancée par Compose (Atelier 04), pour libérer le port 8080 du navigateur.
 
 Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 
@@ -84,11 +84,11 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Supprime le namespace de l'atelier et tout ce qu'il contient
-kubectl delete namespace padel365 --wait=true
+# Vide le cluster et remet le dépôt dans l'état de départ (une minute au plus)
+atelier 06-1
 ```
 
-Puis reprenez l'exercice 2.
+Puis reprenez l'exercice 1.
 
 </details>
 

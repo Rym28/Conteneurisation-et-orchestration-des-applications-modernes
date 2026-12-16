@@ -64,7 +64,8 @@ Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer
 
 1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
 2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver), et place le dépôt sur `main`, à jour.
-3. Si Padel365 tourne déjà dans le namespace `padel365` (fin de la partie 1), elle la garde telle quelle. Sinon, elle la déploie en version `1.4.0` : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.
+3. Si Padel365 tourne déjà dans le namespace `padel365` (fin de la partie 1, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en `1.4.0` à 2 répliques, frontend à 1, plus de sonde. Sinon, elle la déploie en version `1.4.0` : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.
+4. Elle arrête aussi un ancien tunnel `kubectl port-forward` et Padel365 lancée par Compose (Atelier 04), pour libérer le port 8080 du navigateur.
 
 Elle vous laisse dans `~/padel365`, avec `padel365` comme namespace par défaut de `kubectl`.
 
@@ -76,9 +77,7 @@ Elle vous laisse dans `~/padel365`, avec `padel365` comme namespace par défaut 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Supprime le namespace de l'atelier et tout ce qu'il contient
-kubectl delete namespace padel365 --wait=true
-# Redéploie Padel365 en 1.4.0
+# Remet Padel365 dans l'état de départ de l'atelier (API 1.4.0, 2 répliques)
 atelier 06-2
 ```
 
