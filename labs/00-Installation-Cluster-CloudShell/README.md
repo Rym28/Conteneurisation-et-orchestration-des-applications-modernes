@@ -271,20 +271,16 @@ Une application exposée par un NodePort s'ouvre ensuite à l'adresse `http://<I
 
 Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /dev/null -w "%{http_code}\n" http://<IP publique d'un nœud>:<NodePort>` doit afficher `200`. Si c'est le cas, c'est votre réseau qui bloque les ports `30000-32767` : faites passer l'application par le port **80** de `bootstrap`.
 
-1. Ouvrez le port 80 de `bootstrap` (une seule fois) et affichez son adresse :
+1. Le port 80 de `bootstrap` est déjà ouvert (dès sa création). Affichez son adresse publique :
 
-    **À faire :** ouvrez le port et relevez l'adresse.
+    **À faire :** relevez l'adresse.
 
-    **AWS CloudShell**
+    **Terminal `bootstrap`**
 
     ```bash
-    # Ouvre le port 80 de bootstrap
-    aws ec2 authorize-security-group-ingress --group-name bootstrap-sg --protocol tcp --port 80 --cidr 0.0.0.0/0
     # Adresse publique de bootstrap
-    aws ec2 describe-instances --filters Name=tag:Name,Values=bootstrap Name=instance-state-name,Values=running --query "Reservations[0].Instances[0].PublicIpAddress" --output text
+    curl -s https://checkip.amazonaws.com
     ```
-
-    Si la première commande répond `InvalidPermission.Duplicate`, le port est déjà ouvert : continuez.
 
 2. Dans le **Terminal `bootstrap`**, ouvrez un tunnel vers le Service, et laissez le terminal ouvert. Pour le frontend Padel365 :
 
@@ -297,7 +293,7 @@ Vérifiez d'abord, depuis CloudShell, que l'application répond : `curl -s -o /d
 
     `sudo` permet d'écouter sur le port 80 ; `--kubeconfig` redonne à `kubectl`, lancé en root, votre configuration ; `--address 0.0.0.0` accepte les connexions venues d'Internet. Pour un autre service, remplacez la fin (`-n <namespace> svc/<service> 80:<port du service>`).
 
-3. Ouvrez `http://<IP de bootstrap>` (sans numéro de port). `Ctrl+C` ferme le tunnel ; un seul tunnel à la fois sur le port 80. En fin de formation, refermez le port : `aws ec2 revoke-security-group-ingress --group-name bootstrap-sg --protocol tcp --port 80 --cidr 0.0.0.0/0`.
+3. Ouvrez `http://<IP de bootstrap>` (sans numéro de port). `Ctrl+C` ferme le tunnel ; un seul tunnel à la fois sur le port 80. Le port se referme tout seul en fin de formation, quand `bootstrap` est supprimée.
 
 </details>
 

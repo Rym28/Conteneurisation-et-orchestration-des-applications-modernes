@@ -32,7 +32,7 @@ compose.yaml ── web (Nginx, port 8080) ──/api──► api (Spring Boot,
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Une commande déjà vue (Ateliers 02 et 03) n'est plus donnée : retrouvez-la, ou ouvrez l'**indice**.
+* Toutes les commandes sont données : copiez-les. Si une étape tourne mal, relancez `atelier 04` : vous repartez de zéro, sans rien perdre d'autre.
 * Pour modifier un fichier sur `bootstrap` : `micro fichier`, `Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter.
 
 </div>
@@ -41,7 +41,7 @@ compose.yaml ── web (Nginx, port 8080) ──/api──► api (Spring Boot,
 
 ## Étape 0 : Préparer le terminal `bootstrap`
 
-**À faire :** ouvrez `bootstrap`, placez-vous sur la branche de départ, reprenez le Dockerfile de l'API depuis `main` et téléchargez l'image de l'API publiée par le formateur.
+**À faire :** ouvrez `bootstrap`, préparez l'atelier, puis téléchargez l'image de l'API publiée par le formateur.
 
 **AWS CloudShell, dossier `~`**
 
@@ -53,9 +53,9 @@ ssh bootstrap
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Prépare le terminal pour cet atelier (branche de départ, Dockerfile de l'API repris de main)
+# Prépare l'atelier (branche de départ, ménage d'un essai précédent, adresse de Padel365)
 atelier 04
-# Se connecte au registre (identifiant GitLab, puis jeton)
+# Se connecte au registre (identifiant GitLab, puis jeton) ; « Login Succeeded » attendu
 docker login $REGISTRE
 # Télécharge l'image de l'API 1.4.0
 docker pull $REGISTRE/padel365/padel365/api:1.4.0
@@ -70,28 +70,10 @@ Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer
 2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
 3. Elle place le dépôt sur la branche de départ `pratique-3.1-depart`, à jour.
 4. Elle reprend de `main` le Dockerfile corrigé de l'API (`api/Dockerfile`, `api/.dockerignore`) : l'Atelier 03 n'est pas nécessaire.
+5. Elle supprime ce qu'un essai précédent a laissé : conteneurs `db` et `api`, réseau `padel-net`, volumes, application Compose.
+6. Elle affiche l'adresse où Padel365 s'ouvrira dans votre navigateur, à l'exercice 4.
 
 Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
-
-</details>
-
-<details class="warning" markdown>
-<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
-
-**Terminal `bootstrap`, dossier `~/padel365`**
-
-```bash
-# Supprime les conteneurs créés à la main (une erreur « No such container » est sans importance)
-docker rm -f db api test
-# Supprime le réseau créé à la main
-docker network rm padel-net
-# Supprime le volume créé à la main
-docker volume rm pgdata
-# Se place dans le dépôt
-cd ~/padel365
-# Arrête l'application Compose et supprime son volume
-docker compose down -v
-```
 
 </details>
 
@@ -137,9 +119,11 @@ docker network create padel-net
 docker run -d --name db --network padel-net -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
 # Même ping par le nom, depuis un conteneur jetable branché sur le même réseau
 docker run --rm --network padel-net alpine:3.21 ping -c 1 db
-# Un conteneur sans aucun réseau ne voit que sa boucle locale
-docker run --rm --network none alpine:3.21 ip -o addr
+# Même essai depuis un conteneur sans aucun réseau, vers Internet cette fois (8.8.8.8)
+docker run --rm --network none alpine:3.21 ping -c 1 8.8.8.8
 ```
+
+Résultats attendus : sur `padel-net`, `1 packets received` (la base répond) ; sans réseau, `Network unreachable`.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -154,7 +138,7 @@ docker run --rm --network none alpine:3.21 ip -o addr
 <summary><strong>Indice : questions 1 et 3</strong></summary>
 
 * Question 1 : relisez le cadre « Ce que vous allez comprendre » ; que devient l'adresse d'un conteneur supprimé puis recréé ?
-* Question 3 : avec `host`, le conteneur utilise directement les ports de la machine (pas de `-p`) ; avec `none`, il n'a que sa boucle locale, comme l'a montré la dernière commande.
+* Question 3 : avec `host`, le conteneur utilise directement les ports de la machine (pas de `-p`) ; avec `none`, il ne joint rien, pas même Internet, comme l'a montré la dernière commande.
 
 </details>
 
@@ -180,18 +164,18 @@ docker run -d --name api --network padel-net -p 8081:8080 \
   -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/padel365 \
   -e SPRING_DATASOURCE_PASSWORD=atelier \
   $REGISTRE/padel365/padel365/api:1.4.0
-# Suit le journal jusqu'à « Started Padel365Application » (Ctrl+C pour quitter le suivi)
+# Suit le journal jusqu'à « Started Padel365Application », environ 20 secondes (Ctrl+C pour quitter le suivi)
 docker logs -f api
 ```
 
-**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis regardez, dans la colonne `PORTS` de `docker ps`, ce qui est publié sur `bootstrap` : l'API a `0.0.0.0:8081->8080/tcp`, la base seulement `5432/tcp`, sans flèche.
+**À faire :** interrogez l'API depuis `bootstrap`, vérifiez son utilisateur, puis regardez la colonne `PORTS` de `docker ps` : l'API a `0.0.0.0:8081->8080/tcp` (publié sur `bootstrap`), la base seulement `5432/tcp`, sans flèche (pas publié).
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le classement, calculé par l'API à partir de la base
 curl -s localhost:8081/api/classement
-# Utilisateur du processus de l'API
+# Numéro de l'utilisateur qui fait tourner l'API (10001 : pas root)
 docker exec api id -u
 # Les conteneurs en marche : la colonne PORTS montre ce qui est publié sur bootstrap
 docker ps
@@ -209,7 +193,7 @@ docker ps
 <details class="tip" markdown>
 <summary><strong>Indice : d'où viennent les joueurs ?</strong></summary>
 
-Relisez le début du journal de l'API : `docker logs api | grep -i migrat`. Les lignes affichées montrent ce que l'API a fait dans la base à son démarrage.
+Affichez les lignes du journal de l'API qui parlent de « migration » : `docker logs api | grep -i migrat`. Elles montrent ce que l'API a écrit dans la base à son démarrage.
 
 </details>
 
@@ -232,17 +216,16 @@ Relisez le début du journal de l'API : `docker logs api | grep -i migrat`. Les 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Enregistre un match par l'API
-curl -s -X POST localhost:8081/api/matchs -H 'Content-Type: application/json' \
-  -d "{\"joueLe\":\"2026-01-10\",\"lieu\":\"Atelier 04\",\"joueurA1\":1,\"joueurA2\":2,\"joueurB1\":3,\"joueurB2\":4,\"score\":\"6-4 6-3\"}"
-# Compte les matchs : 12 de démonstration + le vôtre
+# Enregistre un match par l'API (une seule ligne, à copier en entier)
+curl -s -X POST localhost:8081/api/matchs -H 'Content-Type: application/json' -d '{"joueLe":"2026-01-10","lieu":"Atelier 04","joueurA1":1,"joueurA2":2,"joueurB1":3,"joueurB2":4,"score":"6-4 6-3"}'
+# Compte les matchs : 12 de démonstration + le vôtre = 13
 curl -s localhost:8081/api/matchs | jq length
 # Supprime la base, puis la recrée avec la même commande qu'à l'exercice 1
 docker rm -f db
 docker run -d --name db --network padel-net -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
-# Redémarre l'API pour qu'elle recrée le schéma dans la nouvelle base
+# Redémarre l'API pour qu'elle remplisse la nouvelle base
 docker restart api
-# Laisse 25 secondes à l'API pour démarrer
+# Attend 25 secondes, le temps que l'API démarre
 sleep 25
 # Recompte les matchs
 curl -s localhost:8081/api/matchs | jq length
@@ -250,14 +233,30 @@ curl -s localhost:8081/api/matchs | jq length
 
 ### Étape 2 : Garder ses données
 
-**À faire :** recommencez avec un **volume** nommé `pgdata` monté sur `/var/lib/postgresql/data` : créez le volume, recréez `db` avec `-v`, redémarrez l'API, enregistrez un match, puis supprimez et recréez `db` **avec le même volume**. Le match doit survivre.
+**À faire :** recommencez avec un **volume** nommé `pgdata`, monté dans le dossier où PostgreSQL range ses fichiers (`/var/lib/postgresql/data`). Le match doit survivre à la recréation de `db`.
 
-<details class="tip" markdown>
-<summary><strong>Indice : les commandes</strong></summary>
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-`docker volume create pgdata`, puis la commande `docker run … postgres:17-alpine` de l'étape 1 avec l'option `-v pgdata:/var/lib/postgresql/data`. Après chaque recréation de `db` : `docker restart api`, puis attendre une vingtaine de secondes.
-
-</details>
+```bash
+# Crée le volume
+docker volume create pgdata
+# Recrée la base, cette fois avec le volume (option -v volume:dossier)
+docker rm -f db
+docker run -d --name db --network padel-net -v pgdata:/var/lib/postgresql/data -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
+# Redémarre l'API, attend qu'elle démarre, puis enregistre un match
+docker restart api
+sleep 25
+curl -s -X POST localhost:8081/api/matchs -H 'Content-Type: application/json' -d '{"joueLe":"2026-01-10","lieu":"Atelier 04","joueurA1":1,"joueurA2":2,"joueurB1":3,"joueurB2":4,"score":"6-4 6-3"}'
+# 13 matchs
+curl -s localhost:8081/api/matchs | jq length
+# Supprime et recrée la base, avec le même volume
+docker rm -f db
+docker run -d --name db --network padel-net -v pgdata:/var/lib/postgresql/data -e POSTGRES_DB=padel365 -e POSTGRES_PASSWORD=atelier postgres:17-alpine
+# Redémarre l'API, attend, puis recompte
+docker restart api
+sleep 25
+curl -s localhost:8081/api/matchs | jq length
+```
 
 <details class="tip" markdown>
 <summary><strong>Pour aller plus loin (facultatif) : où Docker range-t-il ce volume ?</strong></summary>
@@ -275,7 +274,16 @@ curl -s localhost:8081/api/matchs | jq length
 
 </div>
 
-**À faire :** nettoyez : supprimez les conteneurs `db` et `api`, le réseau `padel-net` et le volume `pgdata`.
+**À faire :** faites le ménage avant Compose.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Supprime les deux conteneurs, le réseau et le volume créés à la main
+docker rm -f db api
+docker network rm padel-net
+docker volume rm pgdata
+```
 
 ---
 
@@ -285,83 +293,88 @@ curl -s localhost:8081/api/matchs | jq length
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
 * `compose.yaml` décrit, de façon **déclarative** et versionnée, tout ce que vous avez tapé à la main : services, volumes, variables, ordre de démarrage. Le réseau, Compose le crée tout seul.
+* Un service peut partir d'une image **déjà construite** (`image:`, ici l'API du registre) ou être **construit sur place** (`build:`, ici le frontend).
 * Compose pilote **un seul hôte** : ni répartition sur plusieurs machines, ni haute disponibilité.
 
 </div>
 
 ### Étape 1 : Compléter `compose.yaml`
 
-**À faire :** lisez le `compose.yaml` de départ et créez le fichier `.env`, jamais versionné, qui porte le mot de passe de la base.
+**À faire :** lisez le `compose.yaml` de départ, puis créez le fichier `.env`, jamais versionné, qui porte le mot de passe de la base.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
 # Le compose.yaml de départ : seul le service db est décrit
 cat compose.yaml
-# Le modèle du fichier d'environnement
-cat .env.example
-# Sa copie locale (ignorée par Git)
+# Copie le modèle du fichier d'environnement en .env (ignoré par Git)
 cp .env.example .env
+# Ouvre compose.yaml dans l'éditeur
+micro compose.yaml
 ```
 
-**À faire :** ouvrez `compose.yaml` et collez le squelette ci-dessous **entre** le service `db` et la clé `volumes:`, en gardant l'indentation (deux espaces avant `api:` et `web:`). Remplacez ensuite chaque `???`.
+**À faire :** dans `micro`, placez le curseur sur la ligne vide **juste au-dessus** de `volumes:` (tout en bas), collez le bloc ci-dessous (`Ctrl+Maj+V`, ou clic droit → **Coller**), puis remplacez les **quatre** `???`. Enregistrez (`Ctrl+S`) et quittez (`Ctrl+Q`).
 
 ```yaml
   api:
-    build: ???
-    image: ???
+    image: ${REGISTRE}/padel365/padel365/api:1.4.0   # l'image téléchargée à l'étape 0
     depends_on:
-      ???: { condition: ??? }
+      db: { condition: ??? }
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/padel365
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      GIT_COMMIT: ${GIT_COMMIT:-local}
     ports:
-      - "???:???"
+      - "???:8080"
 
   web:
     build: ???
-    image: ???
-    depends_on: [???]
+    image: padel365/web:dev
+    depends_on: [api]
     environment:
       API_URL: ???
     ports:
-      - "???:???"
+      - "8080:8080"
+
 ```
 
-| Service | Ce qu'il faut obtenir |
-| :--- | :--- |
-| `api` | construit depuis `./api`, image `padel365/api:dev` ; démarre quand `db` est **en bonne santé** ; port 8080 publié sur le port **8081** de `bootstrap` |
-| `web` | construit depuis `./web`, image `padel365/web:dev` ; dépend de `api` ; `API_URL` = l'adresse de l'API **vue depuis le conteneur `web`** ; port 8080 publié sur le port **8080** |
+| `???` | Ce qu'il faut obtenir | Indice |
+| :--- | :--- | :--- |
+| `condition:` de `api` | l'API attend que `db` soit **en bonne santé** | `db` déclare un `healthcheck` ; la condition s'appelle `service_` suivi de « en bonne santé » en anglais |
+| `ports:` de `api` | le port 8080 de l'API publié sur le port **8081** de `bootstrap` | même `-p` qu'à l'exercice 2 : `hôte:conteneur` |
+| `build:` de `web` | le frontend construit depuis le dossier `web` | un chemin qui commence par `./` |
+| `API_URL:` de `web` | l'adresse de l'API **vue depuis le conteneur `web`** | `http://<nom du service>:<port dans le conteneur>` |
 
 <details class="tip" markdown>
-<summary><strong>Indice : la santé de db et l'adresse de l'API</strong></summary>
+<summary><strong>Réponse : les quatre valeurs</strong></summary>
 
-* `db` déclare un `healthcheck` : la condition qui attend qu'il réussisse s'appelle `service_healthy`.
-* Depuis `web`, l'API s'appelle par son **nom de service** et son port **dans le conteneur** : `http://<service>:<port>`.
+`service_healthy`, `"8081:8080"`, `./web` et `http://api:8080`.
 
 </details>
 
-<details class="tip" markdown>
-<summary><strong>Indice : vérifier sans lancer</strong></summary>
-
-`docker compose config` affiche le fichier tel que Compose le comprend, ou l'erreur et sa ligne.
-
-</details>
-
-### Étape 2 : Lancer l'application
-
-**À faire :** lancez l'application complète, puis vérifiez l'état des services et interrogez l'API **à travers le frontend**.
+**À faire :** vérifiez le fichier sans rien lancer.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Construit les images manquantes et lance db, api et web
+# Affiche le fichier tel que Compose le comprend, ou l'erreur et sa ligne
+docker compose config
+```
+
+Une erreur ? Le plus souvent, c'est l'indentation : `api:` et `web:` doivent commencer par **deux espaces**, comme `db:`.
+
+### Étape 2 : Lancer l'application
+
+**À faire :** lancez l'application complète, vérifiez l'état des services et interrogez l'API **à travers le frontend**.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Construit le frontend (une à deux minutes la première fois), puis lance db, api et web
 docker compose up -d --build
 # État des services (relancez tant que l'API est en « health: starting »)
 docker compose ps
-# L'API, à travers le frontend (port 8080) : version, et commit « local » (valeur par défaut de GIT_COMMIT)
+# L'API, à travers le frontend (port 8080)
 curl -s localhost:8080/api/version
 # Le réseau créé par Compose
 docker network ls --filter name=padel365
@@ -369,7 +382,16 @@ docker network ls --filter name=padel365
 docker volume ls --filter name=padel365
 ```
 
-La première construction du frontend prend une à deux minutes.
+**À faire :** ouvrez Padel365 dans le navigateur de **votre poste**. Le port 8080 de `bootstrap` est déjà ouvert : il suffit de son adresse publique.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Adresse publique de bootstrap
+curl -s https://checkip.amazonaws.com
+```
+
+Dans un nouvel onglet, ouvrez `http://<cette adresse>:8080` (par exemple `http://3.84.106.183:8080`) : le classement s'affiche.
 
 ![Padel365 servie par Compose : le frontend affiche le classement calculé par l'API à partir de la base](img/atelier04-padel365-compose.png)
 
@@ -384,14 +406,25 @@ La première construction du frontend prend une à deux minutes.
 
 ### Étape 3 : Persistance, puis limite de Compose
 
-**À faire :** vérifiez qu'un match survit à `docker compose down` puis `up`, et disparaît avec `down -v`.
+**À faire :** vérifiez qu'un match survit à `docker compose down` puis `up`.
 
-<details class="tip" markdown>
-<summary><strong>Indice : les commandes</strong></summary>
+**Terminal `bootstrap`, dossier `~/padel365`**
 
-La commande `curl -X POST` de l'exercice 3 sur le port 8080, `jq length` pour compter, puis `docker compose down`, `docker compose up -d`, et `sleep 25` avant de recompter. Pour les volumes : `docker compose down --help`.
+```bash
+# Enregistre un match, cette fois à travers le frontend (port 8080)
+curl -s -X POST localhost:8080/api/matchs -H 'Content-Type: application/json' -d '{"joueLe":"2026-01-10","lieu":"Atelier 04","joueurA1":1,"joueurA2":2,"joueurB1":3,"joueurB2":4,"score":"6-4 6-3"}'
+# 13 matchs
+curl -s localhost:8080/api/matchs | jq length
+# Arrête et supprime les conteneurs (le volume, lui, reste)
+docker compose down
+# Relance l'application, puis attend 25 secondes
+docker compose up -d
+sleep 25
+# Toujours 13 : le volume a gardé le match
+curl -s localhost:8080/api/matchs | jq length
+```
 
-</details>
+Rechargez la page dans le navigateur : votre match apparaît dans « Derniers matchs ».
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -410,6 +443,13 @@ Sur une même machine, un port de l'hôte (le nombre **avant** les deux-points) 
 </details>
 
 **À faire :** arrêtez l'application et supprimez son volume.
+
+**Terminal `bootstrap`, dossier `~/padel365`**
+
+```bash
+# Arrête tout et supprime aussi le volume (-v) : les matchs sont effacés
+docker compose down -v
+```
 
 ---
 
@@ -430,7 +470,8 @@ Padel365 se lance partout en une commande. Reste un geste manuel : construire et
 - [ ] `ping -c 1 db` échouait sur le réseau par défaut et réussissait sur `padel-net`.
 - [ ] `curl -s localhost:8081/api/classement` renvoyait le classement, et `docker exec api id -u` affichait `10001`.
 - [ ] Un match enregistré survivait à la recréation de `db` **avec** le volume `pgdata`, pas sans.
-- [ ] `docker compose ps` montrait `db`, `api` et `web` en `healthy`, et `/api/version` affichait votre commit.
+- [ ] `docker compose ps` montrait `db`, `api` et `web` en marche, et Padel365 s'affichait dans votre navigateur.
+- [ ] Un match survivait à `docker compose down` puis `up`.
 - [ ] Vous savez expliquer pourquoi deux copies de l'API ne peuvent pas publier le même port, et ce que Compose ne fait pas.
 
 ---

@@ -60,8 +60,7 @@ atelier() {
 
   # 5. Ce que l'atelier suppose déjà en place
   case "$n" in
-    04)
-      git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)." ;;
+    04) _atelier_04 ;;
     02-2) _atelier_machines || return 1 ;;
     06-1) _atelier_vider_cluster ;;
     06-2) _atelier_padel365 1.4.0 || return 1 ;;
@@ -69,6 +68,20 @@ atelier() {
     08) _atelier_vider_cluster; _atelier_hote ;;
   esac
   echo "==> Prêt pour l'Atelier $n (dossier : $(pwd))"
+}
+
+# Atelier 04 : repartir de zéro et ouvrir Padel365 au navigateur
+_atelier_04() {
+  git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)."
+  # Ce qu'un essai précédent a pu laisser : application Compose, conteneurs, réseau et volume créés à la main
+  DB_PASSWORD=x docker compose down -v --remove-orphans >/dev/null 2>&1
+  docker rm -f db api >/dev/null 2>&1
+  docker network rm padel-net >/dev/null 2>&1
+  docker volume rm pgdata >/dev/null 2>&1
+  echo "    Conteneurs, réseau et volumes d'un essai précédent supprimés."
+  # Adresse du frontend (le port 8080 de bootstrap est ouvert dès sa création, par launch-bootstrap.sh)
+  export ADRESSE_WEB="http://$(curl -s https://checkip.amazonaws.com):8080"
+  echo "    Adresse de Padel365 pour votre navigateur (exercice 4) : $ADRESSE_WEB"
 }
 
 # Nom de domaine de l'application : padel365.<IP publique de k8s-control, tirets>.sslip.io

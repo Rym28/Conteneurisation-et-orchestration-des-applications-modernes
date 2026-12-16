@@ -205,6 +205,18 @@ if [ "$ACTION" = "destroy" ]; then
   exit 0
 fi
 
+# Ports ouverts dès la création (et ajoutés à un bootstrap déjà lancé) : 22 pour SSH,
+# 80 et 8080 pour ouvrir Padel365 dans le navigateur (Atelier 04, annexe de l'Atelier 00).
+# Le stagiaire n'a rien à ouvrir lui-même ; « déjà ouvert » est ignoré.
+open_ports() {
+  local port
+  for port in 22 80 8080; do
+    ec2 Action=AuthorizeSecurityGroupIngress GroupId="$SG" \
+      IpPermissions.1.IpProtocol=tcp IpPermissions.1.FromPort=$port IpPermissions.1.ToPort=$port \
+      IpPermissions.1.IpRanges.1.CidrIp=0.0.0.0/0 >/dev/null 2>&1 || true
+  done
+}
+
 CREATED=0
 if [ -n "$ID" ]; then
   # ----------------------------------------------------------------------------
@@ -212,22 +224,21 @@ if [ -n "$ID" ]; then
   # ----------------------------------------------------------------------------
   if [ "$STATE" = "stopping" ]; then wait_state "$ID" stopped; STATE="stopped"; fi
   if [ "$STATE" = "stopped" ]; then ec2 Action=StartInstances InstanceId.1="$ID" >/dev/null; fi
+  [ -n "$SG" ] && open_ports
 else
   # ----------------------------------------------------------------------------
   step 3 "Lancement de ${NAME} (${INSTANCE_TYPE}, Ubuntu 24.04, 30 Gio, rôle ${PROFILE})"
   # ----------------------------------------------------------------------------
   if [ -z "$SG" ]; then
     SG="$(ec2 Action=CreateSecurityGroup GroupName="$SG_NAME" VpcId="$VPC" \
-      GroupDescription="Poste bootstrap de la formation Kubernetes (SSH)" \
+      GroupDescription="Poste bootstrap de la formation Kubernetes (SSH, 80, 8080)" \
       TagSpecification.1.ResourceType=security-group \
       TagSpecification.1.Tag.1.Key=Name TagSpecification.1.Tag.1.Value="$SG_NAME" \
       TagSpecification.1.Tag.2.Key=Project TagSpecification.1.Tag.2.Value="$PROJECT_TAG" | xval groupId)" \
       || die "Création du groupe de sécurité ${SG_NAME} refusée."
-    ec2 Action=AuthorizeSecurityGroupIngress GroupId="$SG" \
-      IpPermissions.1.IpProtocol=tcp IpPermissions.1.FromPort=22 IpPermissions.1.ToPort=22 \
-      IpPermissions.1.IpRanges.1.CidrIp=0.0.0.0/0 >/dev/null
     ok "Groupe de sécurité ${SG_NAME} créé (${SG})."
   fi
+  open_ports
   SSM="$(aws_json ssm AmazonSSM.GetParameter \
     '{"Name":"/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"}')"
   AMI="$(printf '%s' "$SSM" | sed -n 's/.*"Value":"\(ami-[0-9a-f]*\)".*/\1/p')"
