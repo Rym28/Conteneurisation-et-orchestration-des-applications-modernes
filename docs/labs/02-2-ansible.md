@@ -126,6 +126,18 @@ ansible nodes -m ping
 
 Résultat attendu : `SUCCESS` et `ping: pong` pour chacune des deux machines.
 
+Chaque machine répond par le même bloc ; lisez-en un seul (vos adresses sont différentes) :
+
+```text
+44.204.212.96 | SUCCESS =>
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3
+    changed: false
+    ping: pong
+```
+
+En résumé : Ansible s'est connecté en SSH à la machine `44.204.212.96` (`SUCCESS`) ; il y a trouvé Python (`/usr/bin/python3`), dont il a besoin pour exécuter ses modules ; le module `ping` a répondu `pong` sans rien modifier (`changed: false`). La machine est prête à recevoir le playbook.
+
 ![Sortie de ansible nodes -m ping : SUCCESS et ping: pong pour les deux machines](img/atelier02-ansible-ping.png)
 
 <details class="tip" markdown>
