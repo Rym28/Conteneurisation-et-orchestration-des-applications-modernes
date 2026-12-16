@@ -172,7 +172,7 @@ Les machines finissent de démarrer (attendez une minute) ; la variable `ANSIBLE
 cp ~/.ssh/padel365.pub cles/<prenom>.pub
 ```
 
-**À faire :** ouvrez `socle.yml` (`micro socle.yml`) et complétez les cinq `???`. Le reste est écrit : lisez-le.
+**À faire :** ouvrez `socle.yml` (`micro socle.yml`) et complétez les quatre `???`. Le reste est écrit : lisez-le, en particulier la ligne `notify: Redémarrer SSH`, déjà remplie : elle **prévient** le gestionnaire qui porte ce nom, en bas du fichier, mais seulement si la tâche a changé quelque chose. Le nom doit être recopié mot pour mot, accent compris.
 
 ```yaml
 - name: Socle des machines Padel365
@@ -208,7 +208,7 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
         regexp: '^#?PasswordAuthentication'
         line: PasswordAuthentication no
         validate: sshd -t -f %s    # refuse une configuration invalide
-      notify: ???                  # prévient le handler, seulement si la ligne a changé
+      notify: Redémarrer SSH       # prévient le handler du même nom (en bas), seulement si la ligne a changé
 
     # … Docker et groupe docker : déjà écrits
 
@@ -225,7 +225,6 @@ cp ~/.ssh/padel365.pub cles/<prenom>.pub
 | `admin` | votre prénom, le même que le nom de votre fichier `cles/<prenom>.pub` |
 | `state` (paquets) | l'état voulu : les paquets doivent être **présents**, c'est-à-dire installés. Le mot anglais, et son explication, sont dans l'encadré « Un playbook Ansible en deux minutes », en haut de l'énoncé |
 | `groups` (compte) | le groupe qui donne les droits administrateur sous Ubuntu |
-| `notify` | le `name:` du gestionnaire, en bas du fichier, recopié **mot pour mot** (accent compris) |
 
 <details class="tip" markdown>
 <summary><strong>Réponse : <code>groups</code></strong></summary>
