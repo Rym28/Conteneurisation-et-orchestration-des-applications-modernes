@@ -1678,37 +1678,44 @@
 <p>La machine vient de démarrer et installe ses mises à jour : attendez une minute, puis relancez la même commande.</p>
 </details>
 <h3 id="etape-2-et-pour-finir-le-socle">Étape 2 : Et pour finir le socle ?<a class="headerlink" href="#etape-2-et-pour-finir-le-socle" title="Permanent link">&para;</a></h3>
-<p>Vous avez fait la première ligne. Voici ce qu'il resterait à taper, <strong>sur chaque machine</strong> :</p>
+<p>Vous avez fait la première ligne. Voici ce qu'il resterait à taper, <strong>sur chaque machine</strong>, pour l'administratrice <code>lea</code> de l'exemple. <strong>Lisez-les seulement, ne les tapez pas.</strong></p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">À faire à la main</th>
-<th style="text-align: right;">Commandes</th>
+<th style="text-align: left;">Commandes à taper</th>
+<th style="text-align: right;">Nombre</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Paquets de base (mise à jour, installation) : <strong>fait</strong></td>
+<td style="text-align: left;">Paquets de base : <strong>fait</strong></td>
+<td style="text-align: left;"><code>sudo apt-get update</code><br><code>sudo apt-get install -y curl chrony fail2ban</code></td>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
 <td style="text-align: left;">Compte administrateur, avec les droits <code>sudo</code></td>
+<td style="text-align: left;"><code>sudo useradd -m -s /bin/bash lea</code><br><code>sudo usermod -aG sudo lea</code></td>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Sa clé SSH (dossier, fichier, propriétaire, droits)</td>
+<td style="text-align: left;">Sa clé SSH : le dossier, la clé collée à la main, le propriétaire, les droits</td>
+<td style="text-align: left;"><code>sudo mkdir /home/lea/.ssh</code><br><code>sudo nano /home/lea/.ssh/authorized_keys</code><br><code>sudo chown -R lea: /home/lea/.ssh</code><br><code>sudo chmod 700 /home/lea/.ssh</code></td>
 <td style="text-align: right;">4</td>
 </tr>
 <tr>
-<td style="text-align: left;">SSH sans mot de passe (modifier, vérifier, redémarrer)</td>
+<td style="text-align: left;">SSH sans mot de passe : modifier, vérifier, redémarrer</td>
+<td style="text-align: left;"><code>sudo nano /etc/ssh/sshd_config</code><br><code>sudo sshd -t</code><br><code>sudo systemctl restart ssh</code></td>
 <td style="text-align: right;">3</td>
 </tr>
 <tr>
 <td style="text-align: left;">Docker, et le compte dans son groupe</td>
+<td style="text-align: left;"><code>sudo apt-get install -y docker.io</code><br><code>sudo usermod -aG docker lea</code></td>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Total, pour une machine</strong></td>
+<td style="text-align: left;"></td>
 <td style="text-align: right;"><strong>13</strong></td>
 </tr>
 </tbody>
