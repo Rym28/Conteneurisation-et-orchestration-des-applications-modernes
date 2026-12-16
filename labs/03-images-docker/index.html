@@ -1853,14 +1853,23 @@
 <h3 id="etape-1-lire-un-nom-dimage">Étape 1 : Lire un nom d'image<a class="headerlink" href="#etape-1-lire-un-nom-dimage" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> affichez le nom complet, tel que Docker le comprend, d'une image dont vous n'avez donné que le nom court.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Le nom complet et l'empreinte (digest) de l'image nginx téléchargée à l'exercice 1</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>nginx:1.27-alpine<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{index .RepoDigests 0}}'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Redemande l'image nginx de l'exercice 1 : déjà là, rien n'est téléchargé,</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># mais Docker affiche son empreinte (ligne Digest) et son nom complet (dernière ligne)</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>docker<span class="w"> </span>pull<span class="w"> </span>nginx:1.27-alpine
 </span></code></pre></div>
+<details class="example">
+<summary><strong>Résultat attendu</strong></summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>1.27-alpine: Pulling from library/nginx
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Digest: sha256:…
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Status: Image is up to date for nginx:1.27-alpine
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>docker.io/library/nginx:1.27-alpine
+</span></code></pre></div>
+</details>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Dans <code>docker.io/library/nginx@sha256:…</code>, quels sont le registre, l'espace de noms et le dépôt ? Pourquoi n'avez-vous rien écrit de tout cela ?</li>
-<li>Quelle différence entre <code>nginx:1.27-alpine</code> et <code>nginx@sha256:…</code> si l'éditeur republie un correctif sous le même tag ?</li>
+<li>Dans la dernière ligne, <code>docker.io/library/nginx:1.27-alpine</code>, quels sont le registre, l'espace de noms, le dépôt et le tag ? Pourquoi n'avez-vous rien écrit de tout cela ?</li>
+<li>Quelle différence entre <code>nginx:1.27-alpine</code> et <code>nginx@sha256:…</code> (la valeur de la ligne <code>Digest</code>) si l'éditeur republie un correctif sous le même tag ?</li>
 </ol>
 </div>
 <details class="tip">
@@ -1873,12 +1882,12 @@
 <h3 id="etape-2-publier-dans-le-registre-de-lusine">Étape 2 : Publier dans le registre de l'usine<a class="headerlink" href="#etape-2-publier-dans-le-registre-de-lusine" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> connectez-vous au registre, donnez à votre image son nom dans le registre avec votre prénom comme tag, puis publiez-la.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Se connecte au registre de l'usine (identifiant GitLab, puis jeton comme mot de passe)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>login<span class="w"> </span><span class="nv">$REGISTRE</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Donne à l'image son nom dans le registre : &lt;registre&gt;/&lt;groupe&gt;/&lt;projet&gt;/&lt;image&gt;:&lt;tag&gt;</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>docker<span class="w"> </span>tag<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Envoie l'image : seules les couches absentes du registre sont transférées</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REGISTRE</span>/padel365/padel365/api:&lt;prenom&gt;
 </span></code></pre></div>
 <p><strong>À faire :</strong> dans GitLab, ouvrez le projet <code>padel365/padel365</code> → <strong>Deploy</strong> → <strong>Container Registry</strong> → <code>api</code> et retrouvez votre tag.</p>
 <p><img alt="Registre GitLab, dépôt api : le tag lea publié par une stagiaire, à côté des tags 1.4.0 et 1.4.1 et des tags de commit publiés par la CI" src="../img/atelier03-gitlab-registre-tag.png" /></p>
@@ -1893,9 +1902,9 @@
 <details class="tip">
 <summary><strong>Pour aller plus loin : analyser les vulnérabilités de l'image</strong></summary>
 <p>Trivy, installé sur <code>bootstrap</code>, compare les paquets d'une image à une base de vulnérabilités connues (CVE).</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Nombre de vulnérabilités hautes et critiques des paquets du système de chaque image (la première exécution télécharge la base)</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:simple
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>trivy<span class="w"> </span>image<span class="w"> </span>--severity<span class="w"> </span>HIGH,CRITICAL<span class="w"> </span>--quiet<span class="w"> </span>--pkg-types<span class="w"> </span>os<span class="w"> </span>--table-mode<span class="w"> </span>summary<span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <p>Comparez la colonne <code>Vulnerabilities</code> : moins de paquets, moins de vulnérabilités. Dans une chaîne CI, ce scan bloque la publication d'une image dangereuse.</p>
 </details>
