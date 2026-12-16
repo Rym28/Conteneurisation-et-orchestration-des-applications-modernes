@@ -281,9 +281,9 @@ EXPOSE 8080
 ```bash
 # Liste les images du dépôt padel365/api, avec leur taille
 docker images padel365/api
-# Utilisateur de chaque image : on remplace la commande de démarrage par « id »
-docker run --rm --entrypoint id padel365/api:simple
-docker run --rm --entrypoint id padel365/api:dev
+# L'utilisateur prévu par chaque image (ligne "User" ; vide = root, l'administrateur)
+docker inspect padel365/api:simple | grep User
+docker inspect padel365/api:dev | grep User
 # Les couches de l'image dev, avec la taille de chacune
 docker history padel365/api:dev
 ```
@@ -296,8 +296,8 @@ REPOSITORY     TAG      SIZE
 padel365/api   dev      ≈ 400MB
 padel365/api   simple   ≈ 1.1GB
 
-uid=0(root) gid=0(root) groups=0(root)
-uid=10001(app) gid=10001(app) groups=10001(app)
+            "User": "",
+            "User": "10001",
 ```
 
 `docker history` ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur `app` et `app.jar`.
@@ -451,7 +451,7 @@ L'API est maintenant une image. Mais Padel365, ce sont trois composants qui doiv
 
 - [ ] Vous savez nommer les composants de la chaîne `docker` → `dockerd` → `containerd` → `runc`, et dire lequel Kubernetes utilise.
 - [ ] `docker images padel365/api` montre l'image `dev` nettement plus petite que l'image `simple`.
-- [ ] `docker run --rm --entrypoint id padel365/api:dev` affiche `uid=10001(app)`.
+- [ ] `docker inspect padel365/api:dev | grep User` affiche `"User": "10001"`.
 - [ ] La reconstruction après modification du seul code Java montre `dependency:go-offline` en `CACHED`.
 - [ ] Votre image `api:<prenom>` apparaît dans le Container Registry du projet `padel365/padel365`.
 
