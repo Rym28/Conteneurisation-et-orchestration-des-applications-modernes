@@ -1703,16 +1703,14 @@
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Suit le journal jusqu'à « Started Padel365Application » (Ctrl+C pour quitter le suivi)</span>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>api
 </span></code></pre></div>
-<p><strong>À faire :</strong> interrogez l'API depuis <code>bootstrap</code>, vérifiez son utilisateur, puis vérifiez si le port de la base est publié sur <code>bootstrap</code>.</p>
+<p><strong>À faire :</strong> interrogez l'API depuis <code>bootstrap</code>, vérifiez son utilisateur, puis regardez, dans la colonne <code>PORTS</code> de <code>docker ps</code>, ce qui est publié sur <code>bootstrap</code> : l'API a <code>0.0.0.0:8081-&gt;8080/tcp</code>, la base seulement <code>5432/tcp</code>, sans flèche.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Le classement, calculé par l'API à partir de la base</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8081/api/classement
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Utilisateur du processus de l'API</span>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>api<span class="w"> </span>id<span class="w"> </span>-u
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Le port de la base est-il publié sur bootstrap ? (aucun -p sur la base)</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>timeout<span class="w"> </span><span class="m">3</span><span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'echo &gt; /dev/tcp/127.0.0.1/5432'</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Code de retour : 0 = port publié, autre valeur = la base n'est pas exposée</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Les conteneurs en marche : la colonne PORTS montre ce qui est publié sur bootstrap</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>docker<span class="w"> </span>ps
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
