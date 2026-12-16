@@ -1651,12 +1651,12 @@
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Lance une base sur le réseau par défaut</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>db<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>atelier<span class="w"> </span>postgres:17-alpine
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Depuis un conteneur jetable, tente de joindre la base par son nom</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>postgres:17-alpine<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Depuis un petit conteneur jetable (alpine), envoie un seul « ping » à la base, par son nom</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>alpine:3.21<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>db
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Supprime la base : elle sera recréée sur un autre réseau</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>db
 </span></code></pre></div>
-<p><code>db:5432 - no response</code> est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.</p>
+<p><code>ping: bad address 'db'</code> est le résultat attendu : sur le réseau par défaut, Docker ne trouve pas les conteneurs par leur nom.</p>
 <h3 id="etape-2-un-reseau-personnalise">Étape 2 : Un réseau personnalisé<a class="headerlink" href="#etape-2-un-reseau-personnalise" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> créez le réseau <code>padel-net</code>, relancez la base dessus, et testez de nouveau par le nom, depuis ce réseau.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
@@ -1664,16 +1664,16 @@
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>network<span class="w"> </span>create<span class="w"> </span>padel-net
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Relance la base, cette fois sur padel-net</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>db<span class="w"> </span>--network<span class="w"> </span>padel-net<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_DB</span><span class="o">=</span>padel365<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>atelier<span class="w"> </span>postgres:17-alpine
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Teste par le nom, depuis un conteneur jetable branché sur le même réseau</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>padel-net<span class="w"> </span>postgres:17-alpine<span class="w"> </span>pg_isready<span class="w"> </span>-h<span class="w"> </span>db<span class="w"> </span>-t<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Même ping par le nom, depuis un conteneur jetable branché sur le même réseau</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>padel-net<span class="w"> </span>alpine:3.21<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>db
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Un conteneur sans aucun réseau ne voit que sa boucle locale</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>none<span class="w"> </span>alpine:3.21<span class="w"> </span>ip<span class="w"> </span>-o<span class="w"> </span>addr
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Sur le réseau par défaut, <code>pg_isready -h db</code> a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?</li>
-<li>Sur <code>padel-net</code>, que répond <code>pg_isready -h db</code> ? Quel composant a résolu le nom ?</li>
+<li>Sur le réseau par défaut, <code>ping -c 1 db</code> a-t-il réussi ? On pourrait viser la base par son adresse IP : pourquoi ne faut-il jamais écrire une adresse IP de conteneur dans une configuration ?</li>
+<li>Sur <code>padel-net</code>, que répond <code>ping -c 1 db</code> ? Quelle adresse s'affiche, et quel composant a traduit le nom en adresse ?</li>
 <li>Le réseau <code>host</code> partage la pile réseau de l'hôte. Quel avantage, quel risque ? Dans quel cas utiliser <code>none</code> ?</li>
 </ol>
 </div>
@@ -1897,7 +1897,7 @@
 <hr />
 <h2 id="criteres-de-validation-checklist">Critères de Validation (Checklist)<a class="headerlink" href="#criteres-de-validation-checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>pg_isready -h db</code> échouait sur le réseau par défaut et réussissait sur <code>padel-net</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>ping -c 1 db</code> échouait sur le réseau par défaut et réussissait sur <code>padel-net</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>curl -s localhost:8081/api/classement</code> renvoyait le classement, et <code>docker exec api id -u</code> affichait <code>10001</code>.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Un match enregistré survivait à la recréation de <code>db</code> <strong>avec</strong> le volume <code>pgdata</code>, pas sans.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker compose ps</code> montrait <code>db</code>, <code>api</code> et <code>web</code> en <code>healthy</code>, et <code>/api/version</code> affichait votre commit.</li>
