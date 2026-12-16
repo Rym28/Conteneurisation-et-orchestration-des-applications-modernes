@@ -1789,11 +1789,12 @@
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Liste les images du dépôt padel365/api, avec leur taille</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>images<span class="w"> </span>padel365/api
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># L'utilisateur prévu par chaque image (ligne "User" ; vide = root, l'administrateur)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># L'utilisateur prévu par l'image simple : aucune ligne affichée = aucun utilisateur prévu = root, l'administrateur</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>docker<span class="w"> </span>inspect<span class="w"> </span>padel365/api:simple<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>User
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>inspect<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>User
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># L'utilisateur prévu par l'image dev</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>docker<span class="w"> </span>inspect<span class="w"> </span>padel365/api:dev<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>User
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Les couches de l'image dev, avec la taille de chacune</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>padel365/api:dev
 </span></code></pre></div>
 <details class="example">
 <summary><strong>Résultat attendu</strong></summary>
@@ -1801,9 +1802,9 @@
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>padel365/api   dev      ≈ 400MB
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>padel365/api   simple   ≈ 1.1GB
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>            "User": "",
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>            "User": "10001",
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>            "User": "10001",
 </span></code></pre></div>
+<p>La commande sur <code>simple</code> n'affiche rien : l'image ne prévoit aucun utilisateur, le programme tourne en root. Celle sur <code>dev</code> affiche <code>10001</code>.</p>
 <p><code>docker history</code> ne montre ni Maven ni les sources : seulement le JRE, l'utilisateur <code>app</code> et <code>app.jar</code>.</p>
 </details>
 <div class="admonition question">

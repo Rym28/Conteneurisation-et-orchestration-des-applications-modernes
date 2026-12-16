@@ -1539,11 +1539,14 @@
 <h3 id="etape-1-une-sonde-qui-appelle-lapi-sans-arret">Étape 1 : Une sonde qui appelle l'API sans arrêt<a class="headerlink" href="#etape-1-une-sonde-qui-appelle-lapi-sans-arret" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> ouvrez un second terminal <code>bootstrap</code> (un nouvel onglet CloudShell, puis <code>ssh bootstrap</code>) et lancez-y une sonde : un pod qui appelle l'API par son Service deux fois par seconde et affiche le code HTTP.</p>
 <p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Pod jetable qui interroge le Service de l'API en boucle (Ctrl+C pour l'arrêter et le supprimer)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>run<span class="w"> </span>sonde<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--image<span class="o">=</span>curlimages/curl:8.11.1<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'while true; do curl -s -o /dev/null -w "%{http_code} " http://padel365-api/api/version; sleep 0.5; done'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Lance la sonde (laissez-la tourner ; Ctrl+C pour l'arrêter)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sonde
 </span></code></pre></div>
-<p>Une suite de <code>200</code> s'affiche : l'API répond.</p>
+<p>Une suite de <code>200</code> s'affiche, deux par seconde : <code>200</code> veut dire « l'API a répondu ». Un autre nombre (<code>502</code>, <code>000</code>…) serait une coupure.</p>
+<details class="info">
+<summary><strong>Que fait la commande <code>sonde</code> ?</strong></summary>
+<p>Elle lance dans le cluster un petit pod jetable (image <code>curlimages/curl</code>), qui appelle <code>http://padel365-api/api/version</code>, c'est-à-dire l'API <strong>par son Service</strong>, deux fois par seconde, et affiche le code de chaque réponse. <code>Ctrl+C</code> arrête la boucle et supprime le pod.</p>
+</details>
 <h3 id="etape-2-livrer-la-version-141">Étape 2 : Livrer la version 1.4.1<a class="headerlink" href="#etape-2-livrer-la-version-141" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> dans le premier terminal, changez l'image de l'API pour la version <code>1.4.1</code>, suivez le déploiement, puis affichez l'historique.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
@@ -1597,32 +1600,42 @@
 </ul>
 </div>
 <h3 id="etape-1-une-panne-isolee">Étape 1 : Une panne isolée<a class="headerlink" href="#etape-1-une-panne-isolee" title="Permanent link">&para;</a></h3>
-<p><strong>À faire :</strong> dans le second terminal, ouvrez un tunnel vers le frontend. Dans le premier, arrêtez <strong>toute</strong> l'API (0 réplique), puis interrogez le frontend et l'API à travers lui.</p>
-<p>Le tunnel ouvre le port <code>8080</code> <strong>sur <code>bootstrap</code></strong>, pas sur votre poste : <code>http://localhost:8080</code> ne s'ouvre pas dans votre navigateur. Vérifiez avec <code>curl</code> et les codes HTTP.</p>
+<p><strong>À faire :</strong> dans le second terminal, ouvrez un tunnel vers le frontend, puis ouvrez Padel365 dans votre navigateur.</p>
 <p><strong>Terminal <code>bootstrap</code> (second terminal), dossier <code>~</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Tunnel vers le frontend (laisser ouvert)</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span>padel365<span class="w"> </span>svc/padel365-web<span class="w"> </span><span class="m">8080</span>:80
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Tunnel : le port 8080 de bootstrap mène au frontend du cluster (laissez-le ouvert)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># --address 0.0.0.0 : accepte les connexions venues de votre navigateur</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>kubectl<span class="w"> </span>port-forward<span class="w"> </span>--address<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>-n<span class="w"> </span>padel365<span class="w"> </span>svc/padel365-web<span class="w"> </span><span class="m">8080</span>:80
 </span></code></pre></div>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Arrête toutes les répliques de l'API</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Attend 10 secondes</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>sleep<span class="w"> </span><span class="m">10</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Le frontend répond-il encore ? Et l'API, à travers lui ?</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"frontend : %{http_code}\n"</span><span class="w"> </span>localhost:8080/
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"API      : %{http_code}\n"</span><span class="w"> </span>localhost:8080/api/version
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Adresse publique de bootstrap</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://checkip.amazonaws.com
 </span></code></pre></div>
-<p>Résultat attendu : <code>frontend : 200</code> et <code>API      : 502</code>. Dans un navigateur, la page ressemblerait à ceci (pour l'ouvrir vraiment, voir le NodePort de l'Atelier 07) :</p>
-<p><img alt="Ce que montrerait un navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »" src="../img/atelier06-panne-api.png" /></p>
+<p>Dans votre navigateur, ouvrez <code>http://&lt;cette adresse&gt;:8080</code> : le classement s'affiche. Le port 8080 de <code>bootstrap</code> est déjà ouvert, vous n'avez rien à faire sur AWS.</p>
+<p><strong>À faire :</strong> arrêtez <strong>toute</strong> l'API (0 réplique), puis rechargez la page.</p>
+<p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Arrête toutes les répliques de l'API</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
+</span></code></pre></div>
+<p>Attendez une dizaine de secondes, puis rechargez la page (<code>F5</code>) : le frontend s'affiche toujours, mais sans données, avec « Erreur 502 » et « API injoignable ».</p>
+<p><img alt="Le navigateur pendant la panne de l'API : le frontend Padel365 s'affiche, avec « Erreur 502 » et « API injoignable »" src="../img/atelier06-panne-api.png" /></p>
+<details class="tip">
+<summary><strong>La page ne s'ouvre pas dans votre navigateur ?</strong></summary>
+<p>Le réseau de votre entreprise bloque peut-être le port 8080. Faites la même vérification depuis <code>bootstrap</code> :</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># -I : n'affiche que l'en-tête de la réponse ; la première ligne donne le code</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl<span class="w"> </span>-I<span class="w"> </span>localhost:8080/
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>curl<span class="w"> </span>-I<span class="w"> </span>localhost:8080/api/version
+</span></code></pre></div>
+<p>Le frontend répond <code>HTTP/1.1 200 OK</code>, l'API à travers lui <code>HTTP/1.1 502 Bad Gateway</code>.</p>
+</details>
 <h3 id="etape-2-chaque-composant-a-son-rythme">Étape 2 : Chaque composant à son rythme<a class="headerlink" href="#etape-2-chaque-composant-a-son-rythme" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> relancez l'API avec <strong>3</strong> répliques en gardant <strong>1</strong> frontend, puis affichez, pour chaque composant, son image et son nombre de répliques.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># L'API seule monte à 3 répliques</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Attend que les 3 répliques soient prêtes</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Image et répliques de chaque composant</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image,REPLIQUES:.spec.replicas
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># L'API seule monte à 3 répliques</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deploy/padel365-api<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Attend que les 3 répliques soient prêtes</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deploy/padel365-api
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Image et répliques de chaque composant</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image,REPLIQUES:.spec.replicas
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
