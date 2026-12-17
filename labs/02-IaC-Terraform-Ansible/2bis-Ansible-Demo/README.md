@@ -23,8 +23,6 @@
 ```bash
 # Prépare l'atelier et crée les deux machines padel365-dev-1 et -2 (2 minutes)
 atelier 02-2
-# La clé publique du compte administrateur que le playbook va créer
-cp ~/.ssh/padel365.pub ~/padel365/ansible/cles/formateur.pub
 ```
 
 Ouvrez **deux terminaux** `bootstrap` (deux onglets CloudShell, `ssh bootstrap` dans chacun), et lancez `atelier 02-2` dans le second aussi : il servira à créer la troisième machine pendant la démo.
@@ -170,7 +168,7 @@ Que mettre à la place de chaque `???` ?
 | Ligne | Devient | Ce qu'on dit en l'écrivant |
 | :--- | :--- | :--- |
 | `hosts: ???` | `hosts: nodes` | le groupe entre crochets dans l'inventaire : toutes nos machines |
-| `admin: ???` | `admin: formateur` | le compte à créer ; sa clé est `cles/formateur.pub` |
+| `admin: ???` | `admin: formateur` | le compte à créer ; sa clé publique devra s'appeler `cles/formateur.pub` (même nom) |
 | `state: ???` | `state: present` | l'état voulu : les paquets doivent être installés |
 | `groups: ???` | `groups: sudo` | sous Ubuntu, le groupe `sudo` donne les droits administrateur |
 | `notify: ???` | `notify: Redémarrer SSH` | le nom exact du gestionnaire, en bas du fichier : il ne s'exécute que si la ligne SSH a changé |
@@ -221,7 +219,7 @@ Chaque tâche appelle un **module** Ansible (la ligne `ansible.builtin.…`), qu
 | :--- | :--- | :--- | :--- |
 | Paquets de base | `apt` | installe 3 paquets Ubuntu, si absents : **curl** (tester un site web), **chrony** (garder l'heure exacte), **fail2ban** (bloquer une adresse qui rate trop de connexions) | la boîte à outils minimale de tout serveur |
 | Compte administrateur | `user` | crée le compte `formateur` (shell `bash`) et l'ajoute au groupe `sudo` | une personne nommée administre, plus le compte commun `ubuntu` |
-| Clé SSH de l'administrateur | `authorized_key` | copie la clé publique `cles/formateur.pub` dans `~formateur/.ssh/authorized_keys` | se connecter avec ce compte, sans mot de passe |
+| Clé SSH de l'administrateur | `authorized_key` | copie la clé publique `cles/formateur.pub` (le nom écrit dans `admin:`) dans `~formateur/.ssh/authorized_keys` | se connecter avec ce compte, sans mot de passe |
 | SSH sans mot de passe | `lineinfile` | écrit `PasswordAuthentication no` dans `/etc/ssh/sshd_config`, après avoir vérifié le fichier (`sshd -t`) ; prévient le gestionnaire | refuser les attaques qui devinent les mots de passe |
 | Docker | `apt` | installe le paquet `docker.io` | la machine peut faire tourner des conteneurs (Atelier 03) |
 | Groupe docker | `user` | ajoute le compte au groupe `docker` | lancer `docker` sans `sudo` |
@@ -232,6 +230,10 @@ En une phrase : le socle installe les outils de base, crée un administrateur no
 </div>
 
 ```bash
+# Le nom écrit dans admin: (formateur), rangé dans ADMIN
+ADMIN=$(grep -m1 "^ *admin:" socle.yml | awk '{print $2}'); echo $ADMIN
+# Votre clé publique, copiée au nom de ce compte : le playbook la cherche dans cles/<admin>.pub
+cp ~/.ssh/padel365.pub cles/$ADMIN.pub
 # Plus aucun ??? (aucune ligne affichée)
 grep -n "???" socle.yml
 # Vérifie l'écriture du playbook, sans se connecter aux machines
