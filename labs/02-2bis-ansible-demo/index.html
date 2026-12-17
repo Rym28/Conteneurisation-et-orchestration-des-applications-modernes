@@ -1478,8 +1478,6 @@
 <p><strong>Terminal <code>bootstrap</code> du formateur, dossier <code>~</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Prépare l'atelier et crée les deux machines padel365-dev-1 et -2 (2 minutes)</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>atelier<span class="w"> </span><span class="m">02</span>-2
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># La clé publique du compte administrateur que le playbook va créer</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cp<span class="w"> </span>~/.ssh/padel365.pub<span class="w"> </span>~/padel365/ansible/cles/formateur.pub
 </span></code></pre></div>
 <p>Ouvrez <strong>deux terminaux</strong> <code>bootstrap</code> (deux onglets CloudShell, <code>ssh bootstrap</code> dans chacun), et lancez <code>atelier 02-2</code> dans le second aussi : il servira à créer la troisième machine pendant la démo.</p>
 <hr />
@@ -1616,7 +1614,7 @@
 <tr>
 <td style="text-align: left;"><code>admin: ???</code></td>
 <td style="text-align: left;"><code>admin: formateur</code></td>
-<td style="text-align: left;">le compte à créer ; sa clé est <code>cles/formateur.pub</code></td>
+<td style="text-align: left;">le compte à créer ; sa clé publique devra s'appeler <code>cles/formateur.pub</code> (même nom)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>state: ???</code></td>
@@ -1717,7 +1715,7 @@
 <tr>
 <td style="text-align: left;">Clé SSH de l'administrateur</td>
 <td style="text-align: left;"><code>authorized_key</code></td>
-<td style="text-align: left;">copie la clé publique <code>cles/formateur.pub</code> dans <code>~formateur/.ssh/authorized_keys</code></td>
+<td style="text-align: left;">copie la clé publique <code>cles/formateur.pub</code> (le nom écrit dans <code>admin:</code>) dans <code>~formateur/.ssh/authorized_keys</code></td>
 <td style="text-align: left;">se connecter avec ce compte, sans mot de passe</td>
 </tr>
 <tr>
@@ -1748,14 +1746,18 @@
 </table>
 <p>En une phrase : le socle installe les outils de base, crée un administrateur nommé avec sa clé, ferme SSH aux mots de passe et installe Docker. Ce sont les 13 commandes de l'étape 2, écrites une fois.</p>
 </div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>ansible-playbook<span class="w"> </span>socle.yml
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Le nom écrit dans admin: (formateur), rangé dans ADMIN</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">ADMIN</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span>-m1<span class="w"> </span><span class="s2">"^ *admin:"</span><span class="w"> </span>socle.yml<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$ADMIN</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Votre clé publique, copiée au nom de ce compte : le playbook la cherche dans cles/&lt;admin&gt;.pub</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>cp<span class="w"> </span>~/.ssh/padel365.pub<span class="w"> </span>cles/<span class="nv">$ADMIN</span>.pub
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>ansible-playbook<span class="w"> </span>socle.yml
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
