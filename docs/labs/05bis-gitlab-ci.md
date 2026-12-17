@@ -95,59 +95,88 @@ Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* Jenkins, GitLab CI et GitHub Actions partagent les mêmes concepts : un **déclencheur**, des **étapes**, un **exécuteur** (agent, runner), des **secrets**, des **artefacts**.
-* Le pipeline est du **code**, versionné et relu avec l'application.
+* Jenkins et GitLab CI font le même travail, avec les mêmes notions : des **étapes**, un **endroit où elles s'exécutent**, des **identifiants** pour le registre, un **tag** pour l'image.
+* Le pipeline est du **code**, versionné avec l'application.
 
 </div>
 
-Le dépôt contient déjà le pipeline Jenkins de l'équipe (`Jenkinsfile`). Voici l'équivalent GitLab CI de son étape image, tel que le montre le cours :
+Voici le **même pipeline** écrit pour les deux outils : tester l'API, puis construire et publier son image. Lisez-les en parallèle, à l'aide des commentaires.
+
+**Jenkins** (extrait simplifié du `Jenkinsfile` de l'équipe) :
+
+```groovy
+pipeline {
+  agent { label 'docker' }                      // OÙ : sur un agent Jenkins
+  environment {
+    TAG = "${env.GIT_COMMIT.take(8)}"           // TAG : les 8 premiers caractères du commit
+  }
+  stages {
+    stage('Tests') {                            // ÉTAPE 1 : les tests
+      steps { dir('api') { sh 'mvn -B verify' } }
+    }
+    stage('Image') {                            // ÉTAPE 2 : l'image
+      steps {
+        // IDENTIFIANTS : rangés dans Jenkins sous le nom « registry »
+        withCredentials([usernamePassword(credentialsId: 'registry',
+                         usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh 'echo $P | docker login $REGISTRY_HOST -u $U --password-stdin'
+          sh 'docker build -t $REGISTRY/api:$TAG api/'
+          sh 'docker push $REGISTRY/api:$TAG'
+        }
+      }
+    }
+  }
+}
+```
+
+**GitLab CI** (ce que vous allez écrire à l'exercice 2, dans `.gitlab-ci.yml`) :
 
 ```yaml
-build-image:                      # .gitlab-ci.yml
-  image: docker:27
-  services: [docker:27-dind]
+stages: [test, image]                    # les étapes, dans l'ordre
+
+tests:                                   # ÉTAPE 1 : les tests
+  stage: test
+  image: maven:3.9-eclipse-temurin-21    # OÙ : dans un conteneur lancé par le runner
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - cd api
+    - mvn -B verify
+
+image-api:                               # ÉTAPE 2 : l'image
+  stage: image
+  image: docker:27-cli
+  script:
+    # IDENTIFIANTS : fournis par GitLab à chaque job, rien à ranger
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    # TAG : le SHA court du commit, fourni par GitLab
     - docker build -t $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA api/
     - docker push $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA
 ```
 
-**À faire :** affichez les étapes du `Jenkinsfile` et la façon dont il nomme ses images.
+| Notion | Jenkins | GitLab CI |
+| :--- | :--- | :--- |
+| Fichier | `Jenkinsfile` | `.gitlab-ci.yml` |
+| Une étape | `stage('Tests') { … }` | un job (`tests:`) rattaché à un `stage` |
+| Où s'exécute le travail | un agent Jenkins (`agent`) | un conteneur lancé par le runner (`image:`) |
+| Identifiants du registre | rangés dans Jenkins, lus par `withCredentials` | fournis par GitLab : `$CI_REGISTRY_USER`, `$CI_REGISTRY_PASSWORD` |
+| Tag de l'image | `TAG`, tiré de `GIT_COMMIT` | `$CI_COMMIT_SHORT_SHA` |
 
-**Terminal `bootstrap`, dossier `~/padel365`**
-
-```bash
-# Les étapes (stages) du pipeline Jenkins
-grep -n "stage('" Jenkinsfile
-# Comment Jenkins nomme les images : registre, chemin et tag
-grep -n "REGISTRY\|TAG\|IMAGE_" Jenkinsfile
-```
+Le vrai `Jenkinsfile` du dépôt contient d'autres étapes (qualité, scan, signature, déploiement). Pour les voir, si vous êtes curieux : `grep -n "stage('" Jenkinsfile`.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Complétez le tableau à partir des deux affichages :
-
-    | Concept | Jenkins | GitLab CI |
-    | :--- | :--- | :--- |
-    | Fichier de définition | | |
-    | Une étape | | |
-    | Tag de l'image | | |
-
+1. Dans les deux pipelines, quelle étape passe **avant** l'image ? Pourquoi cet ordre ?
 2. Les deux nomment l'image d'après le **commit**. Quel avantage par rapport à `latest` ?
+3. Pour se connecter au registre, que faut-il préparer dans Jenkins ? Et dans GitLab ?
 
 </div>
 
 <details class="success" markdown>
 <summary><strong>Réponse</strong></summary>
 
-| Concept | Jenkins | GitLab CI |
-| :--- | :--- | :--- |
-| Fichier de définition | `Jenkinsfile` | `.gitlab-ci.yml` |
-| Une étape | `stage('Tests')`, `stage('Image')`… | un job (`build-image:`) |
-| Tag de l'image | `TAG`, tiré du commit | `$CI_COMMIT_SHORT_SHA` |
-
-2. Chaque image est **unique** et on sait **de quel code** elle vient ; `latest` est écrasé à chaque fois, on ne sait plus ce qui tourne.
+1. Les **tests**. Inutile de fabriquer et de publier une image si le code ne passe pas les tests : vous le vérifierez à l'exercice 4.
+2. Chaque image est **unique** et on sait **de quel code** elle vient. `latest` est écrasé à chaque fois : on ne sait plus ce qui tourne, ni à quoi revenir.
+3. Dans Jenkins, un administrateur doit d'abord **ranger** les identifiants (le *credential* `registry`). Dans GitLab, **rien** : GitLab fournit à chaque job des identifiants temporaires.
 
 </details>
 
@@ -411,7 +440,7 @@ Fin du jour 1 : Padel365 est conteneurisée et livrée par la CI. Samedi, elle p
 
 ## Critères de Validation (Checklist)
 
-- [ ] Votre tableau Jenkins / GitLab CI est rempli.
+- [ ] Vous savez dire, pour Jenkins et pour GitLab CI, dans quel ordre passent les étapes et d'où viennent les identifiants du registre.
 - [ ] Le premier pipeline de `ci/<prenom>` est vert, avec ses tests dans l'onglet **Tests**.
 - [ ] L'image `api:<SHA court>` est dans le registre, et son étiquette `org.opencontainers.image.revision` est égale à `git rev-parse HEAD`.
 - [ ] Le pipeline de la régression est rouge sur `tests`, sans exécution de `image-api`.
