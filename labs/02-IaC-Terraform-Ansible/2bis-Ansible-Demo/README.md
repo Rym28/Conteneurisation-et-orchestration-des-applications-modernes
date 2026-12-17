@@ -164,8 +164,8 @@ Que mettre à la place de chaque `???` ?
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse : ce que le formateur écrit</strong></summary>
+<div class="admonition example" markdown>
+<p class="admonition-title"><strong>Ce que le formateur écrit dans <code>socle.yml</code>, et ce qu'il dit</strong></p>
 
 | Ligne | Devient | Ce qu'on dit en l'écrivant |
 | :--- | :--- | :--- |
@@ -177,7 +177,7 @@ Que mettre à la place de chaque `???` ?
 
 Puis `Ctrl+S` pour enregistrer et `Ctrl+Q` pour quitter.
 
-</details>
+</div>
 
 ```bash
 # Plus aucun ??? (aucune ligne affichée)
