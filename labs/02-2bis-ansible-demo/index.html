@@ -1772,6 +1772,65 @@
 <li>Le playbook décrit un <strong>état voulu</strong> : la seconde fois, tout est déjà conforme, Ansible ne fait rien (<code>ok</code>). Dès la première fois, la tâche « Paquets de base » affichait <code>ok</code> pour la machine installée à la main à l'étape 2 : les paquets y étaient déjà.</li>
 <li>Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a <strong>changé</strong> quelque chose.</li>
 </ol>
+<p><strong>La preuve dans le <code>PLAY RECAP</code> : <code>ok=8</code>, puis <code>ok=7</code>.</strong> <code>ok</code> compte toutes les tâches réussies, y compris celles qui ont changé quelque chose.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: center;">1ᵉʳ passage</th>
+<th style="text-align: center;">2ᵉ passage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Gathering Facts</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Paquets de base</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compte administrateur</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Clé SSH de l'administrateur</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSH sans mot de passe</td>
+<td style="text-align: center;">✓ (<code>changed</code>)</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Docker</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Groupe docker</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gestionnaire « Redémarrer SSH »</td>
+<td style="text-align: center;">✓ (prévenu)</td>
+<td style="text-align: center;">non exécuté</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ok</code></strong></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: center;"><strong>7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Au 1ᵉʳ passage, la ligne <code>RUNNING HANDLER [Redémarrer SSH]</code> apparaît dans la sortie ; au 2ᵉ, elle n'y est plus.</p>
+<p>Un avertissement <code>[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist…</code> peut aussi s'afficher au 1ᵉʳ passage. Ce n'est pas une erreur : Ansible a créé son dossier de travail sur la machine, et le message ne revient pas.</p>
 </details>
 <hr />
 <h2 id="4-une-nouvelle-machine-le-meme-playbook-3-min">4. Une nouvelle machine, le même playbook (3 min)<a class="headerlink" href="#4-une-nouvelle-machine-le-meme-playbook-3-min" title="Permanent link">&para;</a></h2>
