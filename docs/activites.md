@@ -1,6 +1,6 @@
 # Activités du module 1
 
-Deux activités, dans l'ordre du cours : d'abord **Expliquez-le en 30 secondes** (diapositive 28), puis **Padel365 au crible** (diapositives 29, 30 et 32). Vos réponses restent dans votre navigateur, même si vous fermez la page. Les boutons **Copier** les mettent dans le presse-papiers : collez-les dans le chat.
+Deux activités, dans l'ordre du cours : d'abord **Expliquez-le en 30 secondes** (diapositive 29), puis **Padel365 au crible** (diapositives 30, 31 et 33). Vos réponses restent dans votre navigateur, même si vous fermez la page. Les boutons **Copier** les mettent dans le presse-papiers : collez-les dans le chat.
 
 ---
 
@@ -55,8 +55,8 @@ Vous avez 30 secondes pour préparer votre explication : notez-la ici.
 **C'est réussi si :** les 5 extraits sont reliés à un facteur, les 6 éléments sont classés, chaque élément a un service cloud et chaque choix est justifié.
 
 ??? tip "Pour vous aider : les rappels du cours"
-    - **Les 12 facteurs** : diapositive 19 du [support de cours](cours.md).
-    - **Pet ou cattle** : un *pet* est unique, soigné à la main, irremplaçable ; le *cattle* est un troupeau d'instances identiques qu'on remplace sans regret (diapositive 23).
+    - **Les 12 facteurs** : diapositive 20 du [support de cours](cours.md).
+    - **Pet ou cattle** : un *pet* est unique, soigné à la main, irremplaçable ; le *cattle* est un troupeau d'instances identiques qu'on remplace sans regret (diapositive 24).
     - **Les modèles** : IaaS (vous gérez la machine), CaaS (vous livrez des conteneurs), PaaS (vous livrez le code ou utilisez un service managé), FaaS (des fonctions), SaaS (un logiciel prêt à l'emploi) : diapositives 24 et 25.
 
 ---
