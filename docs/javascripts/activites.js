@@ -12,7 +12,7 @@
   }
 
   function texte(scope) {
-    var noms = { m1: "Manche 1 (facteurs)", m2: "Manche 2 (pet ou cattle)", m3: "Manche 3 (cloud)" };
+    var noms = { e0: "Expliquez-le en 30 secondes", m1: "Manche 1 (facteurs)", m2: "Manche 2 (pet ou cattle)", m3: "Manche 3 (cloud)" };
     var parts = {}, ordre = [];
     fields().forEach(function (el) {
       var id = el.dataset.act, m = id.split("-")[0];
