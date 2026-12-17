@@ -147,8 +147,8 @@ terraform apply -var-file=formation.tfvars -var nb_nodes=3 -auto-approve
 **Terminal 1, dossier `~/padel365/ansible`**
 
 ```bash
-# Le playbook et ses cinq ??? (le formateur fait défiler)
-grep -n "???" socle.yml
+# Ouvre le playbook : le formateur le lit de haut en bas et remplit les cinq ??? avec les réponses du chat
+micro socle.yml
 ```
 
 <div class="admonition question" markdown>
@@ -164,9 +164,22 @@ Que mettre à la place de chaque `???` ?
 
 </div>
 
+<details class="success" markdown>
+<summary><strong>Réponse : ce que le formateur écrit</strong></summary>
+
+| Ligne | Devient | Ce qu'on dit en l'écrivant |
+| :--- | :--- | :--- |
+| `hosts: ???` | `hosts: nodes` | le groupe entre crochets dans l'inventaire : toutes nos machines |
+| `admin: ???` | `admin: formateur` | le compte à créer ; sa clé est `cles/formateur.pub` |
+| `state: ???` | `state: present` | l'état voulu : les paquets doivent être installés |
+| `groups: ???` | `groups: sudo` | sous Ubuntu, le groupe `sudo` donne les droits administrateur |
+| `notify: ???` | `notify: Redémarrer SSH` | le nom exact du gestionnaire, en bas du fichier : il ne s'exécute que si la ligne SSH a changé |
+
+Puis `Ctrl+S` pour enregistrer et `Ctrl+Q` pour quitter.
+
+</details>
+
 ```bash
-# Remplace les cinq ??? par les réponses du chat
-sed -i 's/hosts: ???/hosts: nodes/; s/admin: ???/admin: formateur/; s/state: ???/state: present/; s/groups: ???/groups: sudo/; s/notify: ???/notify: Redémarrer SSH/' socle.yml
 # Plus aucun ??? (aucune ligne affichée)
 grep -n "???" socle.yml
 # Vérifie l'écriture du playbook, sans se connecter aux machines
