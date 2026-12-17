@@ -80,15 +80,6 @@ D'après `changed: false`, qu'est-ce que ce `ping` a modifié sur les machines ?
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Terraform les a créées ; Ansible les configure. La sortie `ips` de l'un devient l'inventaire de l'autre.
-
-Le `ping` n'a rien modifié (`changed: false`) : c'est un simple test.
-
-</details>
-
 ---
 
 ## 2. À la main, combien de commandes ? (3 min)
@@ -121,13 +112,6 @@ Et ce n'est qu'**une** ligne sur cinq. Pour une seule machine, le socle demande 
 Combien de commandes pour **30** machines ? Et dans six mois, comment savoir ce qui a été tapé sur l'une d'elles ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-30 × 13 = **390** commandes, avec autant d'occasions d'erreur. Rien ne garde la trace de ce qui a été tapé : chaque machine devient un « pet ».
-
-</details>
 
 ---
 
@@ -252,32 +236,6 @@ ansible-playbook socle.yml
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-1. Le playbook décrit un **état voulu** : la seconde fois, tout est déjà conforme, Ansible ne fait rien (`ok`). Dès la première fois, la tâche « Paquets de base » affichait `ok` pour la machine installée à la main à l'étape 2 : les paquets y étaient déjà.
-2. Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a **changé** quelque chose.
-
-**La preuve dans le `PLAY RECAP` : `ok=8`, puis `ok=7`.** `ok` compte toutes les tâches réussies, y compris celles qui ont changé quelque chose.
-
-| Tâche | 1ᵉʳ passage | 2ᵉ passage |
-| :--- | :---: | :---: |
-| Gathering Facts | ✓ | ✓ |
-| Paquets de base | ✓ | ✓ |
-| Compte administrateur | ✓ | ✓ |
-| Clé SSH de l'administrateur | ✓ | ✓ |
-| SSH sans mot de passe | ✓ (`changed`) | ✓ |
-| Docker | ✓ | ✓ |
-| Groupe docker | ✓ | ✓ |
-| Gestionnaire « Redémarrer SSH » | ✓ (prévenu) | non exécuté |
-| **`ok`** | **8** | **7** |
-
-Au 1ᵉʳ passage, la ligne `RUNNING HANDLER [Redémarrer SSH]` apparaît dans la sortie ; au 2ᵉ, elle n'y est plus.
-
-Un avertissement `[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist…` peut aussi s'afficher au 1ᵉʳ passage. Ce n'est pas une erreur : Ansible a créé son dossier de travail sur la machine, et le message ne revient pas.
-
-</details>
-
 ---
 
 ## 4. Une nouvelle machine, le même playbook (3 min)
@@ -303,13 +261,6 @@ Que vaut `changed` pour les deux anciennes machines ? Et pour la nouvelle ? Qu'a
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-`changed=0` pour les deux anciennes ; plusieurs tâches `changed` pour la nouvelle. Rien n'a été modifié dans `socle.yml` : seule la liste des machines a changé.
-
-</details>
-
 ---
 
 ## 5. Tout détruire (1 min)
@@ -331,13 +282,6 @@ terraform -chdir=../terraform state list
 `bootstrap` et le cluster sont dans le même compte AWS. Pourquoi Terraform ne les a-t-il pas détruits ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Terraform ne détruit que ce que **son état** connaît : les ressources qu'il a lui-même créées.
-
-</details>
 
 ---
 

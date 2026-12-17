@@ -30,7 +30,7 @@ charts/padel365/   (le modèle)            + vos valeurs          ──► helm
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * **Une étape = un bloc** : copiez tout le bloc dans le terminal (`Ctrl+Maj+V` pour coller), puis lisez le résultat attendu juste en dessous.
-* Une seule question par exercice ; la réponse est repliée juste après.
+* Une seule question par exercice : notez votre réponse, elle est reprise au débrief.
 * Pour repartir de zéro à tout moment, relancez `atelier 08`.
 
 </div>
@@ -80,13 +80,6 @@ helm template essai charts/padel365 --show-only templates/services.yaml --set we
 1. Dans le rendu, qu'est devenu `{{ .Values.web.service.type }}` ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-`NodePort` : la valeur donnée par `--set`. Sans `--set`, Helm prend celle de `values.yaml`. Le chart ne change pas, seules les valeurs changent.
-
-</details>
 
 ---
 
@@ -141,13 +134,6 @@ echo http://$HOTE:30365
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Une seule : `helm install`. Le chart contient tous les manifestes ; votre fichier de valeurs, tous vos réglages.
-
-</details>
-
 ---
 
 ## Exercice 3 : Mettre à jour et revenir en arrière (6 min)
@@ -180,13 +166,6 @@ helm history padel365 -n padel365-dev
 1. Le retour arrière a-t-il effacé la révision 2, ou en a-t-il créé une nouvelle ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Il en a créé une nouvelle, la révision 3, qui reprend le contenu de la révision 1. L'historique garde tout : on sait ce qui a été livré, et quand.
-
-</details>
 
 ---
 
@@ -235,13 +214,6 @@ kubectl get deploy -n padel365-prod
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Seulement les **valeurs** (`values-prod.yaml`, le port, le mot de passe). Le chart et les images sont les mêmes : ce qui a été testé en `dev` part tel quel en `prod`.
-
-</details>
-
 ---
 
 ## Exercice 5 : Un sidecar dans le pod web (4 min)
@@ -278,13 +250,6 @@ kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=3
 1. La sonde joint nginx par `localhost`. Qu'est-ce que cela montre sur les conteneurs d'un même pod ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Ils partagent la même adresse réseau : pour la sonde, nginx est « sur la même machine ». Un *service mesh* (Istio) utilise ce motif : il ajoute un proxy sidecar dans chaque pod.
-
-</details>
 
 **À faire :** libérez le cluster.
 

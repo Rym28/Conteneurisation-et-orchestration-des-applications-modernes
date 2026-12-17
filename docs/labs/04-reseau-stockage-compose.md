@@ -28,7 +28,7 @@ compose.yaml ── web (port 8080) ──/api──► api (port 8081) ──�
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * **Une étape = un bloc** : copiez tout le bloc dans le terminal (`Ctrl+Maj+V` pour coller), puis lisez le résultat attendu juste en dessous.
-* Une seule question par exercice ; la réponse est repliée juste après.
+* Une seule question par exercice : notez votre réponse, elle est reprise au débrief.
 * Si une étape tourne mal, relancez `atelier 04` : vous repartez de zéro.
 
 </div>
@@ -89,13 +89,6 @@ docker run --rm --network padel-net alpine:3.21 ping -c 1 db
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-L'adresse IP d'un conteneur change chaque fois qu'il est recréé ; son nom, lui, reste le même. Sur `padel-net`, Docker traduit le nom en adresse.
-
-</details>
-
 ---
 
 ## Exercice 2 : Relier l'API à sa base (6 min)
@@ -139,13 +132,6 @@ L'API n'a pas fini de démarrer : attendez 10 secondes et relancez le `curl`. Po
 1. La base n'est pas publiée sur `bootstrap`, et pourtant l'API la joint. Est-ce un défaut ou une qualité ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Une qualité : la base n'est joignable que par les conteneurs de `padel-net`, pas depuis l'extérieur. On ne publie que ce que les utilisateurs doivent atteindre.
-
-</details>
 
 ---
 
@@ -209,13 +195,6 @@ docker exec essai psql -U postgres -c "SELECT * FROM note;"
 1. Avec ou sans volume, le conteneur a été supprimé. Pourquoi la ligne n'a-t-elle survécu qu'avec le volume ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Sans volume, les fichiers de la base sont dans le conteneur et disparaissent avec lui. Avec le volume, ils sont rangés à part, sur le disque de `bootstrap` : le nouveau conteneur les retrouve.
-
-</details>
 
 **À faire :** faites le ménage avant Compose.
 
@@ -346,13 +325,6 @@ curl -s https://checkip.amazonaws.com
 1. Si `bootstrap` tombe en panne, que devient Padel365 ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Elle s'arrête : Compose pilote **une seule machine**, et personne ne relance les conteneurs ailleurs. C'est ce que fera Kubernetes, à l'Atelier 06.
-
-</details>
 
 **À faire :** arrêtez l'application et supprimez son volume.
 

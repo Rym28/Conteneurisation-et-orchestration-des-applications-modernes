@@ -341,7 +341,6 @@ Au premier démarrage, Ubuntu installe ses mises à jour en tâche de fond. Le p
 1. Que valent `ok`, `changed` et `failed` dans le récapitulatif (`PLAY RECAP`) de la **première** exécution ? Et de la **seconde** ?
 2. Le gestionnaire « Redémarrer SSH » s'est-il exécuté la seconde fois ? Pourquoi ?
 3. Connectez-vous avec **votre** compte : `ssh -i ~/.ssh/padel365 <prenom>@<une IP de l'inventaire> docker --version`. Qui a créé ce compte, et qui a installé Docker sur cette machine ?
-4. Dans la première exécution, qu'a affiché la tâche « Paquets de base » pour la machine installée à la main (exercice 2) ? Et pour l'autre ? Pourquoi ?
 
 </div>
 
@@ -461,7 +460,6 @@ Résultat attendu : `Destroy complete! Resources: 10 destroyed.` (les 9 ressourc
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Comment Terraform sait-il quoi détruire, sans toucher à `bootstrap` ni à votre cluster, qui sont dans le même compte AWS ?
-2. Un environnement de recette qu'on détruit chaque soir et qu'on recrée chaque matin : quel gain pour la facture ? Quelle condition pour que ce soit possible ?
 
 </div>
 

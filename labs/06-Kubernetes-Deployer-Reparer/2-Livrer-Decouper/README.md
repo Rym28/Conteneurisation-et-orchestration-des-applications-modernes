@@ -138,7 +138,6 @@ kubectl get rs -l app=padel365-api -o wide
 
 1. La sonde a-t-elle affiché autre chose que `200` pendant la livraison ?
 2. Combien de ReplicaSets existent maintenant ? Combien de pods chacun pilote-t-il ? Pourquoi garder l'ancien ?
-3. Avec Docker Compose (Atelier 04), que se serait-il passé pendant cette mise à jour de l'API ?
 
 </div>
 
@@ -174,7 +173,7 @@ kubectl describe deploy padel365-api | grep Image
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Quel statut prend le nouveau pod ? Les anciens pods tournent-ils encore ? La sonde affiche-t-elle des erreurs ?
-2. Combien de temps a pris le retour arrière ? Comparez avec le retour arrière d'une application installée à la main sur une VM.
+2. Combien de temps a pris le retour arrière ?
 
 </div>
 
@@ -259,9 +258,8 @@ kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.templa
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?
+1. Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ?
 2. L'API tourne en 1.4.1 et le frontend en 1.4.0 : le site fonctionne-t-il quand même ?
-3. Vous avez fait grandir l'API sans toucher au frontend. Était-ce possible avec le bloc unique de la VM ?
 
 </div>
 

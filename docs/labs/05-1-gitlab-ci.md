@@ -166,15 +166,6 @@ Le vrai `Jenkinsfile` du dépôt contient d'autres étapes (qualité, scan, sign
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-1. Les **tests**. Inutile de fabriquer et de publier une image si le code ne passe pas les tests : vous le vérifierez à l'exercice 5.
-2. Chaque image est **unique** et on sait **de quel code** elle vient. `latest` est écrasé à chaque fois : on ne sait plus ce qui tourne, ni à quoi revenir.
-3. Dans Jenkins, un administrateur doit d'abord **ranger** les identifiants (le *credential* `registry`). Dans GitLab, **rien** : GitLab fournit à chaque job des identifiants temporaires.
-
-</details>
-
 ---
 
 ## Exercice 2 : Écrire le pipeline de Padel365 (12 min)
@@ -451,19 +442,9 @@ git push
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Votre job `scan-api` est-il vert ou orange ? Combien de failles HIGH et CRITICAL indique la ligne `Total:` ?
-2. Le scan tourne **après** le push : l'image est donc déjà dans le registre quand il signale une faille. Comment éviter qu'une image vulnérable soit déployée ?
-3. Que faudrait-il changer pour que le scan **bloque** vraiment le pipeline ?
+2. Que faudrait-il changer pour que le scan **bloque** vraiment le pipeline ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-1. Cela dépend du jour : de nouvelles failles sont publiées chaque semaine, la même image peut passer du vert à l'orange sans aucun changement de code. C'est pourquoi on analyse **à chaque pipeline**, et aussi régulièrement les images déjà en production.
-2. Deux façons courantes : scanner l'image **avant** de la publier sous son nom définitif, ou ne **déployer** que les images dont le scan est vert (le déploiement est un stage suivant, qui ne démarre pas si `scan` échoue).
-3. Retirer `allow_failure: true` : un job `scan-api` en échec rend le pipeline rouge et arrête les stages suivants. On commence souvent par prévenir, le temps de corriger les failles existantes, puis on bloque.
-
-</details>
 
 ---
 
@@ -519,7 +500,6 @@ git push
 
 1. Quel job a échoué ? Les jobs `image-api` et `scan-api` ont-ils été exécutés ? Une image a-t-elle été publiée pour ce commit ?
 2. Où lisez-vous le nom du test en échec et la valeur attendue ?
-3. D'après la slide « Organiser les équipes dev et infra » : qui écrit et maintient ce `.gitlab-ci.yml` ? Qui fournit le runner, le registre et les règles de rétention ?
 
 </div>
 

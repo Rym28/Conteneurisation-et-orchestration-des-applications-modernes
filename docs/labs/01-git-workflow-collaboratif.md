@@ -385,7 +385,6 @@ git diff
 
 1. Dans quel état `git status` indique-t-il votre fichier ?
 2. Dans la sortie de `git diff`, que signifient les lignes commençant par `+` et par `-` ?
-3. Si `git status` affiche d'autres fichiers modifiés que `VersionController.java` (fichiers de votre éditeur, par exemple), faut-il les committer ? Comment l'éviter durablement ?
 
 </div>
 
@@ -701,8 +700,7 @@ Dans l'Atelier 05, chaque `git push` sur une branche déclenchera automatiquemen
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Dans le **trunk-based development**, les développeurs intègrent leurs changements dans la branche principale au moins une fois par jour, avec des branches très courtes. Quel avantage voyez-vous par rapport à des branches de fonctionnalité qui vivent plusieurs semaines ?
-2. Dans cet atelier, combien de temps votre branche de fonctionnalité a-t-elle vécu, de sa création à sa fusion ?
+1. Dans cet atelier, combien de temps votre branche de fonctionnalité a-t-elle vécu, de sa création à sa fusion ?
 
 </div>
 

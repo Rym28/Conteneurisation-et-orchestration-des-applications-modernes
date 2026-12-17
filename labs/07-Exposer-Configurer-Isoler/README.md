@@ -27,7 +27,7 @@ Navigateur ──► :30080 ──► Traefik ──► Gateway ──► HTTPRo
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
 * **Une étape = un bloc** : copiez tout le bloc dans le terminal (`Ctrl+Maj+V` pour coller), puis lisez le résultat attendu juste en dessous.
-* Une seule question par exercice ; la réponse est repliée juste après.
+* Une seule question par exercice : notez votre réponse, elle est reprise au débrief.
 * Pour repartir de zéro à tout moment : relancez `atelier 07`.
 
 </div>
@@ -77,13 +77,6 @@ kubectl run dns --rm -it --restart=Never --image=busybox:1.36 -- nslookup padel3
 1. Le frontend joint l'API par le nom `padel365-api`, jamais par l'adresse d'un pod. Pourquoi ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Les pods sont jetables : à chaque redémarrage, leur adresse change. Le nom du Service, lui, ne change pas, et le Service envoie les requêtes vers les pods en marche.
-
-</details>
 
 ---
 
@@ -199,13 +192,6 @@ echo http://$HOTE:30080
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-La première règle de l'HTTPRoute : le chemin qui commence par `/api` (`PathPrefix`) part vers le Service `padel365-api`. Tout le reste (`/`) part vers `padel365-web`.
-
-</details>
-
 ---
 
 ## Exercice 3 : ConfigMap et Secret (8 min)
@@ -261,13 +247,6 @@ kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d; echo
 
 </div>
 
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Non : base64 est un simple encodage, que tout le monde sait défaire. Ce qui protège un Secret, ce sont les **droits d'accès** (qui a le droit de le lire) et le chiffrement de la base du cluster ; et on ne le range jamais en clair dans Git.
-
-</details>
-
 ---
 
 ## Exercice 4 : Isoler la base (6 min)
@@ -317,13 +296,6 @@ curl -s http://$HOTE:30080/api/classement
 1. Comment la règle reconnaît-elle les pods de l'API ?
 
 </div>
-
-<details class="success" markdown>
-<summary><strong>Réponse</strong></summary>
-
-Par leur **étiquette** `app: padel365-api`. C'est aussi sa limite : un pod qui porte la même étiquette passerait. Il faut donc aussi contrôler qui a le droit de créer des pods.
-
-</details>
 
 **À faire :** libérez le cluster pour l'atelier suivant. Traefik peut rester installé.
 

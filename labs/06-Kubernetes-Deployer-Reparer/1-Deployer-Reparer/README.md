@@ -126,7 +126,6 @@ kubectl describe node k8s-worker-1 | grep -A6 Capacity
 1. Retrouvez dans la liste les quatre composants du plan de contrôle vus en cours. Sur quel nœud tournent-ils tous ?
 2. Quel moteur de conteneurs indique la colonne `CONTAINER-RUNTIME` ? Docker est-il installé sur les nœuds ?
 3. Quels pods tournent sur **chaque** nœud ? À quoi servent-ils ?
-4. Si `k8s-control` s'arrête, les pods déjà lancés sur les workers s'arrêtent-ils ? Que ne peut-on plus faire ?
 
 </div>
 
@@ -325,7 +324,6 @@ kubectl describe node k8s-control | grep Taints
 
 1. Quelle ressource manque (`Insufficient cpu` ou `memory`) ? Combien de processeur une réplique de l'API **réserve**-t-elle (`k8s/api.yaml`) ?
 2. Les pods `Pending` consomment-ils quelque chose ? Que faudrait-il pour qu'ils démarrent ?
-3. Pourquoi `k8s-control` ne reçoit-il aucun pod de l'API ?
 
 </div>
 

@@ -124,7 +124,7 @@ cd ~/padel365/terraform
 cat variables.tf
 # Question 2. Ce que Terraform va lire (blocs data) ou créer (blocs resource), et les ??? de l'exercice 2
 cat main.tf
-# Question 3. Le module réseau, déjà écrit : ce qu'il attend (blocs variable) et ce qu'il rend (blocs output)
+# Question 2 (suite). Le module réseau, déjà écrit : ce qu'il attend (blocs variable) et ce qu'il rend (blocs output)
 cat modules/vpc/variables.tf modules/vpc/outputs.tf
 ```
 
@@ -132,17 +132,9 @@ cat modules/vpc/variables.tf modules/vpc/outputs.tf
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Deux variables n'ont pas de valeur par défaut. Pourquoi est-ce à vous de donner leurs valeurs ?
-2. L'image Ubuntu n'est pas désignée par son numéro, mais cherchée avec un filtre (`filter`). Pourquoi ?
-3. `main.tf` ne crée ni le réseau ni le pare-feu. Qui les crée, et comment les machines s'y branchent-elles ?
+2. `main.tf` ne crée ni le réseau ni le pare-feu. Qui les crée, et comment les machines s'y branchent-elles ?
 
 </div>
-
-<details class="tip" markdown>
-<summary><strong>Indice : data ou resource ?</strong></summary>
-
-`data` **lit** quelque chose qui existe déjà chez AWS (l'image publiée par Canonical) ; `resource` **crée** quelque chose (la paire de clés). Regardez le bloc `filter` de l'image : il décrit un **motif** de nom, avec une étoile `*` à la place de la date de publication.
-
-</details>
 
 <details class="tip" markdown>
 <summary><strong>Indice : où lire les entrées et les sorties d'un module ?</strong></summary>
@@ -419,7 +411,7 @@ head -c 400 terraform.tfstate
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Combien de temps la création a-t-elle pris (ligne `real` de `time`) ? Combien en aurait pris une demande de deux serveurs dans votre organisation ?
+1. Combien de temps la création a-t-elle pris (ligne `real` de `time`) ?
 2. Un fichier `terraform.tfstate` est apparu dans le dossier (`ls`). Est-il dans la liste des fichiers ignorés par Git (`cat .gitignore`) ? Pourquoi, à votre avis ?
 
 </div>

@@ -109,7 +109,6 @@ docker rm -f capot
 
 1. Dans `docker version`, quels composants le bloc `Server` cite-t-il, en plus du moteur Docker ?
 2. Le serveur `nginx` tourne **dans** le conteneur. Apparaît-il quand même dans la liste des processus de `bootstrap` ? Qu'en concluez-vous sur ce qu'est un conteneur ?
-3. Les nœuds du cluster (module 3) n'ont pas de démon Docker. Pourquoi peuvent-ils quand même exécuter les images construites ici ?
 
 </div>
 
@@ -117,13 +116,6 @@ docker rm -f capot
 <summary><strong>Indice : question 2</strong></summary>
 
 `ps -e` liste **tous** les processus de la machine, un par ligne : le numéro, le terminal (`?` : aucun), le temps de calcul, puis le nom. Comptez les lignes `nginx` : un processus principal et ses processus de travail. Relisez ensuite le bandeau de la diapo « Architecture de Docker » : « Un conteneur n'est pas une petite machine… ».
-
-</details>
-
-<details class="tip" markdown>
-<summary><strong>Indice : question 3</strong></summary>
-
-Relisez le cadre « Ce que vous allez comprendre » : quel composant Kubernetes utilise-t-il directement sur ses nœuds ? Et une image construite ici suit un format standard, nommé par trois lettres que la diapo du cours cite (O… C… I…).
 
 </details>
 
@@ -311,7 +303,6 @@ La commande sur `simple` n'affiche rien : l'image ne prévoit aucun utilisateur,
 
 1. Quel rapport de taille entre les deux images ? Qu'est-ce que le multi-stage a laissé dans la « cuisine » ?
 2. Sous quel utilisateur tourne chaque image ? Pourquoi est-ce important si l'application est compromise ?
-3. Une image beaucoup plus petite : qu'est-ce que cela change pour le registre, pour le déploiement sur dix nœuds, pour la surface d'attaque ?
 
 </div>
 
@@ -350,7 +341,6 @@ docker build -t padel365/api:dev api
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Pourquoi `COPY src ./src` est-elle rejouée, et pas `dependency:go-offline` ?
-2. Si le Dockerfile copiait tout le dossier (`COPY . .`) **avant** de télécharger les bibliothèques, que se passerait-il à chaque modification de code ? Quel effet sur une chaîne CI qui construit cinquante fois par jour ?
 
 </div>
 

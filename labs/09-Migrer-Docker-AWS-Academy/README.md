@@ -73,7 +73,6 @@ Les premières tâches du lab font le travail de l'[Atelier 03](../03-Images-Doc
 
 1. Sur l'EC2 d'origine, qu'avait-on installé à la main que le Dockerfile installe maintenant ? Où cette liste était-elle écrite avant ?
 2. L'image de départ (`FROM`) du lab porte-t-elle un tag précis ? Quel risque prend-on avec `latest` (Atelier 03) ?
-3. Le Dockerfile du lab est-il multi-stage ? Que gagnerait-on à le faire ?
 
 </div>
 
@@ -109,8 +108,7 @@ Les dernières tâches créent un **dépôt ECR**, authentifient Docker auprès 
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Le mot de passe donné par `aws ecr get-login-password` est temporaire. Pourquoi est-ce plus sûr qu'un jeton personnel écrit dans un fichier ?
-2. Qui donne le droit de pousser dans ECR : un compte utilisateur du registre, comme dans GitLab, ou autre chose ?
-3. Dans la console ECR, quelles informations voyez-vous pour l'image poussée (tag, digest, taille, date) ? Lesquelles retrouviez-vous déjà dans GitLab ?
+2. Dans la console ECR, quelles informations voyez-vous pour l'image poussée (tag, digest, taille, date) ? Lesquelles retrouviez-vous déjà dans GitLab ?
 
 </div>
 
