@@ -42,6 +42,7 @@ theme:
 
 extra_javascript:
   - javascripts/slides.js
+  - javascripts/activites.js
 
 extra_css:
   - stylesheets/extra.css
@@ -93,6 +94,7 @@ nav:
   - Accueil: index.md
   - "Usine : adresses et comptes": usine.md
   - "Support de cours": cours.md
+  - "Activités": activites.md
   - Ateliers Pratiques:
       - Vue d'Ensemble: labs/index.md
       - "Jour 1":

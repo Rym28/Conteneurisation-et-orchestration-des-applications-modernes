@@ -61,3 +61,14 @@
 .slide-viewer:fullscreen .sv-img { width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 4rem); }
 .slide-viewer:fullscreen .sv-bar { background: var(--md-default-bg-color); }
 @media print { .slide-viewer { display: none; } }
+
+/* Page « Activités » : champs de réponse du stagiaire */
+.activite table { width: 100%; border-collapse: collapse; font-size: .75rem; margin: .8rem 0; }
+.activite th, .activite td { border: 1px solid var(--md-default-fg-color--lightest); padding: .4rem .5rem; vertical-align: middle; text-align: left; }
+.activite th { background: var(--md-default-fg-color--lightest); }
+.activite select, .activite input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; padding: .3rem .4rem; font: inherit; color: var(--md-default-fg-color); background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--lighter); border-radius: 3px; }
+.activite select:focus, .activite input[type="text"]:focus { outline: 2px solid var(--md-accent-fg-color); }
+.activite .act-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.activite .act-msg { font-size: .75rem; color: var(--md-accent-fg-color); }
+.activite td:first-child { min-width: 9rem; }
+.activite td { padding: .35rem .35rem; }
