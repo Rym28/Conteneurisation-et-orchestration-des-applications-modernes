@@ -1583,8 +1583,8 @@
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>-auto-approve
 </span></code></pre></div>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Le playbook et ses cinq ??? (le formateur fait défiler)</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Ouvre le playbook : le formateur le lit de haut en bas et remplit les cinq ??? avec les réponses du chat</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>micro<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
@@ -1597,16 +1597,54 @@
 <li><code>notify:</code> : le nom du gestionnaire, en bas du fichier.</li>
 </ol>
 </div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Remplace les cinq ??? par les réponses du chat</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/hosts: ???/hosts: nodes/; s/admin: ???/admin: formateur/; s/state: ???/state: present/; s/groups: ???/groups: sudo/; s/notify: ???/notify: Redémarrer SSH/'</span><span class="w"> </span>socle.yml
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
+<details class="success">
+<summary><strong>Réponse : ce que le formateur écrit</strong></summary>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ligne</th>
+<th style="text-align: left;">Devient</th>
+<th style="text-align: left;">Ce qu'on dit en l'écrivant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>hosts: ???</code></td>
+<td style="text-align: left;"><code>hosts: nodes</code></td>
+<td style="text-align: left;">le groupe entre crochets dans l'inventaire : toutes nos machines</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>admin: ???</code></td>
+<td style="text-align: left;"><code>admin: formateur</code></td>
+<td style="text-align: left;">le compte à créer ; sa clé est <code>cles/formateur.pub</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>state: ???</code></td>
+<td style="text-align: left;"><code>state: present</code></td>
+<td style="text-align: left;">l'état voulu : les paquets doivent être installés</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>groups: ???</code></td>
+<td style="text-align: left;"><code>groups: sudo</code></td>
+<td style="text-align: left;">sous Ubuntu, le groupe <code>sudo</code> donne les droits administrateur</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>notify: ???</code></td>
+<td style="text-align: left;"><code>notify: Redémarrer SSH</code></td>
+<td style="text-align: left;">le nom exact du gestionnaire, en bas du fichier : il ne s'exécute que si la ligne SSH a changé</td>
+</tr>
+</tbody>
+</table>
+<p>Puis <code>Ctrl+S</code> pour enregistrer et <code>Ctrl+Q</code> pour quitter.</p>
+</details>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ansible-playbook<span class="w"> </span>socle.yml
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
 </span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ansible-playbook<span class="w"> </span>socle.yml
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
