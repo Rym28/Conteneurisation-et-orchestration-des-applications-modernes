@@ -72,3 +72,4 @@
 .activite .act-msg { font-size: .75rem; color: var(--md-accent-fg-color); }
 .activite td:first-child { min-width: 9rem; }
 .activite td { padding: .35rem .35rem; }
+.activite textarea { width: 100%; box-sizing: border-box; padding: .3rem .4rem; font: inherit; color: var(--md-default-fg-color); background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--lighter); border-radius: 3px; resize: vertical; }
