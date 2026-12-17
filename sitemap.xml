@@ -2,74 +2,78 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
+         <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/activites/</loc>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/cours/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/evaluation/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/usine/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/00-installation-cluster-cloudshell/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/01-git-workflow-collaboratif/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/02-1-terraform/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/02-2-ansible/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/03-images-docker/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/04-reseau-stockage-compose/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/05-1-gitlab-ci/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/05-2-jenkins/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/06-1-kubernetes-deployer-reparer/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/06-2-kubernetes-livrer-decouper/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/07-exposer-configurer-isoler/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/08-helm-packager/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
     <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/09-migrer-docker-aws-academy/</loc>
-         <lastmod>2026-12-16</lastmod>
+         <lastmod>2026-12-17</lastmod>
     </url>
 </urlset>
