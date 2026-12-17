@@ -258,6 +258,24 @@ ansible-playbook socle.yml
 1. Le playbook décrit un **état voulu** : la seconde fois, tout est déjà conforme, Ansible ne fait rien (`ok`). Dès la première fois, la tâche « Paquets de base » affichait `ok` pour la machine installée à la main à l'étape 2 : les paquets y étaient déjà.
 2. Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a **changé** quelque chose.
 
+**La preuve dans le `PLAY RECAP` : `ok=8`, puis `ok=7`.** `ok` compte toutes les tâches réussies, y compris celles qui ont changé quelque chose.
+
+| Tâche | 1ᵉʳ passage | 2ᵉ passage |
+| :--- | :---: | :---: |
+| Gathering Facts | ✓ | ✓ |
+| Paquets de base | ✓ | ✓ |
+| Compte administrateur | ✓ | ✓ |
+| Clé SSH de l'administrateur | ✓ | ✓ |
+| SSH sans mot de passe | ✓ (`changed`) | ✓ |
+| Docker | ✓ | ✓ |
+| Groupe docker | ✓ | ✓ |
+| Gestionnaire « Redémarrer SSH » | ✓ (prévenu) | non exécuté |
+| **`ok`** | **8** | **7** |
+
+Au 1ᵉʳ passage, la ligne `RUNNING HANDLER [Redémarrer SSH]` apparaît dans la sortie ; au 2ᵉ, elle n'y est plus.
+
+Un avertissement `[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist…` peut aussi s'afficher au 1ᵉʳ passage. Ce n'est pas une erreur : Ansible a créé son dossier de travail sur la machine, et le message ne revient pas.
+
 </details>
 
 ---
