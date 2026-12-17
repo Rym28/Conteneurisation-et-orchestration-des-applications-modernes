@@ -102,6 +102,7 @@ nav:
           - "Atelier 01 : Workflow collaboratif avec Git": labs/01-git-workflow-collaboratif.md
           - "Atelier 02, partie 1 : Terraform": labs/02-1-terraform.md
           - "Atelier 02, partie 2 : Ansible": labs/02-2-ansible.md
+          - "Atelier 02bis : Ansible en démonstration (15 min)": labs/02-2bis-ansible-demo.md
           - "Atelier 03 : Images Docker": labs/03-images-docker.md
           - "Atelier 04 : Réseau, stockage et Compose": labs/04-reseau-stockage-compose.md
           - "Atelier 05, partie 1 : CI avec GitLab": labs/05-1-gitlab-ci.md

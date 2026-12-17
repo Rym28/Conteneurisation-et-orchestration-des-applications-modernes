@@ -1,0 +1,212 @@
+# Atelier 02bis : Ansible en démonstration (15 min)
+
+### Objectifs Pédagogiques :
+* **Relier** Terraform et Ansible : l'inventaire s'écrit à partir de la sortie `ips`.
+* **Comprendre** un playbook : un état voulu, appliqué deux fois sans rien changer (idempotence).
+* **Constater** le gain : une nouvelle machine, le même playbook, rien à réécrire.
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Version démonstration de l'Atelier 02, partie 2</strong></p>
+
+* **Le formateur partage son écran et tape les commandes ; vous répondez dans le chat** aux questions des encadrés « Question au chat ».
+* Mêmes notions que la [partie 2](../2-Ansible/README.md), en **15 minutes**. Vous pourrez rejouer la partie 2 complète après la formation : toutes les commandes y sont données.
+* Le formateur utilise son propre terminal `bootstrap` : rien n'est créé dans votre compte AWS.
+
+</div>
+
+---
+
+## Préparation du formateur (avant la séance, hors des 15 minutes)
+
+**Terminal `bootstrap` du formateur, dossier `~`**
+
+```bash
+# Prépare l'atelier et crée les deux machines padel365-dev-1 et -2 (2 minutes)
+atelier 02-2
+# La clé publique du compte administrateur que le playbook va créer
+cp ~/.ssh/padel365.pub ~/padel365/ansible/cles/formateur.pub
+```
+
+Ouvrez **deux terminaux** `bootstrap` (deux onglets CloudShell, `ssh bootstrap` dans chacun), et lancez `atelier 02-2` dans le second aussi : il servira à créer la troisième machine pendant la démo.
+
+---
+
+## 1. L'inventaire, depuis Terraform (2 min)
+
+**Terminal 1, dossier `~/padel365/ansible`**
+
+```bash
+# Dossier Ansible
+cd ~/padel365/ansible
+# L'inventaire : le groupe [nodes], puis les adresses données par Terraform (sortie ips), une par ligne
+{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# Le résultat
+cat inventaire
+# La clé privée qu'Ansible utilise pour se connecter
+export ANSIBLE_PRIVATE_KEY_FILE=~/.ssh/padel365
+# Ansible se connecte à toutes les machines du groupe : SUCCESS et pong attendus
+ansible nodes -m ping
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+Qui a **créé** ces deux machines ? Qui va les **configurer** ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+Terraform les a créées ; Ansible les configure. La sortie `ips` de l'un devient l'inventaire de l'autre.
+
+</details>
+
+---
+
+## 2. À la main, combien de commandes ? (2 min)
+
+Pour une seule machine, le socle demande **13 commandes** tapées à la main : paquets (2), compte administrateur (2), clé SSH (4), SSH sans mot de passe (3), Docker (2). Le détail est dans le tableau de la [partie 2, exercice 2](../2-Ansible/README.md).
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+Combien de commandes pour **30** machines ? Et dans six mois, comment savoir ce qui a été tapé sur l'une d'elles ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+30 × 13 = **390** commandes, avec autant d'occasions d'erreur. Rien ne garde la trace de ce qui a été tapé : chaque machine devient un « pet ».
+
+</details>
+
+---
+
+## 3. Compléter et appliquer le socle (6 min)
+
+**Terminal 2, dossier `~/padel365/terraform`** : on lance tout de suite la troisième machine, elle démarrera pendant ce temps.
+
+```bash
+# Dossier Terraform
+cd ~/padel365/terraform
+# Une troisième machine (padel365-dev-3), sans demander de confirmation
+terraform apply -var-file=formation.tfvars -var nb_nodes=3 -auto-approve
+```
+
+**Terminal 1, dossier `~/padel365/ansible`**
+
+```bash
+# Le playbook et ses cinq ??? (le formateur fait défiler)
+grep -n "???" socle.yml
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+Que mettre à la place de chaque `???` ?
+
+1. `hosts:` : le groupe de l'inventaire.
+2. `admin:` : le compte administrateur à créer.
+3. `state:` des paquets : ils doivent être installés.
+4. `groups:` : le groupe des administrateurs Ubuntu.
+5. `notify:` : le nom du gestionnaire, en bas du fichier.
+
+</div>
+
+```bash
+# Remplace les cinq ??? par les réponses du chat
+sed -i 's/hosts: ???/hosts: nodes/; s/admin: ???/admin: formateur/; s/state: ???/state: present/; s/groups: ???/groups: sudo/; s/notify: ???/notify: Redémarrer SSH/' socle.yml
+# Plus aucun ??? (aucune ligne affichée)
+grep -n "???" socle.yml
+# Vérifie l'écriture du playbook, sans se connecter aux machines
+ansible-playbook socle.yml --syntax-check
+# Applique le playbook : plusieurs tâches changed (en jaune)
+ansible-playbook socle.yml
+# Le relance : tout est ok (en vert), changed=0
+ansible-playbook socle.yml
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+1. Pourquoi `changed=0` la seconde fois ?
+2. Le gestionnaire « Redémarrer SSH » s'est-il exécuté la seconde fois ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+1. Le playbook décrit un **état voulu** : la seconde fois, tout est déjà conforme, Ansible ne fait rien (`ok`).
+2. Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a **changé** quelque chose.
+
+</details>
+
+---
+
+## 4. Une nouvelle machine, le même playbook (3 min)
+
+**Terminal 1, dossier `~/padel365/ansible`**
+
+```bash
+# L'inventaire, régénéré : trois adresses
+{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+cat inventaire
+# Le même playbook, sans rien modifier
+ansible-playbook socle.yml
+```
+
+Si la nouvelle machine est `UNREACHABLE`, elle finit de démarrer : attendez trente secondes et relancez la dernière commande.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+Que vaut `changed` pour les deux anciennes machines ? Et pour la nouvelle ? Qu'a-t-on modifié dans `socle.yml` ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+`changed=0` pour les deux anciennes ; plusieurs tâches `changed` pour la nouvelle. Rien n'a été modifié dans `socle.yml` : seule la liste des machines a changé.
+
+</details>
+
+---
+
+## 5. Tout détruire (2 min)
+
+**Terminal 1, dossier `~/padel365/ansible`**
+
+```bash
+# Détruit tout ce que l'état Terraform connaît : les trois machines et leur réseau
+terraform -chdir=../terraform destroy -var-file=formation.tfvars -auto-approve
+# Plus rien dans l'état (aucune ligne affichée)
+terraform -chdir=../terraform state list
+```
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>Question au chat</strong></p>
+
+`bootstrap` et le cluster sont dans le même compte AWS. Pourquoi Terraform ne les a-t-il pas détruits ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+Terraform ne détruit que ce que **son état** connaît : les ressources qu'il a lui-même créées.
+
+</details>
+
+---
+
+## À retenir
+
+* Terraform **crée**, Ansible **configure** : la sortie `ips` de l'un devient l'inventaire de l'autre.
+* Un playbook décrit un **état voulu** : relancé, il ne change rien (`changed=0`) ; un gestionnaire ne s'exécute que si une tâche a changé quelque chose.
+* Une machine de plus : le **même** playbook, rien à réécrire.
+
+👉 Rendez-vous à l'[Atelier 03 : Construire les images de Padel365](../../03-Images-Docker/README.md).
