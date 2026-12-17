@@ -53,6 +53,10 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
+         <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/04bis-reseau-stockage-compose/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/05-1-gitlab-ci/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
@@ -73,7 +77,15 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
+         <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/07bis-exposer-configurer-isoler/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
          <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/08-helm-packager/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
+         <loc>https://formation-conteneurisation-et-orchestration-des-applicatio.pages.dev/labs/08bis-helm-packager/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
