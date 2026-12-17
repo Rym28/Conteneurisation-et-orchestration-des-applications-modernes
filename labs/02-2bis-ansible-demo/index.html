@@ -864,10 +864,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-a-la-main-combien-de-commandes-2-min" class="md-nav__link">
+  <a href="#2-a-la-main-combien-de-commandes-3-min" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. À la main, combien de commandes ? (2 min)
+        2. À la main, combien de commandes ? (3 min)
       
     </span>
   </a>
@@ -897,10 +897,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-tout-detruire-2-min" class="md-nav__link">
+  <a href="#5-tout-detruire-1-min" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Tout détruire (2 min)
+        5. Tout détruire (1 min)
       
     </span>
   </a>
@@ -1384,10 +1384,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-a-la-main-combien-de-commandes-2-min" class="md-nav__link">
+  <a href="#2-a-la-main-combien-de-commandes-3-min" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. À la main, combien de commandes ? (2 min)
+        2. À la main, combien de commandes ? (3 min)
       
     </span>
   </a>
@@ -1417,10 +1417,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-tout-detruire-2-min" class="md-nav__link">
+  <a href="#5-tout-detruire-1-min" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Tout détruire (2 min)
+        5. Tout détruire (1 min)
       
     </span>
   </a>
@@ -1552,8 +1552,20 @@
 <p>Le <code>ping</code> n'a rien modifié (<code>changed: false</code>) : c'est un simple test.</p>
 </details>
 <hr />
-<h2 id="2-a-la-main-combien-de-commandes-2-min">2. À la main, combien de commandes ? (2 min)<a class="headerlink" href="#2-a-la-main-combien-de-commandes-2-min" title="Permanent link">&para;</a></h2>
-<p>Pour une seule machine, le socle demande <strong>13 commandes</strong> tapées à la main : paquets (2), compte administrateur (2), clé SSH (4), SSH sans mot de passe (3), Docker (2). Le détail est dans le tableau de la <a href="../02-2-ansible/">partie 2, exercice 2</a>.</p>
+<h2 id="2-a-la-main-combien-de-commandes-3-min">2. À la main, combien de commandes ? (3 min)<a class="headerlink" href="#2-a-la-main-combien-de-commandes-3-min" title="Permanent link">&para;</a></h2>
+<p>On joue l'administrateur d'avant Ansible, le temps d'une seule ligne du socle : les paquets de base, sur la première machine.</p>
+<p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Se connecte à la première machine de l'inventaire (2e ligne du fichier) ; à « Are you sure… », répondez yes</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/padel365<span class="w"> </span>ubuntu@<span class="k">$(</span>sed<span class="w"> </span>-n<span class="w"> </span>2p<span class="w"> </span>inventaire<span class="k">)</span>
+</span></code></pre></div>
+<p><strong>Terminal <code>padel365-dev-1</code></strong> (l'invite affiche <code>ubuntu@ip-…</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Met à jour la liste des paquets, puis installe trois paquets ; time affiche la durée (ligne real)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">time</span><span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span>-qq<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">time</span><span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>-qq<span class="w"> </span>curl<span class="w"> </span>chrony<span class="w"> </span>fail2ban
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Retour sur bootstrap</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">exit</span>
+</span></code></pre></div>
+<p>Si <code>Could not get lock</code> s'affiche, la machine installe encore ses mises à jour : relancez la même commande dans trente secondes.</p>
+<p>Et ce n'est qu'<strong>une</strong> ligne sur cinq. Pour une seule machine, le socle demande <strong>13 commandes</strong> tapées à la main : paquets (2), compte administrateur (2), clé SSH (4), SSH sans mot de passe (3), Docker (2). Le détail est dans le tableau de la <a href="../02-2-ansible/">partie 2, exercice 2</a>.</p>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
 <p>Combien de commandes pour <strong>30</strong> machines ? Et dans six mois, comment savoir ce qui a été tapé sur l'une d'elles ?</p>
@@ -1565,14 +1577,14 @@
 <hr />
 <h2 id="3-completer-et-appliquer-le-socle-5-min">3. Compléter et appliquer le socle (5 min)<a class="headerlink" href="#3-completer-et-appliquer-le-socle-5-min" title="Permanent link">&para;</a></h2>
 <p><strong>Terminal 2, dossier <code>~/padel365/terraform</code></strong> : on lance tout de suite la troisième machine, elle démarrera pendant ce temps.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Dossier Terraform</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Une troisième machine (padel365-dev-3), sans demander de confirmation</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>-auto-approve
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Dossier Terraform</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">cd</span><span class="w"> </span>~/padel365/terraform
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Une troisième machine (padel365-dev-3), sans demander de confirmation</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>-auto-approve
 </span></code></pre></div>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Le playbook et ses cinq ??? (le formateur fait défiler)</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Le playbook et ses cinq ??? (le formateur fait défiler)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
@@ -1585,16 +1597,16 @@
 <li><code>notify:</code> : le nom du gestionnaire, en bas du fichier.</li>
 </ol>
 </div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Remplace les cinq ??? par les réponses du chat</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/hosts: ???/hosts: nodes/; s/admin: ???/admin: formateur/; s/state: ???/state: present/; s/groups: ???/groups: sudo/; s/notify: ???/notify: Redémarrer SSH/'</span><span class="w"> </span>socle.yml
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ansible-playbook<span class="w"> </span>socle.yml
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Remplace les cinq ??? par les réponses du chat</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/hosts: ???/hosts: nodes/; s/admin: ???/admin: formateur/; s/state: ???/state: present/; s/groups: ???/groups: sudo/; s/notify: ???/notify: Redémarrer SSH/'</span><span class="w"> </span>socle.yml
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ansible-playbook<span class="w"> </span>socle.yml
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
@@ -1606,20 +1618,20 @@
 <details class="success">
 <summary><strong>Réponse</strong></summary>
 <ol>
-<li>Le playbook décrit un <strong>état voulu</strong> : la seconde fois, tout est déjà conforme, Ansible ne fait rien (<code>ok</code>).</li>
+<li>Le playbook décrit un <strong>état voulu</strong> : la seconde fois, tout est déjà conforme, Ansible ne fait rien (<code>ok</code>). Dès la première fois, la tâche « Paquets de base » affichait <code>ok</code> pour la machine installée à la main à l'étape 2 : les paquets y étaient déjà.</li>
 <li>Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a <strong>changé</strong> quelque chose.</li>
 </ol>
 </details>
 <hr />
 <h2 id="4-une-nouvelle-machine-le-meme-playbook-3-min">4. Une nouvelle machine, le même playbook (3 min)<a class="headerlink" href="#4-une-nouvelle-machine-le-meme-playbook-3-min" title="Permanent link">&para;</a></h2>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># L'inventaire refait, avec les trois machines. 1re ligne de l'inventaire : le nom du groupe</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[nodes]"</span><span class="w"> </span>&gt;<span class="w"> </span>inventaire
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Puis les adresses données par Terraform, une par ligne (&gt;&gt; ajoute à la fin du fichier)</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>ips<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>inventaire
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>cat<span class="w"> </span>inventaire
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Le même playbook, sans rien modifier</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># L'inventaire refait, avec les trois machines. 1re ligne de l'inventaire : le nom du groupe</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[nodes]"</span><span class="w"> </span>&gt;<span class="w"> </span>inventaire
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Puis les adresses données par Terraform, une par ligne (&gt;&gt; ajoute à la fin du fichier)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>ips<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>inventaire
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>cat<span class="w"> </span>inventaire
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Le même playbook, sans rien modifier</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <p>Si la nouvelle machine est <code>UNREACHABLE</code>, elle finit de démarrer : attendez trente secondes et relancez la dernière commande.</p>
 <div class="admonition question">
@@ -1631,12 +1643,13 @@
 <p><code>changed=0</code> pour les deux anciennes ; plusieurs tâches <code>changed</code> pour la nouvelle. Rien n'a été modifié dans <code>socle.yml</code> : seule la liste des machines a changé.</p>
 </details>
 <hr />
-<h2 id="5-tout-detruire-2-min">5. Tout détruire (2 min)<a class="headerlink" href="#5-tout-detruire-2-min" title="Permanent link">&para;</a></h2>
+<h2 id="5-tout-detruire-1-min">5. Tout détruire (1 min)<a class="headerlink" href="#5-tout-detruire-1-min" title="Permanent link">&para;</a></h2>
+<p>Lancez la destruction et concluez pendant qu'elle tourne.</p>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Détruit tout ce que l'état Terraform connaît : les trois machines et leur réseau</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-auto-approve
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Plus rien dans l'état (aucune ligne affichée)</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>state<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Détruit tout ce que l'état Terraform connaît : les trois machines et leur réseau</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-auto-approve
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Plus rien dans l'état (aucune ligne affichée)</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>state<span class="w"> </span>list
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
