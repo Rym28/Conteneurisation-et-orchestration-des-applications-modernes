@@ -38,8 +38,10 @@ Ouvrez **deux terminaux** `bootstrap` (deux onglets CloudShell, `ssh bootstrap` 
 ```bash
 # Dossier Ansible
 cd ~/padel365/ansible
-# L'inventaire : le groupe [nodes], puis les adresses données par Terraform (sortie ips), une par ligne
-{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# 1re ligne de l'inventaire : le nom du groupe
+echo "[nodes]" > inventaire
+# Puis les adresses données par Terraform, une par ligne (>> ajoute à la fin du fichier)
+terraform -chdir=../terraform output -json ips | jq -r '.[]' >> inventaire
 # Le résultat
 cat inventaire
 # La clé privée qu'Ansible utilise pour se connecter
@@ -151,8 +153,10 @@ ansible-playbook socle.yml
 **Terminal 1, dossier `~/padel365/ansible`**
 
 ```bash
-# L'inventaire, régénéré : trois adresses
-{ echo "[nodes]"; terraform -chdir=../terraform output -json ips | jq -r '.[]'; } > inventaire
+# L'inventaire refait, avec les trois machines. 1re ligne de l'inventaire : le nom du groupe
+echo "[nodes]" > inventaire
+# Puis les adresses données par Terraform, une par ligne (>> ajoute à la fin du fichier)
+terraform -chdir=../terraform output -json ips | jq -r '.[]' >> inventaire
 cat inventaire
 # Le même playbook, sans rien modifier
 ansible-playbook socle.yml
