@@ -74,6 +74,7 @@ Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer
 1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
 2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
 3. Elle place le dépôt sur la branche de départ `pratique-iac-depart`, à jour.
+4. Si un essai précédent a laissé des machines, elle propose de les supprimer (répondez `o`) : vous repartez de zéro, et le plan de l'exercice 3 affichera bien `9 to add`.
 
 Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
 

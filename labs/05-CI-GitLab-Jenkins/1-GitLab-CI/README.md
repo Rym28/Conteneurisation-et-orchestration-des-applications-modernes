@@ -62,8 +62,8 @@ ssh bootstrap
 ```bash
 # Prépare le terminal pour cet atelier (Padel365 à jour, sur main)
 atelier 05-1
-# Crée votre branche de travail et s'y place
-git switch -c ci/<prenom>
+# Crée votre branche de travail (ou la recrée, si vous recommencez) et s'y place
+git switch -C ci/<prenom>
 # Votre nom dans les commits
 git config user.name "<Prénom Nom>"
 # Votre adresse dans les commits
@@ -271,8 +271,8 @@ python3 -c "import yaml,sys; yaml.safe_load(open('.gitlab-ci.yml'))"
 git add .gitlab-ci.yml
 # Enregistre le commit
 git commit -m "ci: tester l'API et publier son image"
-# Pousse votre branche : GitLab déclenche le pipeline
-git push -u origin ci/<prenom>
+# Pousse votre branche : GitLab déclenche le pipeline (-f : remplace celle d'un essai précédent)
+git push -f -u origin ci/<prenom>
 ```
 
 **À faire :** dans GitLab, ouvrez votre pipeline, puis le journal du job `image-api`. Suivez les repères rouges des captures.

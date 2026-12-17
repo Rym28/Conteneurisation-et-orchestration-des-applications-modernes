@@ -49,6 +49,20 @@ echo $HOTE
 mkdir -p ~/atelier07 && cd ~/atelier07
 ```
 
+<details class="tip" markdown>
+<summary><strong>Indice : les pods ne sont pas Running (<code>ImagePullBackOff</code>)</strong></summary>
+
+Le cluster n'a pas pu télécharger les images : identifiant ou jeton faux. Connectez-vous au registre, puis relancez la préparation : elle redéploie Padel365 avec ces identifiants.
+
+```bash
+# Identifiant GitLab, puis jeton
+docker login $REGISTRE
+# Redéploie Padel365 (3 minutes)
+atelier 07
+```
+
+</details>
+
 ---
 
 ## Exercice 1 : Le nom d'un Service (3 min)

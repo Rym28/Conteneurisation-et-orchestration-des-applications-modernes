@@ -6,7 +6,7 @@
 # Chaque atelier devient indépendant : la commande met à jour le dépôt de la formation,
 # clone Padel365 si besoin, range les modifications en cours (git stash), place le dépôt
 # sur la branche de départ de l'atelier et recrée ce que l'atelier suppose déjà là
-# (machines de la partie 1 pour l'Atelier 02-2, Padel365 déployé pour les Ateliers 06-2 et 07,
+# (machines de la partie 1 pour l'Atelier 02-2, aucune machine d'un essai précédent pour l'Atelier 02-1, Padel365 déployé pour les Ateliers 06-2 et 07,
 # cluster libre pour les Ateliers 06-1 et 08). Elle se termine dans ~/padel365.
 # C'est une fonction (et non un script) : elle peut définir HOTE et changer de dossier.
 # ==============================================================================
@@ -65,6 +65,7 @@ atelier() {
   # 5. Ce que l'atelier suppose déjà en place
   case "$n" in
     04) _atelier_04 ;;
+    02-1) _atelier_02_1 || return 1 ;;
     02-2) _atelier_machines || return 1 ;;
     06-1) _atelier_liberer_8080; _atelier_vider_cluster ;;
     06-2) _atelier_liberer_8080; _atelier_padel365 1.4.0 || return 1 ;;
@@ -120,9 +121,9 @@ _atelier_04() {
   git checkout -q origin/main -- api/Dockerfile api/.dockerignore && echo "    Dockerfile de l'API repris de main (Atelier 03 non requis)."
   # Ce qu'un essai précédent a pu laisser : application Compose, conteneurs, réseau et volume créés à la main
   DB_PASSWORD=x docker compose down -v --remove-orphans >/dev/null 2>&1
-  docker rm -f db api >/dev/null 2>&1
+  docker rm -f db api essai >/dev/null 2>&1
   docker network rm padel-net >/dev/null 2>&1
-  docker volume rm pgdata >/dev/null 2>&1
+  docker volume rm pgdata notes >/dev/null 2>&1
   echo "    Conteneurs, réseau et volumes d'un essai précédent supprimés."
   # Adresse du frontend (le port 8080 de bootstrap est ouvert dès sa création, par launch-bootstrap.sh)
   export ADRESSE_WEB="http://$(curl -s https://checkip.amazonaws.com):8080"
@@ -159,26 +160,35 @@ _atelier_vider_cluster() {
 _atelier_padel365() {
   local version="${1:-1.4.1}"
   # api et web (Deployments) + db (StatefulSet)
-  if [ "$(kubectl get deploy,statefulset -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ]; then
+  # Essai précédent cassé (jeton faux, ImagePullBackOff) : on repart d'un namespace neuf
+  if [ "$(kubectl get deploy,statefulset -n padel365 --no-headers 2>/dev/null | wc -l)" -ge 3 ] \
+     && ! kubectl get pods -n padel365 --no-headers 2>/dev/null | grep -qE 'ImagePullBackOff|ErrImagePull'; then
     kubectl config set-context --current --namespace=padel365 >/dev/null
     echo "    Padel365 tourne déjà dans le namespace padel365 : remis dans l'état de départ."
     _atelier_remettre "$version"
     return 0
   fi
   echo "    Padel365 n'est pas déployé : déploiement de la version $version (2 à 3 minutes)."
-  local ident jeton
-  read -rp  "    Votre identifiant GitLab : " ident
-  read -rsp "    Votre jeton GitLab (rien ne s'affiche) : " jeton; echo
   kubectl delete namespace padel365 --ignore-not-found --wait=true >/dev/null
   kubectl create namespace padel365 >/dev/null
   kubectl config set-context --current --namespace=padel365 >/dev/null
-  kubectl create secret docker-registry gitlab-registry --docker-server="$REGISTRE" \
-    --docker-username="$ident" \
-    --docker-password="$jeton" >/dev/null
+  # Identifiants du registre : ceux de « docker login » s'il a été fait (Ateliers 03 à 05), sinon demandés
+  if grep -q "$REGISTRE" ~/.docker/config.json 2>/dev/null && ! grep -q '"credsStore"' ~/.docker/config.json; then
+    kubectl create secret generic gitlab-registry --type=kubernetes.io/dockerconfigjson \
+      --from-file=.dockerconfigjson="$HOME/.docker/config.json" >/dev/null
+    echo "    Identifiants du registre repris de votre docker login."
+  else
+    local ident jeton
+    read -rp  "    Votre identifiant GitLab : " ident
+    read -rsp "    Votre jeton GitLab (rien ne s'affiche) : " jeton; echo
+    kubectl create secret docker-registry gitlab-registry --docker-server="$REGISTRE" \
+      --docker-username="$ident" \
+      --docker-password="$jeton" >/dev/null
+  fi
   kubectl patch serviceaccount default -p '{"imagePullSecrets": [{"name": "gitlab-registry"}]}' >/dev/null
   sed -s -e "1i ---" -e "s#registry.usine.local#$REGISTRE#; s#api:1.4.0#api:$version#" ~/padel365/k8s/*.yaml | kubectl apply -f - >/dev/null
   kubectl rollout status deploy/padel365-api --timeout=5m >/dev/null && echo "    Padel365 $version déployé." \
-    || { echo "    L'API ne démarre pas : kubectl get pods (jeton incorrect ? ErrImagePull)"; return 1; }
+    || { echo "    L'API ne démarre pas (jeton incorrect ? ErrImagePull) : faites docker login \$REGISTRE, puis relancez la même commande atelier."; return 1; }
 }
 
 # Ateliers 06-2 et 07 : Padel365 déjà déployé, mais peut-être modifié par un essai précédent
@@ -202,6 +212,29 @@ _atelier_remettre() {
   $k rollout status deploy/padel365-api --timeout=5m >/dev/null && $k rollout status deploy/padel365-web --timeout=3m >/dev/null \
     && echo "    API $version (2 répliques), frontend 1.4.0, sans NodePort, Gateway, ConfigMap ni NetworkPolicy." \
     || echo "    L'API ne redémarre pas : relancez atelier, ou kubectl delete namespace padel365 puis atelier."
+}
+
+# Atelier 02-1 : un essai précédent a laissé des machines ? On propose de les supprimer pour repartir de zéro
+# (sinon le plan de l'exercice 3 afficherait « No changes » au lieu de « 9 to add »).
+_atelier_02_1() {
+  _atelier_machines_existent || return 0
+  local r
+  read -rp "    Des machines d'un essai précédent existent. Les supprimer pour repartir de zéro ? (o/N) " r
+  case "$r" in o|O|oui) ;; *) echo "    Machines gardées."; return 0 ;; esac
+  export TF_VAR_cle_ssh_publique="$(cat ~/.ssh/padel365.pub 2>/dev/null)"
+  export TF_VAR_cidr_admin="$(curl -s https://checkip.amazonaws.com)/32"
+  # Vos fichiers viennent d'être rangés (git stash) : on détruit avec le code complet de la solution
+  # (branche pratique-ansible-depart) et votre état Terraform, sans toucher à vos fichiers.
+  local w; w=$(mktemp -d)
+  git archive origin/pratique-ansible-depart terraform | tar -x -C "$w" || return 1
+  cp terraform/.terraform.lock.hcl "$w/terraform/" 2>/dev/null
+  echo "    Suppression des machines (2 minutes)."
+  if TF_DATA_DIR="$HOME/padel365/terraform/.terraform" terraform -chdir="$w/terraform" destroy -auto-approve -input=false \
+       -var-file=formation.tfvars -state="$HOME/padel365/terraform/terraform.tfstate" >/dev/null; then
+    echo "    Machines supprimées."; rm -rf "$w"
+  else
+    echo "    Suppression impossible : demandez au formateur (dossier gardé : $w)."; return 1
+  fi
 }
 
 # Atelier 02-2 : les machines de la partie 1 existent-elles (état Terraform avec des adresses) ?
