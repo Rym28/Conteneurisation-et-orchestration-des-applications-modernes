@@ -1795,21 +1795,16 @@
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>cat<span class="w"> </span>variables.tf
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Question 2. Ce que Terraform va lire (blocs data) ou créer (blocs resource), et les ??? de l'exercice 2</span>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>cat<span class="w"> </span>main.tf
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Question 3. Le module réseau, déjà écrit : ce qu'il attend (blocs variable) et ce qu'il rend (blocs output)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Question 2 (suite). Le module réseau, déjà écrit : ce qu'il attend (blocs variable) et ce qu'il rend (blocs output)</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cat<span class="w"> </span>modules/vpc/variables.tf<span class="w"> </span>modules/vpc/outputs.tf
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Deux variables n'ont pas de valeur par défaut. Pourquoi est-ce à vous de donner leurs valeurs ?</li>
-<li>L'image Ubuntu n'est pas désignée par son numéro, mais cherchée avec un filtre (<code>filter</code>). Pourquoi ?</li>
 <li><code>main.tf</code> ne crée ni le réseau ni le pare-feu. Qui les crée, et comment les machines s'y branchent-elles ?</li>
 </ol>
 </div>
-<details class="tip">
-<summary><strong>Indice : data ou resource ?</strong></summary>
-<p><code>data</code> <strong>lit</strong> quelque chose qui existe déjà chez AWS (l'image publiée par Canonical) ; <code>resource</code> <strong>crée</strong> quelque chose (la paire de clés). Regardez le bloc <code>filter</code> de l'image : il décrit un <strong>motif</strong> de nom, avec une étoile <code>*</code> à la place de la date de publication.</p>
-</details>
 <details class="tip">
 <summary><strong>Indice : où lire les entrées et les sorties d'un module ?</strong></summary>
 <p>Un module est un <strong>dossier</strong> de code. Ses <strong>entrées</strong> sont les blocs <code>variable "…"</code> de son <code>variables.tf</code> ; ses <strong>sorties</strong>, les blocs <code>output "…"</code> de son <code>outputs.tf</code>. On lit ensuite une sortie avec <code>module.&lt;nom&gt;.&lt;sortie&gt;</code>, par exemple <code>module.reseau.subnet_id</code> : cherchez <code>module.reseau</code> dans <code>main.tf</code>.</p>
@@ -2075,7 +2070,7 @@
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Combien de temps la création a-t-elle pris (ligne <code>real</code> de <code>time</code>) ? Combien en aurait pris une demande de deux serveurs dans votre organisation ?</li>
+<li>Combien de temps la création a-t-elle pris (ligne <code>real</code> de <code>time</code>) ?</li>
 <li>Un fichier <code>terraform.tfstate</code> est apparu dans le dossier (<code>ls</code>). Est-il dans la liste des fichiers ignorés par Git (<code>cat .gitignore</code>) ? Pourquoi, à votre avis ?</li>
 </ol>
 </div>

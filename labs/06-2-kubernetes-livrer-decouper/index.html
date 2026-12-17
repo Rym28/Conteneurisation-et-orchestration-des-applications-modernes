@@ -1640,7 +1640,6 @@
 <ol>
 <li>La sonde a-t-elle affiché autre chose que <code>200</code> pendant la livraison ?</li>
 <li>Combien de ReplicaSets existent maintenant ? Combien de pods chacun pilote-t-il ? Pourquoi garder l'ancien ?</li>
-<li>Avec Docker Compose (Atelier 04), que se serait-il passé pendant cette mise à jour de l'API ?</li>
 </ol>
 </div>
 <h3 id="etape-3-une-livraison-defectueuse">Étape 3 : Une livraison défectueuse<a class="headerlink" href="#etape-3-une-livraison-defectueuse" title="Permanent link">&para;</a></h3>
@@ -1666,7 +1665,7 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Quel statut prend le nouveau pod ? Les anciens pods tournent-ils encore ? La sonde affiche-t-elle des erreurs ?</li>
-<li>Combien de temps a pris le retour arrière ? Comparez avec le retour arrière d'une application installée à la main sur une VM.</li>
+<li>Combien de temps a pris le retour arrière ?</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> arrêtez la sonde (<code>Ctrl+C</code> dans le second terminal).</p>
@@ -1720,9 +1719,8 @@
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
-<li>Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ? Qu'aurait-il vu avec le bloc unique de la VM ?</li>
+<li>Pendant la panne, le frontend répondait-il ? Qu'est-ce que le joueur voyait ?</li>
 <li>L'API tourne en 1.4.1 et le frontend en 1.4.0 : le site fonctionne-t-il quand même ?</li>
-<li>Vous avez fait grandir l'API sans toucher au frontend. Était-ce possible avec le bloc unique de la VM ?</li>
 </ol>
 </div>
 <p><strong>À faire :</strong> arrêtez le tunnel (<code>Ctrl+C</code>). Gardez le namespace <code>padel365</code> : l'Atelier 07 en repart.</p>

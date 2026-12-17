@@ -1477,7 +1477,7 @@
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 <ul>
 <li><strong>Une étape = un bloc</strong> : copiez tout le bloc dans le terminal (<code>Ctrl+Maj+V</code> pour coller), puis lisez le résultat attendu juste en dessous.</li>
-<li>Une seule question par exercice ; la réponse est repliée juste après.</li>
+<li>Une seule question par exercice : notez votre réponse, elle est reprise au débrief.</li>
 <li>Pour repartir de zéro à tout moment, relancez <code>atelier 08</code>.</li>
 </ul>
 </div>
@@ -1514,10 +1514,6 @@
 <li>Dans le rendu, qu'est devenu <code>{{ .Values.web.service.type }}</code> ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p><code>NodePort</code> : la valeur donnée par <code>--set</code>. Sans <code>--set</code>, Helm prend celle de <code>values.yaml</code>. Le chart ne change pas, seules les valeurs changent.</p>
-</details>
 <hr />
 <h2 id="exercice-2-installer-en-dev-8-min">Exercice 2 : Installer en <code>dev</code> (8 min)<a class="headerlink" href="#exercice-2-installer-en-dev-8-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1561,10 +1557,6 @@
 <li>Aux Ateliers 06 et 07, il fallait plusieurs manifestes, des <code>sed</code> et des <code>patch</code>. Combien de commandes <code>helm</code> cette fois pour installer toute l'application ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Une seule : <code>helm install</code>. Le chart contient tous les manifestes ; votre fichier de valeurs, tous vos réglages.</p>
-</details>
 <hr />
 <h2 id="exercice-3-mettre-a-jour-et-revenir-en-arriere-6-min">Exercice 3 : Mettre à jour et revenir en arrière (6 min)<a class="headerlink" href="#exercice-3-mettre-a-jour-et-revenir-en-arriere-6-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1590,10 +1582,6 @@
 <li>Le retour arrière a-t-il effacé la révision 2, ou en a-t-il créé une nouvelle ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Il en a créé une nouvelle, la révision 3, qui reprend le contenu de la révision 1. L'historique garde tout : on sait ce qui a été livré, et quand.</p>
-</details>
 <hr />
 <h2 id="exercice-4-le-meme-chart-en-prod-6-min">Exercice 4 : Le même chart en <code>prod</code> (6 min)<a class="headerlink" href="#exercice-4-le-meme-chart-en-prod-6-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1630,10 +1618,6 @@
 <li>Entre <code>dev</code> et <code>prod</code>, qu'est-ce qui a changé : le chart, les images, ou les valeurs ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Seulement les <strong>valeurs</strong> (<code>values-prod.yaml</code>, le port, le mot de passe). Le chart et les images sont les mêmes : ce qui a été testé en <code>dev</code> part tel quel en <code>prod</code>.</p>
-</details>
 <hr />
 <h2 id="exercice-5-un-sidecar-dans-le-pod-web-4-min">Exercice 5 : Un sidecar dans le pod web (4 min)<a class="headerlink" href="#exercice-5-un-sidecar-dans-le-pod-web-4-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1662,10 +1646,6 @@
 <li>La sonde joint nginx par <code>localhost</code>. Qu'est-ce que cela montre sur les conteneurs d'un même pod ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Ils partagent la même adresse réseau : pour la sonde, nginx est « sur la même machine ». Un <em>service mesh</em> (Istio) utilise ce motif : il ajoute un proxy sidecar dans chaque pod.</p>
-</details>
 <p><strong>À faire :</strong> libérez le cluster.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Désinstalle les deux releases, puis supprime leurs namespaces</span>

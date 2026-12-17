@@ -1713,14 +1713,6 @@
 <li>Pour se connecter au registre, que faut-il préparer dans Jenkins ? Et dans GitLab ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<ol>
-<li>Les <strong>tests</strong>. Inutile de fabriquer et de publier une image si le code ne passe pas les tests : vous le vérifierez à l'exercice 5.</li>
-<li>Chaque image est <strong>unique</strong> et on sait <strong>de quel code</strong> elle vient. <code>latest</code> est écrasé à chaque fois : on ne sait plus ce qui tourne, ni à quoi revenir.</li>
-<li>Dans Jenkins, un administrateur doit d'abord <strong>ranger</strong> les identifiants (le <em>credential</em> <code>registry</code>). Dans GitLab, <strong>rien</strong> : GitLab fournit à chaque job des identifiants temporaires.</li>
-</ol>
-</details>
 <hr />
 <h2 id="exercice-2-ecrire-le-pipeline-de-padel365-12-min">Exercice 2 : Écrire le pipeline de Padel365 (12 min)<a class="headerlink" href="#exercice-2-ecrire-le-pipeline-de-padel365-12-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -2084,18 +2076,9 @@
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 <ol>
 <li>Votre job <code>scan-api</code> est-il vert ou orange ? Combien de failles HIGH et CRITICAL indique la ligne <code>Total:</code> ?</li>
-<li>Le scan tourne <strong>après</strong> le push : l'image est donc déjà dans le registre quand il signale une faille. Comment éviter qu'une image vulnérable soit déployée ?</li>
 <li>Que faudrait-il changer pour que le scan <strong>bloque</strong> vraiment le pipeline ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<ol>
-<li>Cela dépend du jour : de nouvelles failles sont publiées chaque semaine, la même image peut passer du vert à l'orange sans aucun changement de code. C'est pourquoi on analyse <strong>à chaque pipeline</strong>, et aussi régulièrement les images déjà en production.</li>
-<li>Deux façons courantes : scanner l'image <strong>avant</strong> de la publier sous son nom définitif, ou ne <strong>déployer</strong> que les images dont le scan est vert (le déploiement est un stage suivant, qui ne démarre pas si <code>scan</code> échoue).</li>
-<li>Retirer <code>allow_failure: true</code> : un job <code>scan-api</code> en échec rend le pipeline rouge et arrête les stages suivants. On commence souvent par prévenir, le temps de corriger les failles existantes, puis on bloque.</li>
-</ol>
-</details>
 <hr />
 <h2 id="exercice-5-un-test-en-echec-bloque-la-livraison-8-min">Exercice 5 : Un test en échec bloque la livraison (8 min)<a class="headerlink" href="#exercice-5-un-test-en-echec-bloque-la-livraison-8-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -2155,7 +2138,6 @@
 <ol>
 <li>Quel job a échoué ? Les jobs <code>image-api</code> et <code>scan-api</code> ont-ils été exécutés ? Une image a-t-elle été publiée pour ce commit ?</li>
 <li>Où lisez-vous le nom du test en échec et la valeur attendue ?</li>
-<li>D'après la slide « Organiser les équipes dev et infra » : qui écrit et maintient ce <code>.gitlab-ci.yml</code> ? Qui fournit le runner, le registre et les règles de rétention ?</li>
 </ol>
 </div>
 <hr />

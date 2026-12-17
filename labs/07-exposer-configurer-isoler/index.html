@@ -1564,7 +1564,7 @@
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 <ul>
 <li><strong>Une étape = un bloc</strong> : copiez tout le bloc dans le terminal (<code>Ctrl+Maj+V</code> pour coller), puis lisez le résultat attendu juste en dessous.</li>
-<li>Une seule question par exercice ; la réponse est repliée juste après.</li>
+<li>Une seule question par exercice : notez votre réponse, elle est reprise au débrief.</li>
 <li>Pour repartir de zéro à tout moment : relancez <code>atelier 07</code>.</li>
 </ul>
 </div>
@@ -1601,10 +1601,6 @@
 <li>Le frontend joint l'API par le nom <code>padel365-api</code>, jamais par l'adresse d'un pod. Pourquoi ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Les pods sont jetables : à chaque redémarrage, leur adresse change. Le nom du Service, lui, ne change pas, et le Service envoie les requêtes vers les pods en marche.</p>
-</details>
 <hr />
 <h2 id="exercice-2-publier-sous-un-nom-avec-la-gateway-api-10-min">Exercice 2 : Publier sous un nom avec la Gateway API (10 min)<a class="headerlink" href="#exercice-2-publier-sous-un-nom-avec-la-gateway-api-10-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1694,10 +1690,6 @@
 <li>Dans <code>gateway.yaml</code>, quelle règle envoie <code>/api</code> vers l'API ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>La première règle de l'HTTPRoute : le chemin qui commence par <code>/api</code> (<code>PathPrefix</code>) part vers le Service <code>padel365-api</code>. Tout le reste (<code>/</code>) part vers <code>padel365-web</code>.</p>
-</details>
 <hr />
 <h2 id="exercice-3-configmap-et-secret-8-min">Exercice 3 : ConfigMap et Secret (8 min)<a class="headerlink" href="#exercice-3-configmap-et-secret-8-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1738,10 +1730,6 @@
 <li>Fallait-il une clé pour lire le mot de passe ? Qu'est-ce qui protège vraiment un Secret ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Non : base64 est un simple encodage, que tout le monde sait défaire. Ce qui protège un Secret, ce sont les <strong>droits d'accès</strong> (qui a le droit de le lire) et le chiffrement de la base du cluster ; et on ne le range jamais en clair dans Git.</p>
-</details>
 <hr />
 <h2 id="exercice-4-isoler-la-base-6-min">Exercice 4 : Isoler la base (6 min)<a class="headerlink" href="#exercice-4-isoler-la-base-6-min" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -1784,10 +1772,6 @@
 <li>Comment la règle reconnaît-elle les pods de l'API ?</li>
 </ol>
 </div>
-<details class="success">
-<summary><strong>Réponse</strong></summary>
-<p>Par leur <strong>étiquette</strong> <code>app: padel365-api</code>. C'est aussi sa limite : un pod qui porte la même étiquette passerait. Il faut donc aussi contrôler qui a le droit de créer des pods.</p>
-</details>
 <p><strong>À faire :</strong> libérez le cluster pour l'atelier suivant. Traefik peut rester installé.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/atelier07</code></strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Supprime Padel365 et tous ses objets (Gateway, route, ConfigMap, NetworkPolicy...)</span>
