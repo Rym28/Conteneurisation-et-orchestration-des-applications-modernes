@@ -1689,6 +1689,65 @@
 </table>
 <p>Si <code>notify</code> ne recopie pas <strong>mot pour mot</strong> le nom du gestionnaire (<code>Redemarrer SSH</code> sans accent, par exemple), Ansible ne le trouve pas et le playbook s'arrête en erreur.</p>
 </div>
+<div class="admonition note">
+<p class="admonition-title"><strong>Ce que fait chaque tâche du socle</strong></p>
+<p>Chaque tâche appelle un <strong>module</strong> Ansible (la ligne <code>ansible.builtin.…</code>), qui sait obtenir un état précis sur la machine.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: left;">Module</th>
+<th style="text-align: left;">Ce qu'elle fait sur la machine</th>
+<th style="text-align: left;">À quoi ça sert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Paquets de base</td>
+<td style="text-align: left;"><code>apt</code></td>
+<td style="text-align: left;">installe 3 paquets Ubuntu, si absents : <strong>curl</strong> (tester un site web), <strong>chrony</strong> (garder l'heure exacte), <strong>fail2ban</strong> (bloquer une adresse qui rate trop de connexions)</td>
+<td style="text-align: left;">la boîte à outils minimale de tout serveur</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compte administrateur</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;">crée le compte <code>formateur</code> (shell <code>bash</code>) et l'ajoute au groupe <code>sudo</code></td>
+<td style="text-align: left;">une personne nommée administre, plus le compte commun <code>ubuntu</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Clé SSH de l'administrateur</td>
+<td style="text-align: left;"><code>authorized_key</code></td>
+<td style="text-align: left;">copie la clé publique <code>cles/formateur.pub</code> dans <code>~formateur/.ssh/authorized_keys</code></td>
+<td style="text-align: left;">se connecter avec ce compte, sans mot de passe</td>
+</tr>
+<tr>
+<td style="text-align: left;">SSH sans mot de passe</td>
+<td style="text-align: left;"><code>lineinfile</code></td>
+<td style="text-align: left;">écrit <code>PasswordAuthentication no</code> dans <code>/etc/ssh/sshd_config</code>, après avoir vérifié le fichier (<code>sshd -t</code>) ; prévient le gestionnaire</td>
+<td style="text-align: left;">refuser les attaques qui devinent les mots de passe</td>
+</tr>
+<tr>
+<td style="text-align: left;">Docker</td>
+<td style="text-align: left;"><code>apt</code></td>
+<td style="text-align: left;">installe le paquet <code>docker.io</code></td>
+<td style="text-align: left;">la machine peut faire tourner des conteneurs (Atelier 03)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Groupe docker</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;">ajoute le compte au groupe <code>docker</code></td>
+<td style="text-align: left;">lancer <code>docker</code> sans <code>sudo</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Gestionnaire « Redémarrer SSH »</td>
+<td style="text-align: left;"><code>service</code></td>
+<td style="text-align: left;">redémarre le service SSH, seulement s'il a été prévenu</td>
+<td style="text-align: left;">appliquer la nouvelle configuration SSH</td>
+</tr>
+</tbody>
+</table>
+<p>En une phrase : le socle installe les outils de base, crée un administrateur nommé avec sa clé, ferme SSH aux mots de passe et installe Docker. Ce sont les 13 commandes de l'étape 2, écrites une fois.</p>
+</div>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
