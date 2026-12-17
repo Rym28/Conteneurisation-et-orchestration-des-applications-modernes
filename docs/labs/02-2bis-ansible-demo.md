@@ -212,6 +212,25 @@ Si `notify` ne recopie pas **mot pour mot** le nom du gestionnaire (`Redemarrer 
 
 </div>
 
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Ce que fait chaque tâche du socle</strong></p>
+
+Chaque tâche appelle un **module** Ansible (la ligne `ansible.builtin.…`), qui sait obtenir un état précis sur la machine.
+
+| Tâche | Module | Ce qu'elle fait sur la machine | À quoi ça sert |
+| :--- | :--- | :--- | :--- |
+| Paquets de base | `apt` | installe 3 paquets Ubuntu, si absents : **curl** (tester un site web), **chrony** (garder l'heure exacte), **fail2ban** (bloquer une adresse qui rate trop de connexions) | la boîte à outils minimale de tout serveur |
+| Compte administrateur | `user` | crée le compte `formateur` (shell `bash`) et l'ajoute au groupe `sudo` | une personne nommée administre, plus le compte commun `ubuntu` |
+| Clé SSH de l'administrateur | `authorized_key` | copie la clé publique `cles/formateur.pub` dans `~formateur/.ssh/authorized_keys` | se connecter avec ce compte, sans mot de passe |
+| SSH sans mot de passe | `lineinfile` | écrit `PasswordAuthentication no` dans `/etc/ssh/sshd_config`, après avoir vérifié le fichier (`sshd -t`) ; prévient le gestionnaire | refuser les attaques qui devinent les mots de passe |
+| Docker | `apt` | installe le paquet `docker.io` | la machine peut faire tourner des conteneurs (Atelier 03) |
+| Groupe docker | `user` | ajoute le compte au groupe `docker` | lancer `docker` sans `sudo` |
+| Gestionnaire « Redémarrer SSH » | `service` | redémarre le service SSH, seulement s'il a été prévenu | appliquer la nouvelle configuration SSH |
+
+En une phrase : le socle installe les outils de base, crée un administrateur nommé avec sa clé, ferme SSH aux mots de passe et installe Docker. Ce sont les 13 commandes de l'étape 2, écrites une fois.
+
+</div>
+
 ```bash
 # Plus aucun ??? (aucune ligne affichée)
 grep -n "???" socle.yml
