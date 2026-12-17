@@ -1,528 +1,338 @@
 # Atelier 07 : Exposer, configurer et isoler Padel365
 
 ### Objectifs Pédagogiques :
-* **Distinguer** les types de Service (ClusterIP, NodePort) et **utiliser** le DNS interne du cluster.
-* **Exposer** Padel365 sous un nom de domaine avec la **Gateway API** (GatewayClass, Gateway, HTTPRoute), successeur de l'Ingress.
-* **Externaliser** la configuration dans un **ConfigMap** et **mesurer** ce que vaut réellement un **Secret**.
-* **Isoler** la base de données par une **NetworkPolicy**, et **situer** ce que Cilium apporte au réseau du cluster.
+* **Utiliser** le nom DNS d'un Service, puis **publier** Padel365 sous un nom de domaine avec la **Gateway API**.
+* **Changer** un réglage de l'API par un **ConfigMap**, sans reconstruire l'image, et **constater** qu'un **Secret** n'est pas chiffré.
+* **Isoler** la base de données par une **NetworkPolicy**.
+
+**Durée : 30 minutes** · Étape 0 (3 min) · Exercice 1 (3 min) · Exercice 2 (10 min) · Exercice 3 (8 min) · Exercice 4 (6 min)
+
 
 <div class="admonition note" markdown>
 <p class="admonition-title"><strong>Prérequis et modalités</strong></p>
 
-* **Atelier 06 (parties 1 et 2) :** pas obligatoire. Si Padel365 ne tourne pas dans le namespace `padel365`, `atelier 07` le déploie (étape 0).
-* **Réseau des pods :** Calico, qui **applique** les NetworkPolicies (tous les plugins réseau ne le font pas).
-* **Navigateur :** les NodePorts `30000-32767` du cluster sont ouverts sur Internet (sinon, [Annexe de l'Atelier 00](00-installation-cluster-cloudshell.md#annexe-ouvrir-une-application-du-cluster-dans-votre-navigateur)).
-* Deux terminaux `bootstrap`, comme à l'Atelier 06.
-* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer : c'est celui qu'affiche l'invite (par exemple `ubuntu@bootstrap:~/padel365$`) ; un nouveau terminal s'ouvre dans `~`.
+* **Atelier 06 :** pas obligatoire. Si Padel365 ne tourne pas, `atelier 07` la déploie (étape 0, 3 minutes).
+* **Navigateur :** les ports `30000-32767` du cluster sont ouverts sur Internet.
+* Le libellé en gras au-dessus de chaque bloc indique le terminal et le **dossier** où vous placer.
 
 </div>
 
----
-
-## Contexte Métier
-
-Padel365 se répare toute seule, mais ses joueurs ne la voient pas : elle n'est joignable que par un tunnel `kubectl`. Avant le passage à la télévision, l'équipe doit :
-
-* la publier sous une **adresse lisible** : `padel365.<votre-ip>.sslip.io` ;
-* pouvoir changer un réglage **sans reconstruire l'image** (facteur III des 12 facteurs : la configuration vient de l'environnement) ;
-* empêcher qu'un pod quelconque du cluster, compromis ou mal configuré, **joigne la base de données**.
-
 ```text
-Navigateur ──► :30080 (NodePort) ──► Traefik ──► Gateway « padel365 » ──► HTTPRoute
-                                                                         ├─ /api ──► Service padel365-api ──► pods API ──┐
-                                                                         └─ /    ──► Service padel365-web ──► pods web   │
-                                                     NetworkPolicy : seule l'API entre ──► padel365-db ◄────────────────┘
+Navigateur ──► :30080 ──► Traefik ──► Gateway ──► HTTPRoute ── /api ──► Service padel365-api ──► pods API ──┐
+                                                             └─ /    ──► Service padel365-web ──► pods web  │
+                                       NetworkPolicy : seule l'API entre ──► padel365-db ◄──────────────────┘
 ```
 
 <div class="admonition tip" markdown>
 <p class="admonition-title"><strong>Mode d'emploi</strong></p>
 
-* Les encadrés rouges **« À vous de répondre »** contiennent les questions : notez vos réponses.
-* Les fichiers à compléter contiennent des `???` : remplacez-les avec `micro` (`Ctrl+S` pour enregistrer, `Ctrl+Q` pour quitter).
-* **Toutes les commandes sont données** : copiez-les dans le terminal (`Ctrl+Maj+V` pour coller).
-* Chaque fichier à compléter a sa **réponse** dans un encadré replié : ouvrez-le si vous bloquez plus de 2 minutes.
+* **Une étape = un bloc** : copiez tout le bloc dans le terminal (`Ctrl+Maj+V` pour coller), puis lisez le résultat attendu juste en dessous.
+* Une seule question par exercice ; la réponse est repliée juste après.
 * Pour repartir de zéro à tout moment : relancez `atelier 07`.
 
 </div>
 
 ---
 
-## Étape 0 : Préparer le terminal `bootstrap`
-
-**À faire :** préparez l'atelier : Padel365 doit tourner, et votre application reçoit un nom de domaine construit à partir de l'adresse publique de `k8s-control`.
+## Étape 0 : Préparer le terminal `bootstrap` (3 min)
 
 **Terminal `bootstrap`, dossier `~`**
 
 ```bash
-# Prépare le terminal pour cet atelier (Padel365 1.4.1 déployé si besoin : 3 minutes)
+# Prépare l'atelier (Padel365 déployée si besoin : 3 minutes)
 atelier 07
 # Les pods de Padel365 : trois Running
 kubectl get pods
-# Le nom de domaine de votre application (sslip.io renvoie l'adresse écrite dans le nom)
+# Votre nom de domaine (sslip.io renvoie l'adresse écrite dans le nom)
 echo $HOTE
-# Crée le dossier de travail de l'atelier
-mkdir -p ~/atelier07
-# Se place dans ce dossier
-cd ~/atelier07
+# Le dossier de travail de l'atelier
+mkdir -p ~/atelier07 && cd ~/atelier07
 ```
-
-<details class="info" markdown>
-<summary><strong>Que fait la commande <code>atelier 07</code> ?</strong></summary>
-
-Elle rend l'atelier **indépendant des précédents** : vous pouvez le commencer même si vous n'avez pas fait les autres.
-
-1. Elle met à jour le dépôt de la formation et clone Padel365 dans `~/padel365` s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre **jeton** comme mot de passe).
-2. Elle range vos modifications en cours sans les perdre (`git stash list` pour les retrouver).
-3. Elle place le dépôt sur la branche de départ `main`, à jour.
-4. Si Padel365 tourne déjà (fin de l'Atelier 06, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en 1.4.1, frontend sans NodePort, ni Gateway, ni ConfigMap, ni NetworkPolicy. Sinon, elle la déploie en version 1.4.1 dans le namespace `padel365` : elle vous demande alors votre identifiant GitLab et votre jeton, pour l'accès au registre.
-5. Elle calcule votre nom de domaine `padel365.<ip-de-k8s-control>.sslip.io` et le range dans la variable `HOTE`.
-
-Elle vous laisse dans `~/padel365`. Pour repartir de zéro, relancez-la.
-
-</details>
-
-<details class="warning" markdown>
-<summary><strong>🔄 Repartez de zéro (atelier déjà commencé)</strong></summary>
-
-**Terminal `bootstrap`, dossier `~`**
-
-```bash
-# Remet Padel365 dans l'état de départ de l'atelier (Traefik, s'il est installé, est gardé)
-atelier 07
-```
-
-</details>
 
 ---
 
-## Exercice 1 : Services et DNS interne
+## Exercice 1 : Le nom d'un Service (3 min)
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* Un Service **ClusterIP** donne un nom DNS et une adresse stables, joignables **seulement depuis le cluster**.
-* Un Service **NodePort** ouvre en plus le même port sur **tous** les nœuds.
+* Un **Service** donne aux pods un **nom** stable, joignable depuis tout le cluster : `padel365-api`. Les pods changent, le nom reste.
 
 </div>
 
-### Étape 1 : Le DNS du cluster
-
-**À faire :** depuis un pod jetable, résolvez le nom court, puis le nom complet du Service de l'API.
-
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Services du namespace : type, adresse du cluster, ports
+# Les Services de Padel365 : nom, type, port
 kubectl get svc
-# Résolution DNS depuis un pod jetable
+# Depuis un pod jetable, traduit le nom du Service en adresse
 kubectl run dns --rm -it --restart=Never --image=busybox:1.36 -- nslookup padel365-api
-kubectl run dns --rm -it --restart=Never --image=busybox:1.36 -- nslookup padel365-api.padel365.svc.cluster.local
 ```
 
-### Étape 2 : Passer le frontend en NodePort
-
-**À faire :** changez le type du Service `padel365-web` en `NodePort`, sur le port `30088`, puis ouvrez dans votre navigateur l'adresse affichée par la dernière commande.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Applique la modification fournie (type NodePort, port 30088 ouvert sur les nœuds)
-kubectl patch svc padel365-web --patch-file ~/labs/07-Exposer-Configurer-Isoler/fichiers/web-nodeport.yaml
-# Colonne TYPE : NodePort ; colonne PORT(S) : 80:30088
-kubectl get svc padel365-web
-# L'adresse à ouvrir dans votre navigateur
-echo http://$HOTE:30088
-```
-
-![Padel365 ouverte dans le navigateur sur le NodePort 30088 d'un nœud du cluster](img/atelier07-navigateur-nodeport.png)
+**Résultat attendu :** `Name: padel365-api.padel365.svc.cluster.local` et une `Address` : le DNS du cluster a trouvé le Service.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Que signifient les quatre parties du nom `padel365-api.padel365.svc.cluster.local` ? Pourquoi le nom court suffit-il au frontend ?
-2. Aucun pod web ne tourne sur `k8s-control` : pourquoi l'adresse de `k8s-control` répond-elle quand même sur `30088` ? Quel composant fait ce travail ?
-3. Citez deux défauts du NodePort pour publier un site auprès du public.
+1. Le frontend joint l'API par le nom `padel365-api`, jamais par l'adresse d'un pod. Pourquoi ?
 
 </div>
 
-<details class="tip" markdown>
-<summary><strong>Indice : questions 2 et 3</strong></summary>
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
 
-* Question 2 : sur **chaque** nœud tourne un composant réseau de Kubernetes dont le nom contient « proxy » (`kubectl get pods -n kube-system`) ; il renvoie le port vers un pod, où qu'il soit.
-* Question 3 : regardez l'adresse que vous avez ouverte : un numéro de port étrange, l'adresse d'**un** nœud (et s'il tombe ?), pas de HTTPS.
+Les pods sont jetables : à chaque redémarrage, leur adresse change. Le nom du Service, lui, ne change pas, et le Service envoie les requêtes vers les pods en marche.
 
 </details>
 
 ---
 
-## Exercice 2 : Publier sous un nom avec la Gateway API
+## Exercice 2 : Publier sous un nom avec la Gateway API (10 min)
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
-* La **Gateway API** sépare les rôles : l'équipe plateforme installe le contrôleur (**GatewayClass**) et ouvre une entrée (**Gateway**), l'équipe applicative écrit ses règles (**HTTPRoute**).
-* Un seul point d'entrée sert plusieurs applications, **aiguillées par nom de domaine et par chemin**.
+* La **Gateway API** publie une application **sous un nom de domaine**, et aiguille **par chemin** : `/api` vers l'API, le reste vers le frontend.
+* Deux rôles : l'équipe plateforme installe le contrôleur et ouvre l'entrée (**Gateway**) ; l'équipe applicative écrit ses règles (**HTTPRoute**).
 
 </div>
 
 ### Étape 1 : Installer le contrôleur (rôle plateforme)
 
-Kubernetes ne contient que l'**API** de la Gateway : il faut installer ses définitions (CRD), puis un contrôleur qui l'implémente. Ici **Traefik**, installé avec Helm (étudié à l'Atelier 08), et exposé sur le NodePort `30080`.
-
-**À faire :** lisez les réglages fournis, installez les CRD de la Gateway API, puis Traefik avec ces réglages.
+Kubernetes ne contient que l'**API** de la Gateway : on installe ses définitions, puis un contrôleur qui la fait fonctionner, ici **Traefik**, ouvert sur le port `30080` des nœuds.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Les réglages de Traefik : Gateway API activée, GatewayClass « traefik », NodePort 30080
-cat ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
-# Définitions (CRD) standard de la Gateway API
+# Définitions standard de la Gateway API
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
-# Traefik, installé avec Helm depuis son registre, avec le fichier de réglages
-# (une seule commande sur 3 lignes, une minute environ)
+# Traefik, installé avec Helm (une seule commande sur 3 lignes, une minute environ)
 helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik --version 39.0.9 \
   -n traefik --create-namespace --wait \
   -f ~/labs/07-Exposer-Configurer-Isoler/fichiers/traefik-valeurs.yaml
-# La GatewayClass doit être acceptée (ACCEPTED True)
+# Le contrôleur est prêt : ACCEPTED True
 kubectl get gatewayclass
 ```
 
 ### Étape 2 : Écrire la Gateway et la route (rôle applicatif)
 
-**À faire :** copiez le squelette fourni, puis remplacez les `???` à l'aide du tableau.
-
-| `???` | Valeur | Où la trouver |
-|---|---|---|
-| `gatewayClassName` | `traefik` | `kubectl get gatewayclass` |
-| `port` | `8000` | port d'écoute **interne** de Traefik (`30080` est le port ouvert sur les nœuds) |
-| `hostname` et `hostnames` | votre nom de domaine | `echo $HOTE` (deux fois) |
-| chemin `/api` | `padel365-api`, port `80` | `kubectl get svc` |
-| chemin `/` | `padel365-web`, port `80` | `kubectl get svc` |
+**À faire :** copiez tout le bloc : il crée `gateway.yaml` avec **votre** nom de domaine. Puis remplacez les **deux** `???` dans `micro` : le **Service** vers lequel envoyer chaque chemin (voir `kubectl get svc`, exercice 1).
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Votre nom de domaine, à recopier dans le fichier
-echo $HOTE
-# Copie le squelette de la Gateway et de la route
-cp ~/labs/07-Exposer-Configurer-Isoler/fichiers/gateway.yaml .
-# Complète les ???
-micro gateway.yaml
-```
-
-<details class="success" markdown>
-<summary><strong>Réponse : gateway.yaml complété</strong> (votre nom de domaine à la place de padel365.1-2-3-4.sslip.io)</summary>
-
-```yaml
+# Crée gateway.yaml ($HOTE est remplacé par votre nom de domaine) ; tout le bloc, jusqu'à FIN
+cat > gateway.yaml <<FIN
 apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
+kind: Gateway                     # l'entrée : Traefik écoute ce nom de domaine
 metadata:
   name: padel365
 spec:
-  gatewayClassName: traefik
+  gatewayClassName: traefik       # le contrôleur installé à l'étape 1
   listeners:
     - name: http
       protocol: HTTP
-      port: 8000
-      hostname: padel365.1-2-3-4.sslip.io
+      port: 8000                  # port interne de Traefik (30080 est celui des nœuds)
+      hostname: $HOTE
 ---
 apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
+kind: HTTPRoute                   # les règles de l'application
 metadata:
   name: padel365
 spec:
   parentRefs:
-    - name: padel365
-  hostnames: [padel365.1-2-3-4.sslip.io]
+    - name: padel365              # rattachée à la Gateway ci-dessus
+  hostnames: [$HOTE]
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api } }]
-      backendRefs: [{ name: padel365-api, port: 80 }]
+      backendRefs: [{ name: ???, port: 80 }]    # ① le Service de l'API
     - matches: [{ path: { type: PathPrefix, value: / } }]
-      backendRefs: [{ name: padel365-web, port: 80 }]
+      backendRefs: [{ name: ???, port: 80 }]    # ② le Service du frontend
+FIN
+# Ouvre le fichier pour remplacer les deux ??? (Ctrl+S pour enregistrer, Ctrl+Q pour quitter)
+micro gateway.yaml
+```
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+① `padel365-api` ; ② `padel365-web`. Sans éditeur, cette commande remplace les deux `???` :
+
+```bash
+# Remplace le 1er ??? par padel365-api, le 2e par padel365-web
+sed -i '0,/name: ???/s//name: padel365-api/; 0,/name: ???/s//name: padel365-web/' gateway.yaml
 ```
 
 </details>
 
-**À faire :** appliquez le fichier, vérifiez l'état de la Gateway et de la route, puis ouvrez `http://<HOTE>:30080` dans votre navigateur.
-
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Envoie la Gateway et la route au cluster
+# Envoie la Gateway et la route au cluster, puis attend 10 secondes
 kubectl apply -f gateway.yaml
-# PROGRAMMED True pour la Gateway ; la route doit être acceptée par la Gateway
+sleep 10
+# PROGRAMMED True pour la Gateway, et la route rattachée
 kubectl get gateway,httproute
-# En bas, Conditions : Accepted et ResolvedRefs doivent valoir True
-kubectl describe httproute padel365
-# Test par le nom de domaine
+# L'API, par le nom de domaine
 curl -s http://$HOTE:30080/api/version
 # L'adresse à ouvrir dans votre navigateur
 echo http://$HOTE:30080
 ```
 
+**Résultat attendu :** la version de l'API, puis Padel365 dans votre navigateur, sous son nom de domaine.
+
 ![Padel365 publiée par la Gateway API sous son nom de domaine padel365.<IP>.sslip.io, port 30080 de Traefik](img/atelier07-navigateur-gateway.png)
 
 <details class="tip" markdown>
-<summary><strong>Indice : la Gateway ou la route ne passe pas</strong></summary>
+<summary><strong>Indice : ça ne répond pas</strong></summary>
 
-* `kubectl describe gateway padel365` : la fin (*Conditions*, *Events*) donne la raison. Un port différent de `8000` ne correspond à aucun point d'entrée de Traefik.
-* La route vise des **Services** et leur **port de Service** (`kubectl get svc`), pas les pods ni le port des conteneurs.
-* Un `404` de Traefik : le nom de domaine demandé ne correspond pas à `hostname` / `hostnames` (`echo $HOTE`).
-* `no available server` : la Gateway et la route sont bonnes, mais le Service n'a aucun pod prêt (`kubectl get pods`, `kubectl get endpoints`).
-
-</details>
-
-<div class="admonition question" markdown>
-<p class="admonition-title"><strong>À vous de répondre</strong></p>
-
-1. Qui, dans une entreprise, écrit la GatewayClass ? la Gateway ? l'HTTPRoute ? Pourquoi les séparer ?
-2. Dans `gateway.yaml`, quelle règle envoie `/api` à l'API ? Et vers quel Service part tout le reste (`/`) ?
-3. Pourquoi l'adresse se termine-t-elle par `:30080` ? (Relisez `traefik-valeurs.yaml`, étape 1.)
-
-</div>
-
-<details class="tip" markdown>
-<summary><strong>Indice : questions 1 à 3</strong></summary>
-
-* Question 1 : relisez le cadre « Ce que vous allez comprendre » : deux équipes, plateforme et applicative.
-* Question 2 : la section `rules` de l'HTTPRoute : un `PathPrefix` par chemin, et son `backendRefs`.
-* Question 3 : la ligne `nodePort` de `traefik-valeurs.yaml` : le port de Traefik ouvert sur chaque nœud.
-
-</details>
-
----
-
-## Exercice 3 : ConfigMap et Secret
-
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-
-* Un **ConfigMap** injecte la configuration dans le conteneur : la **même image** sert dans tous les environnements.
-* Un **Secret** n'est **pas chiffré** : il est encodé en base64 ; sa protection vient des droits d'accès (RBAC) et du chiffrement d'etcd.
-
-</div>
-
-### Étape 1 : Régler l'API sans reconstruire l'image
-
-**Le besoin :** en recette, l'équipe veut vérifier que le site reste utilisable quand le classement est lent, comme un samedi soir chargé. Elle veut donc ralentir l'API **pour ce seul environnement**, sans fabriquer une image spéciale : la même image doit servir en recette et en production.
-
-L'API prévoit ce réglage : `PADEL365_DEMO_LATENCECLASSEMENTMS`, une attente en millisecondes ajoutée au calcul du classement. Vous allez le lui donner par un **ConfigMap**.
-
-La commande `mesure` (préparée par `atelier 07`) appelle le classement par le nom de domaine et affiche son temps de réponse en secondes.
-
-**À faire :** mesurez le temps de réponse du classement, créez le ConfigMap `padel365-api-config` avec une latence de `2000`, injectez-le dans l'API, puis mesurez de nouveau.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Temps de réponse actuel du classement
-mesure
-# ConfigMap : une clé, une valeur
-kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=2000
-# Ajoute toutes les clés du ConfigMap aux variables d'environnement du conteneur de l'API
-kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
-kubectl rollout status deploy/padel365-api
-# Laisse 15 secondes à la passerelle pour envoyer les requêtes au nouveau pod
-sleep 15
-```
-
-**À faire :** mesurez de nouveau le temps de réponse, **trois fois de suite** : rappelez la commande avec la flèche `↑`, puis `Entrée`. Juste après un redémarrage, l'API est lente quelques secondes : retenez la **dernière** mesure. Faites de même après chaque redémarrage. Une mesure de 30 secondes veut dire que la passerelle visait encore l'ancien pod : relancez-la.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Une mesure : relancez-la trois fois (↑ puis Entrée), retenez la dernière
-mesure
-```
-
-### Étape 2 : Modifier le ConfigMap
-
-**À faire :** passez la latence à `500` dans le ConfigMap, puis mesurez tout de suite, **sans redémarrer**.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Ouvre le ConfigMap dans micro : remplacez 2000 par 500, puis Ctrl+S et Ctrl+Q
-kubectl edit configmap padel365-api-config
-# Mesure sans redémarrer (trois fois, ↑ puis Entrée)
-mesure
-```
-
-**À faire :** redémarrez l'API, attendez la fin du redémarrage, et mesurez encore.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Redémarre progressivement les pods de l'API
-kubectl rollout restart deploy/padel365-api
-# Attend la fin du redémarrage, puis 15 secondes pour la passerelle
-kubectl rollout status deploy/padel365-api
-sleep 15
-# Mesure après redémarrage (trois fois, ↑ puis Entrée)
-mesure
-```
-
-<details class="tip" markdown>
-<summary><strong>Indice : voir la valeur vue par un pod</strong></summary>
-
-`kubectl exec deploy/padel365-api -- printenv PADEL365_DEMO_LATENCECLASSEMENTMS`
+* **`404`** : un `???` reste dans le fichier, ou le nom de domaine ne correspond pas. `grep -n "???\|hostname" gateway.yaml`, corrigez, puis `kubectl apply -f gateway.yaml`.
+* **`no available server`** : la route est bonne, mais les pods ne sont pas prêts (`kubectl get pods`) ; attendez.
+* Le détail de l'erreur : `kubectl describe httproute padel365`, en bas (*Conditions*).
 
 </details>
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Juste après la modification du ConfigMap, la latence a-t-elle changé ? Pourquoi fallait-il redémarrer les pods ?
-2. Quel facteur des 12 facteurs (module 1) cet exercice applique-t-il ? Qu'auriez-vous fait sans ConfigMap ?
+1. Dans `gateway.yaml`, quelle règle envoie `/api` vers l'API ?
 
 </div>
-
-**À faire :** remettez la latence à `0`, puis redémarrez l'API.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Ouvre le ConfigMap dans micro : remplacez 500 par 0, puis Ctrl+S et Ctrl+Q
-kubectl edit configmap padel365-api-config
-# Redémarre l'API et attend la fin du redémarrage
-kubectl rollout restart deploy/padel365-api
-kubectl rollout status deploy/padel365-api
-```
-
-### Étape 3 : Ce que vaut un Secret
-
-**À faire :** affichez le Secret de la base, copiez la valeur du champ `password`, puis décodez-la.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Le Secret tel que le stocke le cluster
-kubectl get secret padel365-db -o yaml
-# Décode le mot de passe (remplacez <valeur> par la valeur copiée)
-echo <valeur> | base64 -d
-```
-
-<div class="admonition question" markdown>
-<p class="admonition-title"><strong>À vous de répondre</strong></p>
-
-1. Fallait-il une clé pour lire le mot de passe ? Qu'est-ce qui empêche réellement un développeur de le lire ?
-2. Le fichier `k8s/postgres.yaml` contient ce mot de passe en clair, dans Git. Citez deux façons de ne plus versionner de secret.
-
-</div>
-
----
-
-## Exercice 4 : Isoler la base avec une NetworkPolicy
-
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-
-* Par défaut, **tout pod joint tout pod** du cluster, quel que soit son namespace.
-* Une **NetworkPolicy** choisit des pods par étiquette et n'accepte plus que le trafic qu'elle autorise.
-
-</div>
-
-### Étape 1 : Un intrus joint la base
-
-**À faire :** lancez un pod « intrus » et testez s'il joint la base de données.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Un pod quelconque teste la base (accepting connections = joignable)
-kubectl run intrus --rm -it --restart=Never --image=postgres:17-alpine -- pg_isready -h padel365-db -t 3
-```
-
-### Étape 2 : Écrire la règle
-
-**À faire :** copiez le squelette de la NetworkPolicy, remplacez les `???` (les pods protégés, les pods autorisés, le port de PostgreSQL), puis appliquez-la.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Copie le squelette : seuls les pods de l'API entrent dans les pods de la base
-cp ~/labs/07-Exposer-Configurer-Isoler/fichiers/netpol-db.yaml .
-# Complète les ???
-micro netpol-db.yaml
-# Envoie la règle au cluster
-kubectl apply -f netpol-db.yaml
-```
-
-| `???` | Valeur | Où la trouver |
-|---|---|---|
-| pods protégés | `padel365-db` | `kubectl get pods --show-labels` (colonne `LABELS`, `app=…`) |
-| pods autorisés | `padel365-api` | même commande |
-| port | `5432` | `kubectl get svc padel365-db` (colonne `PORT(S)`) |
 
 <details class="success" markdown>
-<summary><strong>Réponse : netpol-db.yaml complété</strong></summary>
+<summary><strong>Réponse</strong></summary>
 
-```yaml
+La première règle de l'HTTPRoute : le chemin qui commence par `/api` (`PathPrefix`) part vers le Service `padel365-api`. Tout le reste (`/`) part vers `padel365-web`.
+
+</details>
+
+---
+
+## Exercice 3 : ConfigMap et Secret (8 min)
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Un **ConfigMap** donne un réglage au conteneur : la **même image** sert partout, seul le réglage change.
+* Un **Secret** n'est **pas chiffré** : il est seulement encodé (base64).
+
+</div>
+
+### Étape 1 : Ralentir l'API par un réglage
+
+L'API prévoit un réglage de démonstration, `PADEL365_DEMO_LATENCECLASSEMENTMS` : une attente, en millisecondes, ajoutée au calcul du classement. La commande `mesure` (préparée par `atelier 07`) affiche le temps de réponse du classement, en secondes.
+
+**Terminal `bootstrap`, dossier `~/atelier07`**
+
+```bash
+# Temps de réponse actuel : moins d'une seconde
+mesure
+# Le ConfigMap : une clé, une valeur (2000 ms = 2 secondes)
+kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=2000
+# Donne le ConfigMap à l'API (ses pods redémarrent), attend la fin, puis 15 secondes
+kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
+kubectl rollout status deploy/padel365-api
+sleep 15
+# Trois mesures de suite : retenez la dernière
+for i in 1 2 3; do mesure; done
+```
+
+**Résultat attendu :** la dernière mesure dépasse **2 secondes**. Même image, autre comportement : seul le réglage a changé. (Une mesure de 30 secondes : la passerelle visait encore l'ancien pod ; relancez `mesure`.)
+
+### Étape 2 : Lire un Secret
+
+**Terminal `bootstrap`, dossier `~/atelier07`**
+
+```bash
+# Remet la latence à 0, sans rien retaper : on recrée le ConfigMap, puis on redémarre l'API
+kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=0 --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deploy/padel365-api
+# Le mot de passe de la base, tel que le cluster le stocke, puis décodé
+kubectl get secret padel365-db -o jsonpath='{.data.password}'; echo
+kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d; echo
+```
+
+**Résultat attendu :** une suite de caractères illisible, puis le mot de passe **en clair**.
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Fallait-il une clé pour lire le mot de passe ? Qu'est-ce qui protège vraiment un Secret ?
+
+</div>
+
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
+
+Non : base64 est un simple encodage, que tout le monde sait défaire. Ce qui protège un Secret, ce sont les **droits d'accès** (qui a le droit de le lire) et le chiffrement de la base du cluster ; et on ne le range jamais en clair dans Git.
+
+</details>
+
+---
+
+## Exercice 4 : Isoler la base (6 min)
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Par défaut, **tout pod joint tout pod** du cluster.
+* Une **NetworkPolicy** ne laisse entrer, dans les pods qu'elle protège, que le trafic qu'elle autorise.
+
+</div>
+
+**Terminal `bootstrap`, dossier `~/atelier07`**
+
+```bash
+# 1. Un pod « intrus » teste la base : « accepting connections » = il la joint
+kubectl run intrus --rm -it --restart=Never --image=postgres:17-alpine -- pg_isready -h padel365-db -t 3
+# 2. La règle : dans les pods de la base, seuls les pods de l'API entrent, sur le port 5432
+cat > netpol-db.yaml <<'FIN'
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: db-acces-api-seulement
 spec:
-  podSelector:
+  podSelector:                          # les pods protégés : la base
     matchLabels: { app: padel365-db }
-  policyTypes: [Ingress]
+  policyTypes: [Ingress]                # on filtre ce qui entre
   ingress:
     - from:
-        - podSelector:
+        - podSelector:                  # les seuls pods autorisés : l'API
             matchLabels: { app: padel365-api }
       ports:
-        - { protocol: TCP, port: 5432 }
-```
-
-</details>
-
-**À faire :** relancez l'intrus, puis vérifiez que l'API lit toujours la base.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# L'intrus ne doit plus joindre la base : réponse attendue « no response »
+        - { protocol: TCP, port: 5432 } # le port de PostgreSQL
+FIN
+kubectl apply -f netpol-db.yaml
+# 3. L'intrus de nouveau : « no response » attendu
 kubectl run intrus --rm -it --restart=Never --image=postgres:17-alpine -- pg_isready -h padel365-db -t 3
-# L'API lit toujours la base : le classement s'affiche
+# 4. L'API lit toujours la base : le classement s'affiche
 curl -s http://$HOTE:30080/api/classement
 ```
 
-### Étape 3 : Usurper l'étiquette
-
-**À faire :** relancez l'intrus, cette fois en lui donnant l'étiquette de l'API.
-
-**Terminal `bootstrap`, dossier `~/atelier07`**
-
-```bash
-# Le même intrus, avec l'étiquette de l'API
-kubectl run intrus -l app=padel365-api --rm -it --restart=Never --image=postgres:17-alpine -- pg_isready -h padel365-db -t 3
-```
+**Résultat attendu :** l'intrus joint la base avant la règle (`accepting connections`), plus après (`no response`) ; l'API, elle, affiche toujours le classement.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Pourquoi l'intrus étiqueté passe-t-il ? Qu'est-ce qui doit donc empêcher n'importe qui de créer des pods dans ce namespace ?
-2. Pourquoi une politique « tout refuser par défaut », puis des autorisations au cas par cas, est-elle préférable ?
-3. Après la règle, l'API lit-elle toujours la base ? Quelle étiquette de ses pods le lui permet ?
+1. Comment la règle reconnaît-elle les pods de l'API ?
 
 </div>
 
-<details class="tip" markdown>
-<summary><strong>Indice : questions 1 et 3</strong></summary>
+<details class="success" markdown>
+<summary><strong>Réponse</strong></summary>
 
-* Question 1 : la règle autorise un pod d'après ses **étiquettes**, que n'importe qui peut poser ; ce sont les droits d'accès (RBAC, vus avec les Secrets à l'exercice 3) qui décident qui peut créer des pods.
-* Question 3 : relisez la partie `from` de `netpol-db.yaml`, et `kubectl get pods --show-labels`.
+Par leur **étiquette** `app: padel365-api`. C'est aussi sa limite : un pod qui porte la même étiquette passerait. Il faut donc aussi contrôler qui a le droit de créer des pods.
 
 </details>
 
-**À faire :** libérez le cluster pour les ateliers suivants : supprimez le namespace `padel365`, puis revenez au namespace `default`. Traefik peut rester installé.
+**À faire :** libérez le cluster pour l'atelier suivant. Traefik peut rester installé.
 
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
 # Supprime Padel365 et tous ses objets (Gateway, route, ConfigMap, NetworkPolicy...)
 kubectl delete namespace padel365
-# Le namespace par défaut de kubectl ne doit plus viser un namespace supprimé
+# kubectl revient au namespace par défaut
 kubectl config set-context --current --namespace=default
 ```
 
@@ -530,23 +340,20 @@ kubectl config set-context --current --namespace=default
 
 ## À retenir
 
-* Un **Service** donne un nom DNS stable (`<service>.<namespace>.svc.cluster.local`) ; **NodePort** l'ouvre sur tous les nœuds, ce qui suffit pour tester, pas pour publier.
-* La **Gateway API** publie par nom et par chemin, avec des rôles séparés : GatewayClass (contrôleur), Gateway (entrée), HTTPRoute (règles de l'application). Elle succède à l'Ingress.
-* Le **ConfigMap** sort la configuration de l'image ; un changement n'atteint les pods qu'à leur redémarrage (pour les variables d'environnement).
-* Un **Secret** est encodé, **pas chiffré** : le protéger, c'est restreindre son accès (RBAC), chiffrer etcd et ne jamais le versionner en clair.
-* La **NetworkPolicy** filtre par **étiquette** : elle ne vaut que si la création de pods est elle-même contrôlée.
-
-Padel365 est publiée, configurable et isolée : mais au prix de trois fichiers de manifestes, d'un `sed`, de quatre `patch` et d'autant de commandes à rejouer pour chaque environnement. L'Atelier 08 ajoute les **composants complémentaires** du programme : un **chart Helm**, installable en une commande en `dev` comme en `prod`, et un conteneur **sidecar**.
+* Un **Service** donne un nom stable aux pods ; la **Gateway API** publie l'application sous un **nom de domaine** et aiguille par chemin.
+* Un **ConfigMap** sort le réglage de l'image : la même image sert partout.
+* Un **Secret** est encodé, **pas chiffré** : on le protège par les droits d'accès, jamais en clair dans Git.
+* Une **NetworkPolicy** filtre le trafic par **étiquette** : seule l'API entre dans la base.
 
 ---
 
 ## Critères de Validation (Checklist)
 
-- [ ] `nslookup padel365-api` a résolu le nom depuis un pod, et le frontend a répondu sur le NodePort `30088`.
-- [ ] `kubectl get gatewayclass` affiche `traefik` accepté, et `http://<HOTE>:30080` affiche Padel365 dans le navigateur.
-- [ ] Le temps de réponse du classement a suivi la valeur du ConfigMap (environ 2 s, puis moins d'1 s après redémarrage).
-- [ ] Vous avez décodé le mot de passe du Secret, et savez expliquer pourquoi base64 ne protège rien.
-- [ ] Après la NetworkPolicy, l'intrus reçoit `no response` alors que l'API lit toujours la base.
+- [ ] `nslookup padel365-api` a trouvé le Service depuis un pod.
+- [ ] Padel365 s'affichait dans le navigateur à `http://<HOTE>:30080`.
+- [ ] La mesure du classement dépassait 2 secondes avec le ConfigMap.
+- [ ] Le mot de passe du Secret s'est affiché en clair après `base64 -d`.
+- [ ] Après la NetworkPolicy, l'intrus recevait `no response` et l'API lisait toujours la base.
 
 ---
 
