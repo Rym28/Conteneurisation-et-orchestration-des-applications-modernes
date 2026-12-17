@@ -105,8 +105,8 @@ ssh -i ~/.ssh/padel365 ubuntu@$(sed -n 2p inventaire)
 **Terminal `padel365-dev-1`** (l'invite affiche `ubuntu@ip-…`)
 
 ```bash
-# Met à jour la liste des paquets, puis installe trois paquets ; time affiche la durée (ligne real)
-time sudo apt-get update -qq && time sudo apt-get install -y -qq curl chrony fail2ban
+# Met à jour la liste des paquets, puis installe trois paquets
+sudo apt-get update -qq && sudo apt-get install -y -qq curl chrony fail2ban
 # Retour sur bootstrap
 exit
 ```
