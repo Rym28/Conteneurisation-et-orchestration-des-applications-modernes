@@ -196,6 +196,8 @@ Le vrai `Jenkinsfile` du dépôt contient d'autres étapes (qualité, scan, sign
 
 **À faire :** copiez tout le bloc ci-dessous dans le terminal : il crée le fichier `.gitlab-ci.yml` à la racine du dépôt.
 
+Ce fichier est expliqué ligne à ligne dans le cours, diapositives **102 à 104** (« GitLab CI, pas à pas ») : gardez-les sous les yeux.
+
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash

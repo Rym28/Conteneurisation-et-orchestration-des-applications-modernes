@@ -186,20 +186,23 @@ Le vrai `Jenkinsfile` du dépôt contient d'autres étapes (qualité, scan, sign
 
 ### Étape 1 : Compléter `.gitlab-ci.yml`
 
-**À faire :** créez `.gitlab-ci.yml` à la racine du dépôt (`micro .gitlab-ci.yml`), collez-y le squelette ci-dessous, puis remplacez chaque `???`.
+**À faire :** créez `.gitlab-ci.yml` à la racine du dépôt (`micro .gitlab-ci.yml`), collez-y le squelette ci-dessous, puis remplacez les **6** `???`, numérotés de ① à ⑥ en fin de ligne.
+
+!!! tip "Toutes les réponses sont déjà sous vos yeux"
+    Ce fichier est l'extrait GitLab de l'**exercice 1**, avec quelques lignes de plus, déjà écrites (cache, rapport de tests). Gardez l'exercice 1 ouvert à côté : chaque `???` s'y trouve. Le cours l'explique ligne à ligne aux diapositives **102 à 104** (« GitLab CI, pas à pas »), et le compare à GitHub Actions et Jenkins à la diapositive **98**.
 
 ```yaml
 # Pipeline Padel365 : tester l'API, puis construire et publier son image
-stages: [???, ???]
+stages: [???, ???]                    # ① les deux stages, dans l'ordre
 
 variables:
-  IMAGE_API: $CI_REGISTRY_IMAGE/api
+  IMAGE_API: $CI_REGISTRY_IMAGE/api   # le nom de l'image dans le registre du projet
   # Le registre GitLab refuse les attestations ajoutées par défaut par Docker récent
   BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
 
 tests:
-  stage: ???
-  image: ???                          # Maven + JDK 21, comme l'étape « build » du Dockerfile
+  stage: ???                          # ② le stage de ce job
+  image: ???                          # ③ l'image qui contient Maven et Java 21
   variables:
     MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
   cache:                              # les bibliothèques Maven gardées d'un pipeline à l'autre
@@ -207,38 +210,41 @@ tests:
     paths: [.m2/]
   script:
     - cd api
-    - mvn -B -q ???                   # compile et lance les tests
-  artifacts:
+    - mvn -B -q ???                   # ④ la phase Maven qui compile et lance les tests
+  artifacts:                          # le rapport des tests, affiché dans GitLab
     when: always
     reports:
       junit: api/target/surefire-reports/TEST-*.xml
 
 image-api:
-  stage: ???
+  stage: ???                          # ⑤ le stage de ce job
   image: docker:27-cli
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker build --label org.opencontainers.image.revision=$CI_COMMIT_SHA -t ???:??? api/
-    - docker push ???:???
+    - docker build --label org.opencontainers.image.revision=$CI_COMMIT_SHA -t ???:??? api/   # ⑥
+    - docker push ???:???             # ⑥ le même nom complet que dans build
 ```
 
-| À compléter | Ce qu'il faut obtenir |
-| :--- | :--- |
-| `stages` | deux stages, dans l'ordre : `test`, puis `image` |
-| `tests` | dans le stage `test`, avec l'image `maven:3.9-eclipse-temurin-21` ; la phase Maven qui compile, teste et vérifie (celle du `Jenkinsfile`, étape « Tests ») |
-| `image-api` | dans le stage `image` ; l'image `$IMAGE_API` taguée par le **SHA court** du commit, construite puis poussée |
+| N° | Ce qu'il faut écrire | Où le trouver dans l'exercice 1 (extrait GitLab) |
+| :---: | :--- | :--- |
+| ① | les deux noms de stage, dans l'ordre | la ligne `stages:` |
+| ② | le stage des tests | `stage:` du job `tests` |
+| ③ | l'image Maven + Java 21 | `image:` du job `tests` |
+| ④ | la phase Maven | la commande `mvn -B …` |
+| ⑤ | le stage de l'image | `stage:` du job `image-api` |
+| ⑥ | nom de l'image `:` tag du commit, **4 fois le même texte** (2 dans `build`, 2 dans `push`) | la ligne `docker push` ; ici le nom de l'image est rangé dans `$IMAGE_API` |
+
+Pour finir, vérifiez qu'il ne reste aucun `???` (aucune ligne affichée = terminé) :
+
+```bash
+# Affiche les lignes qui contiennent encore ???
+grep -n "???" .gitlab-ci.yml
+```
 
 <details class="tip" markdown>
-<summary><strong>Indice : la phase Maven</strong></summary>
+<summary><strong>Indice : ⑥, le nom complet de l'image</strong></summary>
 
-Dans le `Jenkinsfile`, l'étape « Tests » lance `mvn -B verify`.
-
-</details>
-
-<details class="tip" markdown>
-<summary><strong>Indice : le SHA court du commit</strong></summary>
-
-Le cours l'utilise : une variable prédéfinie de GitLab, `CI_COMMIT_…`. Liste complète : *Predefined CI/CD variables* dans la documentation de GitLab. Le nom complet s'écrit `$IMAGE_API:$CI_COMMIT_…`, à l'identique dans `build` et dans `push`.
+Deux morceaux séparés par `:` : à gauche le nom de l'image, `$IMAGE_API` ; à droite le tag, la variable de GitLab qui donne le SHA court du commit, `$CI_COMMIT_SHORT_SHA`. Cela donne `$IMAGE_API:$CI_COMMIT_SHORT_SHA`, à l'identique dans `build` et dans `push`.
 
 </details>
 
