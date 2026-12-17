@@ -244,8 +244,9 @@ for i in 1 2 3; do mesure; done
 **Terminal `bootstrap`, dossier `~/atelier07`**
 
 ```bash
-# Remet la latence à 0, sans rien retaper : on recrée le ConfigMap, puis on redémarre l'API
-kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=0 --dry-run=client -o yaml | kubectl apply -f -
+# Remet la latence à 0 : supprime le ConfigMap, le recrée avec 0, puis redémarre l'API (l'image ne change pas)
+kubectl delete configmap padel365-api-config
+kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=0
 kubectl rollout restart deploy/padel365-api
 # Le mot de passe de la base, tel que le cluster le stocke, puis décodé
 kubectl get secret padel365-db -o jsonpath='{.data.password}'; echo

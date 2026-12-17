@@ -237,12 +237,16 @@ cat ~/sonde.yaml
 # Ajoute ce second conteneur au pod web, attend le redémarrage
 kubectl patch deploy padel365-web -n padel365-dev --patch-file ~/sonde.yaml
 kubectl rollout status deploy/padel365-web -n padel365-dev
+# Attend 30 secondes que l'ancien pod web (sans sonde) ait disparu
+sleep 30
 # READY 2/2 : deux conteneurs dans le pod web ; puis les journaux de la sonde
 kubectl get pods -n padel365-dev
 kubectl logs -n padel365-dev deploy/padel365-web -c sonde --tail=3
 ```
 
 **Résultat attendu :** le pod web en `2/2`, et la sonde affiche `healthz 200`.
+
+Si `kubectl logs` répond `container sonde is not valid` : l'ancien pod s'arrête encore. Relancez la commande `kubectl logs` quelques secondes plus tard.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
