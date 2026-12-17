@@ -179,6 +179,39 @@ Puis `Ctrl+S` pour enregistrer et `Ctrl+Q` pour quitter.
 
 </div>
 
+<div class="admonition info" markdown>
+<p class="admonition-title"><strong>Comprendre <code>notify</code> : la sonnette</strong></p>
+
+Deux morceaux du fichier travaillent ensemble :
+
+```yaml
+    - name: SSH sans mot de passe
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        line: PasswordAuthentication no
+      notify: Redémarrer SSH      # sonne le gestionnaire, seulement si la ligne a changé
+
+  handlers:
+    - name: Redémarrer SSH        # le nom que notify recopie, accent compris
+      ansible.builtin.service:
+        name: ssh                 # le service SSH, pas la machine
+        state: restarted
+```
+
+* **Pourquoi redémarrer SSH ?** SSH lit son fichier de configuration **une seule fois, à son démarrage**. Sans redémarrage, le fichier dirait « pas de mot de passe », mais SSH continuerait à les accepter.
+* **On ne redémarre pas la machine**, seulement le programme SSH (`systemctl restart ssh`) : une seconde, rien d'autre n'est interrompu.
+* **Pourquoi un gestionnaire ?** Il ne s'exécute **que si la tâche a changé quelque chose**, une seule fois, à la fin du playbook.
+
+| Passage | La ligne SSH | La tâche | SSH |
+| :--- | :--- | :--- | :--- |
+| 1ᵉʳ | absente : Ansible l'écrit | `changed` : elle sonne | redémarré une fois (`RUNNING HANDLER [Redémarrer SSH]`) |
+| 2ᵉ | déjà là | `ok` : personne ne sonne | pas touché |
+| machine 3 ajoutée | absente sur elle seule | `changed` sur elle seule | redémarré sur la machine 3 uniquement |
+
+Si `notify` ne recopie pas **mot pour mot** le nom du gestionnaire (`Redemarrer SSH` sans accent, par exemple), Ansible ne le trouve pas et le playbook s'arrête en erreur.
+
+</div>
+
 ```bash
 # Plus aucun ??? (aucune ligne affichée)
 grep -n "???" socle.yml
