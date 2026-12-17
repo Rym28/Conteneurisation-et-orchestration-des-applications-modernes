@@ -1637,14 +1637,66 @@
 </table>
 <p>Puis <code>Ctrl+S</code> pour enregistrer et <code>Ctrl+Q</code> pour quitter.</p>
 </div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ansible-playbook<span class="w"> </span>socle.yml
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="admonition info">
+<p class="admonition-title"><strong>Comprendre <code>notify</code> : la sonnette</strong></p>
+<p>Deux morceaux du fichier travaillent ensemble :</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SSH sans mot de passe</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">      </span><span class="nt">ansible.builtin.lineinfile</span><span class="p">:</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssh/sshd_config</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">        </span><span class="nt">line</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PasswordAuthentication no</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="nt">notify</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Redémarrer SSH</span><span class="w">      </span><span class="c1"># sonne le gestionnaire, seulement si la ligne a changé</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w"> </span><span class="w w-Error"> </span><span class="nt">handlers</span><span class="p">:</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Redémarrer SSH</span><span class="w">        </span><span class="c1"># le nom que notify recopie, accent compris</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="nt">ansible.builtin.service</span><span class="p">:</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span><span class="w">                 </span><span class="c1"># le service SSH, pas la machine</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">restarted</span>
+</span></code></pre></div>
+<ul>
+<li><strong>Pourquoi redémarrer SSH ?</strong> SSH lit son fichier de configuration <strong>une seule fois, à son démarrage</strong>. Sans redémarrage, le fichier dirait « pas de mot de passe », mais SSH continuerait à les accepter.</li>
+<li><strong>On ne redémarre pas la machine</strong>, seulement le programme SSH (<code>systemctl restart ssh</code>) : une seconde, rien d'autre n'est interrompu.</li>
+<li><strong>Pourquoi un gestionnaire ?</strong> Il ne s'exécute <strong>que si la tâche a changé quelque chose</strong>, une seule fois, à la fin du playbook.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Passage</th>
+<th style="text-align: left;">La ligne SSH</th>
+<th style="text-align: left;">La tâche</th>
+<th style="text-align: left;">SSH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1ᵉʳ</td>
+<td style="text-align: left;">absente : Ansible l'écrit</td>
+<td style="text-align: left;"><code>changed</code> : elle sonne</td>
+<td style="text-align: left;">redémarré une fois (<code>RUNNING HANDLER [Redémarrer SSH]</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">2ᵉ</td>
+<td style="text-align: left;">déjà là</td>
+<td style="text-align: left;"><code>ok</code> : personne ne sonne</td>
+<td style="text-align: left;">pas touché</td>
+</tr>
+<tr>
+<td style="text-align: left;">machine 3 ajoutée</td>
+<td style="text-align: left;">absente sur elle seule</td>
+<td style="text-align: left;"><code>changed</code> sur elle seule</td>
+<td style="text-align: left;">redémarré sur la machine 3 uniquement</td>
+</tr>
+</tbody>
+</table>
+<p>Si <code>notify</code> ne recopie pas <strong>mot pour mot</strong> le nom du gestionnaire (<code>Redemarrer SSH</code> sans accent, par exemple), Ansible ne le trouve pas et le playbook s'arrête en erreur.</p>
+</div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Plus aucun ??? (aucune ligne affichée)</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"???"</span><span class="w"> </span>socle.yml
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Vérifie l'écriture du playbook, sans se connecter aux machines</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ansible-playbook<span class="w"> </span>socle.yml<span class="w"> </span>--syntax-check
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Applique le playbook : plusieurs tâches changed (en jaune)</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>ansible-playbook<span class="w"> </span>socle.yml
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Le relance : tout est ok (en vert), changed=0</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
@@ -1663,13 +1715,13 @@
 <hr />
 <h2 id="4-une-nouvelle-machine-le-meme-playbook-3-min">4. Une nouvelle machine, le même playbook (3 min)<a class="headerlink" href="#4-une-nouvelle-machine-le-meme-playbook-3-min" title="Permanent link">&para;</a></h2>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># L'inventaire refait, avec les trois machines. 1re ligne de l'inventaire : le nom du groupe</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[nodes]"</span><span class="w"> </span>&gt;<span class="w"> </span>inventaire
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Puis les adresses données par Terraform, une par ligne (&gt;&gt; ajoute à la fin du fichier)</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>ips<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>inventaire
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>cat<span class="w"> </span>inventaire
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Le même playbook, sans rien modifier</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>ansible-playbook<span class="w"> </span>socle.yml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># L'inventaire refait, avec les trois machines. 1re ligne de l'inventaire : le nom du groupe</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[nodes]"</span><span class="w"> </span>&gt;<span class="w"> </span>inventaire
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Puis les adresses données par Terraform, une par ligne (&gt;&gt; ajoute à la fin du fichier)</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>output<span class="w"> </span>-json<span class="w"> </span>ips<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>inventaire
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>cat<span class="w"> </span>inventaire
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># Le même playbook, sans rien modifier</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>ansible-playbook<span class="w"> </span>socle.yml
 </span></code></pre></div>
 <p>Si la nouvelle machine est <code>UNREACHABLE</code>, elle finit de démarrer : attendez trente secondes et relancez la dernière commande.</p>
 <div class="admonition question">
@@ -1684,10 +1736,10 @@
 <h2 id="5-tout-detruire-1-min">5. Tout détruire (1 min)<a class="headerlink" href="#5-tout-detruire-1-min" title="Permanent link">&para;</a></h2>
 <p>Lancez la destruction et concluez pendant qu'elle tourne.</p>
 <p><strong>Terminal 1, dossier <code>~/padel365/ansible</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Détruit tout ce que l'état Terraform connaît : les trois machines et leur réseau</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-auto-approve
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Plus rien dans l'état (aucune ligne affichée)</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>state<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Détruit tout ce que l'état Terraform connaît : les trois machines et leur réseau</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>destroy<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-auto-approve
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Plus rien dans l'état (aucune ligne affichée)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span>../terraform<span class="w"> </span>state<span class="w"> </span>list
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>Question au chat</strong></p>
