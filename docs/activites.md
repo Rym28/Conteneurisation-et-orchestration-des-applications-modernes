@@ -1,6 +1,6 @@
 # Activités du module 1
 
-Deux activités, dans l'ordre du cours : d'abord **Expliquez-le en 30 secondes** (diapositive 28), puis **Padel365 au crible** (diapositives 29 à 33). Vos réponses restent dans votre navigateur, même si vous fermez la page. Les boutons **Copier** les mettent dans le presse-papiers : collez-les dans le chat.
+Deux activités, dans l'ordre du cours : d'abord **Expliquez-le en 30 secondes** (diapositive 28), puis **Padel365 au crible** (diapositives 29, 30 et 32). Vos réponses restent dans votre navigateur, même si vous fermez la page. Les boutons **Copier** les mettent dans le presse-papiers : collez-les dans le chat.
 
 ---
 
