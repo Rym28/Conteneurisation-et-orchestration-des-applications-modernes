@@ -1590,7 +1590,7 @@
 <ol>
 <li>Elle met à jour le dépôt de la formation et clone Padel365 dans <code>~/padel365</code> s'il n'y est pas encore (Git demande alors votre identifiant GitLab, puis votre <strong>jeton</strong> comme mot de passe).</li>
 <li>Elle range vos modifications en cours sans les perdre (<code>git stash list</code> pour les retrouver), et place le dépôt sur <code>main</code>, à jour.</li>
-<li>Si Padel365 tourne déjà dans le namespace <code>padel365</code> (fin de la partie 1, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en <code>1.4.0</code> à 2 répliques, frontend à 1, plus de sonde. Sinon, elle la déploie en version <code>1.4.0</code> : elle vous demande votre identifiant GitLab et votre jeton, pour que le cluster puisse télécharger les images.</li>
+<li>Si Padel365 tourne déjà dans le namespace <code>padel365</code> (fin de la partie 1, ou essai précédent), elle la remet dans l'état de départ, en quelques secondes : API en <code>1.4.0</code> à 2 répliques, frontend à 1, plus de sonde. Sinon (ou si un essai précédent est resté en <code>ImagePullBackOff</code>), elle la redéploie en version <code>1.4.0</code>. Pour que le cluster puisse télécharger les images, elle reprend les identifiants de votre <code>docker login</code> ; si vous ne l'avez pas fait, elle vous demande votre identifiant GitLab et votre jeton.</li>
 <li>Elle arrête aussi un ancien tunnel <code>kubectl port-forward</code> et Padel365 lancée par Compose (Atelier 04), pour libérer le port 8080 du navigateur.</li>
 </ol>
 <p>Elle vous laisse dans <code>~/padel365</code>, avec <code>padel365</code> comme namespace par défaut de <code>kubectl</code>.</p>
