@@ -93,9 +93,29 @@ Le `ping` n'a rien modifié (`changed: false`) : c'est un simple test.
 
 ---
 
-## 2. À la main, combien de commandes ? (2 min)
+## 2. À la main, combien de commandes ? (3 min)
 
-Pour une seule machine, le socle demande **13 commandes** tapées à la main : paquets (2), compte administrateur (2), clé SSH (4), SSH sans mot de passe (3), Docker (2). Le détail est dans le tableau de la [partie 2, exercice 2](02-2-ansible.md).
+On joue l'administrateur d'avant Ansible, le temps d'une seule ligne du socle : les paquets de base, sur la première machine.
+
+**Terminal 1, dossier `~/padel365/ansible`**
+
+```bash
+# Se connecte à la première machine de l'inventaire (2e ligne du fichier) ; à « Are you sure… », répondez yes
+ssh -i ~/.ssh/padel365 ubuntu@$(sed -n 2p inventaire)
+```
+
+**Terminal `padel365-dev-1`** (l'invite affiche `ubuntu@ip-…`)
+
+```bash
+# Met à jour la liste des paquets, puis installe trois paquets ; time affiche la durée (ligne real)
+time sudo apt-get update -qq && time sudo apt-get install -y -qq curl chrony fail2ban
+# Retour sur bootstrap
+exit
+```
+
+Si `Could not get lock` s'affiche, la machine installe encore ses mises à jour : relancez la même commande dans trente secondes.
+
+Et ce n'est qu'**une** ligne sur cinq. Pour une seule machine, le socle demande **13 commandes** tapées à la main : paquets (2), compte administrateur (2), clé SSH (4), SSH sans mot de passe (3), Docker (2). Le détail est dans le tableau de la [partie 2, exercice 2](02-2-ansible.md).
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>Question au chat</strong></p>
@@ -168,7 +188,7 @@ ansible-playbook socle.yml
 <details class="success" markdown>
 <summary><strong>Réponse</strong></summary>
 
-1. Le playbook décrit un **état voulu** : la seconde fois, tout est déjà conforme, Ansible ne fait rien (`ok`).
+1. Le playbook décrit un **état voulu** : la seconde fois, tout est déjà conforme, Ansible ne fait rien (`ok`). Dès la première fois, la tâche « Paquets de base » affichait `ok` pour la machine installée à la main à l'étape 2 : les paquets y étaient déjà.
 2. Non : un gestionnaire ne s'exécute que si la tâche qui le prévient a **changé** quelque chose.
 
 </details>
@@ -207,7 +227,9 @@ Que vaut `changed` pour les deux anciennes machines ? Et pour la nouvelle ? Qu'a
 
 ---
 
-## 5. Tout détruire (2 min)
+## 5. Tout détruire (1 min)
+
+Lancez la destruction et concluez pendant qu'elle tourne.
 
 **Terminal 1, dossier `~/padel365/ansible`**
 
