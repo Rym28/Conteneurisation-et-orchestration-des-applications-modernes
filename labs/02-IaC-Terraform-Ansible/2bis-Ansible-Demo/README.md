@@ -31,7 +31,7 @@ Ouvrez **deux terminaux** `bootstrap` (deux onglets CloudShell, `ssh bootstrap` 
 
 ---
 
-## 1. L'inventaire, depuis Terraform (2 min)
+## 1. L'inventaire, depuis Terraform (3 min)
 
 **Terminal 1, dossier `~/padel365/ansible`**
 
@@ -50,10 +50,35 @@ export ANSIBLE_PRIVATE_KEY_FILE=~/.ssh/padel365
 ansible nodes -m ping
 ```
 
+Chaque machine répond par le même bloc, à l'adresse près : lisez-en un seul.
+
+```text
+54.221.61.243 | SUCCESS =>
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3
+    changed: false
+    ping: pong
+```
+
+| Ligne | Ce qu'elle veut dire |
+| :--- | :--- |
+| `54.221.61.243` | la machine concernée : son adresse IP, telle qu'elle est écrite dans l'inventaire |
+| `SUCCESS` | Ansible a réussi à se connecter en SSH et à lancer le module |
+| `ansible_facts:` | ce qu'Ansible a appris sur la machine au passage (les *facts*) |
+| `discovered_interpreter_python: /usr/bin/python3` | il a trouvé Python à cet endroit ; il en a besoin pour faire tourner ses modules. Personne ne l'a installé : Python est fourni par l'image Ubuntu |
+| `changed: false` | rien n'a été modifié sur la machine : `ping` est un simple test |
+| `ping: pong` | la machine a répondu : elle est prête |
+
+**En une phrase :** pour chaque machine, Ansible s'est connecté (`SUCCESS`), a trouvé Python, n'a rien changé, et la machine répond `pong`. Les deux machines sont prêtes à recevoir le playbook.
+
+Ce `ping` n'est **pas** le ping réseau (`ping 8.8.8.8`) : il vérifie toute la chaîne dont Ansible aura besoin, **réseau, SSH, clé et Python**. S'il manque un maillon, on lit `UNREACHABLE` (réseau, SSH ou clé) ou `FAILED` (Python absent) à la place de `SUCCESS`.
+
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>Question au chat</strong></p>
 
 Qui a **créé** ces deux machines ? Qui va les **configurer** ?
+
+D'après `changed: false`, qu'est-ce que ce `ping` a modifié sur les machines ?
 
 </div>
 
@@ -61,6 +86,8 @@ Qui a **créé** ces deux machines ? Qui va les **configurer** ?
 <summary><strong>Réponse</strong></summary>
 
 Terraform les a créées ; Ansible les configure. La sortie `ips` de l'un devient l'inventaire de l'autre.
+
+Le `ping` n'a rien modifié (`changed: false`) : c'est un simple test.
 
 </details>
 
@@ -86,7 +113,7 @@ Combien de commandes pour **30** machines ? Et dans six mois, comment savoir ce 
 
 ---
 
-## 3. Compléter et appliquer le socle (6 min)
+## 3. Compléter et appliquer le socle (5 min)
 
 **Terminal 2, dossier `~/padel365/terraform`** : on lance tout de suite la troisième machine, elle démarrera pendant ce temps.
 
