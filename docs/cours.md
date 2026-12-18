@@ -2,6 +2,14 @@
 
 Le support de présentation de la formation **Conteneurisation et orchestration des applications modernes – La synthèse** (MG918), en lecture seule.
 
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Télécharger</strong></p>
+
+* [Support de cours, PDF (178 diapositives, 20 Mo)](assets/MG918_support_de_cours.pdf){ download }
+* [Corrigés des ateliers et réponses aux questions, PDF (36 pages)](assets/MG918_corriges.pdf){ download }
+
+</div>
+
 <div class="admonition info" markdown>
 <p class="admonition-title"><strong>Naviguer dans le support</strong></p>
 
