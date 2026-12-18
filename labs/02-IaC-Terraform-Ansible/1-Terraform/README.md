@@ -430,6 +430,18 @@ Vos machines ont été arrêtées puis redémarrées (fin de session du Learner 
 
 </details>
 
+<details class="tip" markdown>
+<summary><strong>Indice : <code>InvalidKeyPair.Duplicate</code></strong></summary>
+
+Un essai précédent a laissé chez AWS la paire de clés `padel365-dev`, que votre état Terraform ne connaît pas. Retirez-la, puis relancez `terraform plan` et `terraform apply` (vos fichiers ne changent pas) :
+
+```bash
+# Retire d'AWS la paire de clés laissée par l'essai précédent
+aws ec2 delete-key-pair --region us-east-1 --key-name padel365-dev
+```
+
+</details>
+
 ---
 
 ## Exercice 4 : Modifier, et détecter une dérive

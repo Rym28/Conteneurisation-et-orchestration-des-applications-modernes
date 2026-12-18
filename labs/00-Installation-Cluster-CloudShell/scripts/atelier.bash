@@ -214,10 +214,22 @@ _atelier_remettre() {
     || echo "    L'API ne redémarre pas : relancez atelier, ou kubectl delete namespace padel365 puis atelier."
 }
 
+# Ateliers 02-1 et 02-2 : une paire de clés « padel365-dev » laissée chez AWS par un essai dont l'état
+# Terraform est perdu bloquerait la création (InvalidKeyPair.Duplicate). On la retire seulement si
+# Terraform ne la connaît pas et qu'aucune machine ne l'utilise.
+_atelier_cle_orpheline() {
+  local cle=padel365-dev
+  aws ec2 describe-key-pairs --region us-east-1 --key-names "$cle" >/dev/null 2>&1 || return 0
+  terraform -chdir=$HOME/padel365/terraform state list 2>/dev/null | grep -q '^aws_key_pair\.' && return 0
+  [ -z "$(aws ec2 describe-instances --region us-east-1 --filters "Name=key-name,Values=$cle" \
+      "Name=instance-state-name,Values=pending,running,stopping,stopped" --query 'Reservations[].Instances[].InstanceId' --output text)" ] || return 0
+  aws ec2 delete-key-pair --region us-east-1 --key-name "$cle" >/dev/null && echo "    Paire de clés $cle d'un essai précédent retirée d'AWS."
+}
+
 # Atelier 02-1 : un essai précédent a laissé des machines ? On propose de les supprimer pour repartir de zéro
 # (sinon le plan de l'exercice 3 afficherait « No changes » au lieu de « 9 to add »).
 _atelier_02_1() {
-  _atelier_machines_existent || return 0
+  _atelier_machines_existent || { _atelier_cle_orpheline; return 0; }
   local r
   read -rp "    Des machines d'un essai précédent existent. Les supprimer pour repartir de zéro ? (o/N) " r
   case "$r" in o|O|oui) ;; *) echo "    Machines gardées."; return 0 ;; esac
@@ -252,6 +264,7 @@ _atelier_machines() {
   fi
   echo "    Partie 1 non faite : création des deux machines avec la solution Terraform (2 minutes)."
   terraform -chdir=terraform init -input=false >/dev/null || return 1
+  _atelier_cle_orpheline
   terraform -chdir=terraform apply -auto-approve -input=false -var-file=formation.tfvars >/dev/null || return 1
   terraform -chdir=terraform output ips
 }
