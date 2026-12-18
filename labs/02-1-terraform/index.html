@@ -2082,6 +2082,13 @@
 <summary><strong>Indice : « Changes to Outputs » sans ressource à changer</strong></summary>
 <p>Vos machines ont été arrêtées puis redémarrées (fin de session du Learner Lab) : AWS leur a donné de nouvelles adresses publiques, que l'état ne connaît pas encore. <code>terraform apply -refresh-only -var-file=formation.tfvars</code> met l'état et la sortie <code>ips</code> à jour, sans rien modifier dans AWS.</p>
 </details>
+<details class="tip">
+<summary><strong>Indice : <code>InvalidKeyPair.Duplicate</code></strong></summary>
+<p>Un essai précédent a laissé chez AWS la paire de clés <code>padel365-dev</code>, que votre état Terraform ne connaît pas. Retirez-la, puis relancez <code>terraform plan</code> et <code>terraform apply</code> (vos fichiers ne changent pas) :</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Retire d'AWS la paire de clés laissée par l'essai précédent</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>delete-key-pair<span class="w"> </span>--region<span class="w"> </span>us-east-1<span class="w"> </span>--key-name<span class="w"> </span>padel365-dev
+</span></code></pre></div>
+</details>
 <hr />
 <h2 id="exercice-4-modifier-et-detecter-une-derive">Exercice 4 : Modifier, et détecter une dérive<a class="headerlink" href="#exercice-4-modifier-et-detecter-une-derive" title="Permanent link">&para;</a></h2>
 <div class="admonition abstract">
@@ -2094,8 +2101,8 @@
 <h3 id="etape-1-passer-a-trois-machines-sans-appliquer">Étape 1 : Passer à trois machines (sans appliquer)<a class="headerlink" href="#etape-1-passer-a-trois-machines-sans-appliquer" title="Permanent link">&para;</a></h3>
 <p><strong>À faire :</strong> calculez le plan d'un environnement à 3 machines, <strong>sans l'appliquer</strong>, en remplaçant une seule valeur de <code>formation.tfvars</code> sur la ligne de commande.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/terraform</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Plan avec une machine de plus (-var remplace la valeur de formation.tfvars, le temps de cette commande)</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Plan avec une machine de plus (-var remplace la valeur de formation.tfvars, le temps de cette commande)</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars<span class="w"> </span>-var<span class="w"> </span><span class="nv">nb_nodes</span><span class="o">=</span><span class="m">3</span>
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -2111,16 +2118,16 @@
 <p><strong>Le but :</strong> voir que Terraform remarque une modification faite à la main, et la répare.</p>
 <p>Un collègue « dépanne » la recette en changeant à la main l'étiquette d'une machine. Les deux premières commandes jouent ce collègue.</p>
 <p><strong>Terminal <code>bootstrap</code>, dossier <code>~/padel365/terraform</code></strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Identifiant AWS de la première machine, lu dans l'état de Terraform : id = "i-…"</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span><span class="s1">'aws_instance.node[0]'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>id
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Le collègue change à la main son centre de coût (remplacez &lt;id&gt; par l'identifiant i-… affiché)</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-tags<span class="w"> </span>--resources<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--tags<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>centre_cout,Value<span class="o">=</span>CC-9999
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Terraform compare le code et la réalité</span>
-</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
-</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Terraform remet la valeur du code (répondez yes)</span>
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
-</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># Plus aucun écart</span>
-</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Identifiant AWS de la première machine, lu dans l'état de Terraform : id = "i-…"</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span><span class="s1">'aws_instance.node[0]'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>id
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># Le collègue change à la main son centre de coût (remplacez &lt;id&gt; par l'identifiant i-… affiché)</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-tags<span class="w"> </span>--resources<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--tags<span class="w"> </span><span class="nv">Key</span><span class="o">=</span>centre_cout,Value<span class="o">=</span>CC-9999
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Terraform compare le code et la réalité</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Terraform remet la valeur du code (répondez yes)</span>
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
+</span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Plus aucun écart</span>
+</span><span id="__span-16-10"><a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span>formation.tfvars
 </span></code></pre></div>
 <div class="admonition question">
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
