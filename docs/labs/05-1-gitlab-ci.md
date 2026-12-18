@@ -391,16 +391,23 @@ GitLab tronque `CI_COMMIT_SHORT_SHA` à 8 caractères. Vérifiez le tag exact da
 
 </div>
 
-**À faire :** ajoutez un stage `scan` et un job `scan-api` qui analyse l'image avec **Trivy**, puis poussez. Copiez tout le bloc. Le job est expliqué ligne à ligne à la diapositive **111** du cours.
+**À faire :** ajoutez un stage `scan` et un job `scan-api` qui analyse l'image avec **Trivy**, puis poussez. Le job est expliqué ligne à ligne à la diapositive **111** du cours.
 
 **Terminal `bootstrap`, dossier `~/padel365`**
 
 ```bash
-# Ajoute le stage scan à la fin de la liste des stages : [test, image, scan]
-sed -i 's/^stages: \[test, image\]/stages: [test, image, scan]/' .gitlab-ci.yml
-# Ajoute le job scan-api à la fin du fichier (tout le bloc, jusqu'à la ligne FIN comprise)
-cat >> .gitlab-ci.yml <<'FIN'
+# Ouvre le pipeline dans l'éditeur
+micro .gitlab-ci.yml
+```
 
+Dans `micro` :
+
+1. Sur la ligne `stages: [test, image]` (en haut du fichier), ajoutez `, scan` avant le `]` : la ligne devient `stages: [test, image, scan]`.
+2. Allez à la toute fin du fichier (`Ctrl+Fin`), puis appuyez sur `Entrée` pour commencer une ligne vide.
+3. Collez le bloc ci-dessous **en entier** (clic droit ou `Ctrl+Maj+V`, pas `Ctrl+V`). `scan-api:` doit être collé tout à gauche, sans espace devant.
+4. Enregistrez (`Ctrl+S`), puis quittez (`Ctrl+Q`).
+
+```yaml
 scan-api:
   stage: scan                                   # après l'image : on analyse ce qui a été publié
   image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
@@ -411,7 +418,9 @@ scan-api:
   script:
     # Liste les failles HIGH et CRITICAL qui ont un correctif ; code 1 s'il y en a
     - trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $IMAGE_API:$CI_COMMIT_SHORT_SHA
-FIN
+```
+
+```bash
 # Vérifie : la liste des stages, puis le nouveau job
 grep -n "^stages\|scan" .gitlab-ci.yml
 # Vérifie que le fichier est toujours du YAML valide (aucune sortie = valide)
@@ -432,8 +441,8 @@ git push
 <details class="tip" markdown>
 <summary><strong>Indice : le job ou le pipeline échoue</strong></summary>
 
-* **`yaml invalid`** : le bloc a été collé avec une indentation différente. Comparez avec l'[annexe](#annexe-gitlab-ci-complet) ; en cas de doute, copiez l'annexe telle quelle.
-* **Pas de colonne `scan`** : la ligne `stages:` n'a pas été modifiée. `grep -n "^stages" .gitlab-ci.yml` doit afficher `[test, image, scan]` ; sinon, corrigez-la avec `micro .gitlab-ci.yml`.
+* **`yaml invalid`** ou **erreur de `python3`** : le bloc a été collé avec une indentation différente, ou pas tout à la fin du fichier. Rouvrez `micro .gitlab-ci.yml` : `scan-api:` doit commencer tout à gauche, comme `image-api:`, et chaque ligne du bloc garder ses espaces. Comparez avec l'[annexe](#annexe-gitlab-ci-complet) ; en cas de doute, copiez l'annexe telle quelle.
+* **Pas de colonne `scan`** : la ligne `stages:` n'a pas été modifiée. `grep -n "^stages" .gitlab-ci.yml` doit afficher `[test, image, scan]` ; sinon, rouvrez `micro .gitlab-ci.yml` et corrigez-la (étape 1).
 * **`UNAUTHORIZED`** dans le journal : les deux lignes `TRIVY_USERNAME` et `TRIVY_PASSWORD` manquent ou sont mal écrites.
 
 </details>
