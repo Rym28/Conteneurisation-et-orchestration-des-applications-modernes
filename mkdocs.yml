@@ -93,6 +93,7 @@ exclude_docs: |
 nav:
   - Accueil: index.md
   - "Usine : adresses et comptes": usine.md
+  - "Reproduire l'usine (après la formation)": usine-reproduire.md
   - "Support de cours": cours.md
   - "Activités": activites.md
   - Ateliers Pratiques:
