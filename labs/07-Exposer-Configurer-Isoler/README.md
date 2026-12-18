@@ -45,8 +45,9 @@ atelier 07
 kubectl get pods
 # Votre nom de domaine (sslip.io renvoie l'adresse écrite dans le nom)
 echo $HOTE
-# Le dossier de travail de l'atelier
-mkdir -p ~/atelier07 && cd ~/atelier07
+# Crée le dossier de travail de l'atelier, puis s'y place
+mkdir -p ~/atelier07
+cd ~/atelier07
 ```
 
 <details class="tip" markdown>
@@ -234,7 +235,9 @@ kubectl set env deploy/padel365-api --from=configmap/padel365-api-config
 kubectl rollout status deploy/padel365-api
 sleep 15
 # Trois mesures de suite : retenez la dernière
-for i in 1 2 3; do mesure; done
+mesure
+mesure
+mesure
 ```
 
 **Résultat attendu :** la dernière mesure dépasse **2 secondes**. Même image, autre comportement : seul le réglage a changé. (Une mesure de 30 secondes : la passerelle visait encore l'ancien pod ; relancez `mesure`.)
@@ -248,12 +251,15 @@ for i in 1 2 3; do mesure; done
 kubectl delete configmap padel365-api-config
 kubectl create configmap padel365-api-config --from-literal=PADEL365_DEMO_LATENCECLASSEMENTMS=0
 kubectl rollout restart deploy/padel365-api
-# Le mot de passe de la base, tel que le cluster le stocke, puis décodé
-kubectl get secret padel365-db -o jsonpath='{.data.password}'; echo
-kubectl get secret padel365-db -o jsonpath='{.data.password}' | base64 -d; echo
+# Le Secret de la base, tel que le cluster le stocke : lisez la ligne password, sous data
+kubectl get secret padel365-db -o yaml
+# Décode la valeur lue sur cette ligne (Zm9ybWF0aW9u)
+echo Zm9ybWF0aW9u | base64 -d
+# Passe à la ligne (le mot de passe décodé n'en a pas)
+echo
 ```
 
-**Résultat attendu :** une suite de caractères illisible, puis le mot de passe **en clair**.
+**Résultat attendu :** la ligne `password: Zm9ybWF0aW9u`, illisible, puis le mot de passe **en clair** : `formation`.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>

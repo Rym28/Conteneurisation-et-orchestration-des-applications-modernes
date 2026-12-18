@@ -251,8 +251,8 @@ Le frontend répond `HTTP/1.1 200 OK`, l'API à travers lui `HTTP/1.1 502 Bad Ga
 kubectl scale deploy/padel365-api --replicas=3
 # Attend que les 3 répliques soient prêtes
 kubectl rollout status deploy/padel365-api
-# Image et répliques de chaque composant
-kubectl get deploy -o custom-columns=COMPOSANT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,REPLIQUES:.spec.replicas
+# Chaque composant : répliques prêtes (colonne READY) et image (colonne IMAGES)
+kubectl get deploy -o wide
 ```
 
 <div class="admonition question" markdown>

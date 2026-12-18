@@ -310,7 +310,7 @@ kubectl scale deploy/padel365-api --replicas=20
 # Attend 10 secondes
 sleep 10
 # Les pods de l'API en attente de placement (STATUS Pending) : comptez-les
-kubectl get pods --field-selector=status.phase=Pending
+kubectl get pods | grep Pending
 # Raison de l'attente, lue dans les événements des pods (Events) : Insufficient cpu
 kubectl describe pods | grep -m 1 "Insufficient"
 # Ce qui est déjà réservé sur un nœud de travail (la section Allocated resources et ses 8 lignes)

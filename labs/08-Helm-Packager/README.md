@@ -187,12 +187,12 @@ cat charts/padel365/values-prod.yaml
 # Le namespace de prod et son secret d'accès au registre
 kubectl create namespace padel365-prod
 kubectl create secret docker-registry gitlab-registry -n padel365-prod --docker-server=$REGISTRE --docker-username="$IDENT" --docker-password="$JETON"
-# Vos valeurs, puis celles de prod, puis le port de prod (30366) ; mot de passe tiré au hasard (3 minutes environ)
+# Vos valeurs, puis celles de prod, puis le port de prod (30366) ; le mot de passe est donné ici, jamais écrit dans Git (3 minutes environ)
 helm install padel365 charts/padel365 -n padel365-prod --wait --timeout 6m \
   -f ~/valeurs-formation.yaml \
   -f charts/padel365/values-prod.yaml \
   -f ~/labs/08-Helm-Packager/fichiers/prod-formation.yaml \
-  --set db.password=$(openssl rand -base64 18)
+  --set db.password=Prod-Padel365-2026
 # Les Deployments : dev, puis prod
 kubectl get deploy -n padel365-dev
 kubectl get deploy -n padel365-prod
