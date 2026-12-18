@@ -117,7 +117,7 @@ kubectl get pods -n kube-system -o wide
 kubectl get pods -n calico-system -o wide
 # Capacité d'un nœud de travail : processeurs, mémoire, nombre maximal de pods
 # (grep -A6 : la ligne Capacity, plus les 6 lignes qui la suivent)
-kubectl describe node k8s-worker-1 | grep -A6 Capacity
+kubectl describe node k8s-worker-1 | grep -A6 "^Capacity"
 ```
 
 <div class="admonition question" markdown>
